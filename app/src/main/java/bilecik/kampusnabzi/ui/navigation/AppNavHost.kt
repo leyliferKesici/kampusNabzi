@@ -8,6 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import bilecik.kampusnabzi.di.AppContainer
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedScreen
+import bilecik.kampusnabzi.ui.feature.create.CreateNeedViewModel
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailScreen
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailViewModel
 import bilecik.kampusnabzi.ui.feature.home.HomeScreen
@@ -26,7 +27,16 @@ fun AppNavHost(container: AppContainer) {
             )
         }
         composable<CreateNeedRoute> {
-            CreateNeedScreen(onBack = { navController.popBackStack() })
+            CreateNeedScreen(
+                viewModel = viewModel { CreateNeedViewModel(container.needRepository) },
+                onBack = { navController.popBackStack() },
+                onCreated = { needId ->
+                    // Oluşturma ekranını yığından çıkarıp yeni ihtiyacın detayına geç.
+                    navController.navigate(NeedDetailRoute(needId)) {
+                        popUpTo(HomeRoute)
+                    }
+                },
+            )
         }
         composable<NeedDetailRoute> { entry ->
             val needId = entry.toRoute<NeedDetailRoute>().needId
