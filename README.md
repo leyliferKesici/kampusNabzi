@@ -2,7 +2,7 @@
 
 Bilecik Şeyh Edebali Üniversitesi öğrencileri için bir dayanışma uygulaması. Öğrenciler ihtiyaçlarını paylaşır, diğer öğrenciler bu ihtiyaçlara destek verir ve çözüm süreci herkesin gözü önünde takip edilir.
 
-Bu depo **Android uygulamasını** içerir. Backend (Node.js + Express) ayrı geliştirilmektedir.
+Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` dalında geliştirilir. Bu README Android uygulamasını anlatır.
 
 ## İçindekiler
 - [Özellikler](#özellikler)
@@ -170,13 +170,19 @@ Uygulama **mümkün olan en az kişisel veriyle** çalışacak şekilde tasarlan
 
 ## Katkı ve dal kuralları
 
-- **`main` dalına doğrudan commit atılmaz.** Her iş bir `feature/...` dalında yapılır ve Pull Request ile `main`'e birleştirilir.
-- **Dal adları** işi anlatan Türkçe kelimelerden oluşur: `feature/ihtiyac-detay`, `feature/api-katmani` gibi.
-- **PR açmadan önce** derlemenin ve testlerin geçtiğinden emin ol:
+Depoda `main` dışında iki çalışma dalı vardır:
+
+| Dal | Sorumlu | İçerik |
+|---|---|---|
+| `frontend` | Android ekibi | Android uygulaması |
+| `backend` | Backend ekibi | Node.js + Express API |
+
+- **`main` dalına doğrudan commit atılmaz.** Her ekip kendi dalında çalışır ve hazır olan değişiklikleri Pull Request ile `main`'e birleştirir.
+- **Android tarafında PR açmadan önce** derlemenin ve testlerin geçtiğinden emin ol:
   ```bash
   ./gradlew assembleDebug testDebugUnitTest
   ```
-- **Birbirine bağlı dallar** sırayla birleştirilir. Birleştirirken **"Create a merge commit"** seçeneği kullanılır. "Squash and merge" sonraki PR'larda çakışmaya yol açar.
+- **Birleştirirken "Create a merge commit"** seçeneği kullanılır. Dal birleştirmeden sonra silinmez, aynı dalda çalışmaya devam edilir. "Squash and merge" sonraki PR'larda çakışmaya yol açar.
 - **Yeni bağımlılık** yalnızca gerçekten gerekiyorsa eklenir ve `gradle/libs.versions.toml` üzerinden tanımlanır.
 - **Commit'lerde** GitHub'ın gizli e-posta adresini (`...@users.noreply.github.com`) kullanman önerilir.
 
