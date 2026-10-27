@@ -71,5 +71,4 @@
 
     <!-- Geçici: ekranlar kendi dallarında tamamlanınca kaldırılacak -->
     <string name="create_placeholder">Başlık, açıklama ve kategori alanları burada olacak.</string>
-    <string name="detail_placeholder">İhtiyaç: %1$s\nKatılım sayısı, destek ve çözüm durumu burada olacak.</string>
 </resources>

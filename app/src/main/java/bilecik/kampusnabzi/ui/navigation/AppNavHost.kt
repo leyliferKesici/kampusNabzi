@@ -9,6 +9,7 @@ import androidx.navigation.toRoute
 import bilecik.kampusnabzi.di.AppContainer
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedScreen
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailScreen
+import bilecik.kampusnabzi.ui.feature.detail.NeedDetailViewModel
 import bilecik.kampusnabzi.ui.feature.home.HomeScreen
 import bilecik.kampusnabzi.ui.feature.home.HomeViewModel
 
@@ -28,8 +29,9 @@ fun AppNavHost(container: AppContainer) {
             CreateNeedScreen(onBack = { navController.popBackStack() })
         }
         composable<NeedDetailRoute> { entry ->
+            val needId = entry.toRoute<NeedDetailRoute>().needId
             NeedDetailScreen(
-                needId = entry.toRoute<NeedDetailRoute>().needId,
+                viewModel = viewModel { NeedDetailViewModel(needId, container.needRepository) },
                 onBack = { navController.popBackStack() },
             )
         }
