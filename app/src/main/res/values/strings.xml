@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kampüsün Nabzı</string>
+
+    <string name="action_back">Geri</string>
+
+    <string name="home_title">Kampüsün Nabzı</string>
+    <string name="home_create_need">İhtiyaç oluştur</string>
+    <string name="home_placeholder">İhtiyaç kartları burada listelenecek.</string>
+    <string name="home_sample_detail">Örnek ihtiyaç detayını aç</string>
+
+    <string name="create_title">Yeni ihtiyaç</string>
+    <string name="create_placeholder">Başlık, açıklama ve kategori alanları burada olacak.</string>
+
+    <string name="detail_title">İhtiyaç detayı</string>
+    <string name="detail_placeholder">İhtiyaç: %1$s\nKatılım sayısı, destek ve çözüm durumu burada olacak.</string>
+</resources>
