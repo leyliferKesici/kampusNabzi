@@ -1,61 +1,194 @@
 package bilecik.kampusnabzi.ui.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bilecik.kampusnabzi.R
-import bilecik.kampusnabzi.ui.components.KampusTopBar
+import bilecik.kampusnabzi.data.fake.SampleNeeds
+import bilecik.kampusnabzi.data.model.NeedCategory
+import bilecik.kampusnabzi.ui.components.CategoryFilterChip
+import bilecik.kampusnabzi.ui.components.ErrorState
+import bilecik.kampusnabzi.ui.components.LoadingState
+import bilecik.kampusnabzi.ui.components.MessageState
+import bilecik.kampusnabzi.ui.components.NeedCard
+import bilecik.kampusnabzi.ui.components.PulseHeader
+import bilecik.kampusnabzi.ui.components.emoji
+import bilecik.kampusnabzi.ui.components.labelRes
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
 @Composable
 fun HomeScreen(
+    viewModel: HomeViewModel,
     onCreateNeed: () -> Unit,
     onNeedClick: (needId: String) -> Unit,
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeContent(
+        state = state,
+        onCreateNeed = onCreateNeed,
+        onNeedClick = onNeedClick,
+        onCategorySelect = viewModel::selectCategory,
+        onRefresh = viewModel::refresh,
+        onRetry = viewModel::retry,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeContent(
+    state: HomeUiState,
+    onCreateNeed: () -> Unit,
+    onNeedClick: (needId: String) -> Unit,
+    onCategorySelect: (NeedCategory?) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+
     Scaffold(
-        topBar = { KampusTopBar(title = stringResource(R.string.home_title)) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onCreateNeed,
+                expanded = fabExpanded,
                 icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                 text = { Text(stringResource(R.string.home_create_need)) },
             )
         },
     ) { innerPadding ->
-        // Geçici içerik: liste veri katmanı geldiğinde NeedCard'larla değişecek.
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(stringResource(R.string.home_placeholder))
-            OutlinedButton(onClick = { onNeedClick("ornek-1") }) {
-                Text(stringResource(R.string.home_sample_detail))
+        when {
+            state.isLoading -> LoadingState(Modifier.padding(innerPadding))
+            state.isError && state.needs.isEmpty() -> ErrorState(
+                onRetry = onRetry,
+                modifier = Modifier.padding(innerPadding),
+            )
+            else -> PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.padding(innerPadding),
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "pulse") {
+                        PulseHeader(
+                            openCount = state.openCount,
+                            inProgressCount = state.inProgressCount,
+                            resolvedCount = state.resolvedCount,
+                        )
+                    }
+                    item(key = "filters") {
+                        CategoryFilters(
+                            selected = state.selectedCategory,
+                            onSelect = onCategorySelect,
+                        )
+                    }
+                    if (state.needs.isEmpty()) {
+                        item(key = "empty") {
+                            MessageState(
+                                emoji = "🌱",
+                                title = stringResource(R.string.home_empty_title),
+                                message = stringResource(R.string.home_empty_message),
+                                actionLabel = stringResource(R.string.home_create_need),
+                                onAction = onCreateNeed,
+                            )
+                        }
+                    } else {
+                        items(state.needs, key = { it.id }) { need ->
+                            NeedCard(
+                                need = need,
+                                onClick = { onNeedClick(need.id) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun HomeScreenPreview() {
+private fun CategoryFilters(
+    selected: NeedCategory?,
+    onSelect: (NeedCategory?) -> Unit,
+) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            CategoryFilterChip(
+                label = stringResource(R.string.category_all),
+                selected = selected == null,
+                onClick = { onSelect(null) },
+            )
+        }
+        items(NeedCategory.entries) { category ->
+            CategoryFilterChip(
+                label = stringResource(category.labelRes),
+                emoji = category.emoji,
+                selected = selected == category,
+                onClick = { onSelect(if (selected == category) null else category) },
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun HomeContentPreview() {
+    val needs = SampleNeeds.create()
     KampusNabziTheme {
-        HomeScreen(onCreateNeed = {}, onNeedClick = {})
+        HomeContent(
+            state = HomeUiState(
+                isLoading = false,
+                needs = needs,
+                openCount = 5,
+                inProgressCount = 2,
+                resolvedCount = 2,
+            ),
+            onCreateNeed = {},
+            onNeedClick = {},
+            onCategorySelect = {},
+            onRefresh = {},
+            onRetry = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 600)
+@Composable
+private fun HomeContentEmptyPreview() {
+    KampusNabziTheme {
+        HomeContent(
+            state = HomeUiState(isLoading = false, selectedCategory = NeedCategory.FOOD),
+            onCreateNeed = {},
+            onNeedClick = {},
+            onCategorySelect = {},
+            onRefresh = {},
+            onRetry = {},
+        )
     }
 }
