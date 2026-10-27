@@ -1,17 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kampüsün Nabzı</string>
+    <string name="university_name">Bilecik Şeyh Edebali Üniversitesi</string>
 
     <string name="action_back">Geri</string>
+    <string name="action_retry">Tekrar dene</string>
 
+    <!-- Kategoriler -->
+    <string name="category_all">Tümü</string>
+    <string name="category_academic">Akademik</string>
+    <string name="category_housing">Barınma</string>
+    <string name="category_transport">Ulaşım</string>
+    <string name="category_food">Yemek</string>
+    <string name="category_supplies">Malzeme</string>
+    <string name="category_campus_issue">Kampüs sorunu</string>
+    <string name="category_team_search">Ekip arıyorum</string>
+    <string name="category_other">Diğer</string>
+
+    <!-- Durumlar -->
+    <string name="status_open">Açık</string>
+    <string name="status_in_progress">Çözüm sürecinde</string>
+    <string name="status_resolved">Çözüldü</string>
+
+    <!-- Destek -->
+    <plurals name="support_count">
+        <item quantity="one">%d destek</item>
+        <item quantity="other">%d destek</item>
+    </plurals>
+    <string name="support_give">Destek ver</string>
+    <string name="support_given">Destek verdin</string>
+    <string name="support_withdraw_hint">Geri almak için tekrar dokun</string>
+
+    <!-- Ortak durumlar -->
+    <string name="state_error_title">Bir şeyler ters gitti</string>
+    <string name="state_error_message">Bağlantını kontrol edip tekrar dene.</string>
+
+    <!-- Nabız başlığı -->
+    <string name="pulse_title">Kampüsün nabzı</string>
+    <string name="pulse_open">açık ihtiyaç</string>
+    <string name="pulse_in_progress">çözüm sürecinde</string>
+    <string name="pulse_resolved">çözüldü</string>
+
+    <!-- Ana sayfa -->
+    <string name="home_create_need">İhtiyaç paylaş</string>
+    <string name="home_empty_title">Burada henüz bir şey yok</string>
+    <string name="home_empty_message">Bu kategoride paylaşılmış bir ihtiyaç yok. İlk paylaşan sen ol!</string>
+
+    <!-- Oluşturma -->
+    <string name="create_title">Yeni ihtiyaç</string>
+    <string name="create_field_title">Başlık</string>
+    <string name="create_field_title_hint">Örn. Kütüphane hafta sonu da açık olsun</string>
+    <string name="create_field_description">Açıklama</string>
+    <string name="create_field_description_hint">İhtiyacı ve neden önemli olduğunu kısaca anlat.</string>
+    <string name="create_field_category">Kategori</string>
+    <string name="create_min_length">En az %1$d karakter</string>
+    <string name="create_privacy_title">Kişisel bilgi paylaşma</string>
+    <string name="create_privacy_message">Ad, öğrenci numarası veya telefon yazmana gerek yok. İhtiyacın anonim olarak paylaşılır.</string>
+    <string name="create_submit">Paylaş</string>
+    <string name="create_error">İhtiyaç paylaşılamadı. Tekrar dene.</string>
+
+    <!-- Detay -->
+    <string name="detail_title">İhtiyaç detayı</string>
+    <string name="detail_not_found">Bu ihtiyaç bulunamadı. Kaldırılmış olabilir.</string>
+    <string name="detail_support_title">Katılım</string>
+    <string name="detail_support_message">öğrenci bu ihtiyaca katılıyor</string>
+    <string name="detail_status_title">Çözüm süreci</string>
+    <string name="detail_owner_title">Senin paylaşımın</string>
+    <string name="detail_owner_message">Gelişmeleri durumu güncelleyerek paylaşabilirsin.</string>
+    <string name="detail_error">İşlem tamamlanamadı. Tekrar dene.</string>
+
+    <!-- Geçici: ekranlar kendi dallarında tamamlanınca kaldırılacak -->
     <string name="home_title">Kampüsün Nabzı</string>
-    <string name="home_create_need">İhtiyaç oluştur</string>
     <string name="home_placeholder">İhtiyaç kartları burada listelenecek.</string>
     <string name="home_sample_detail">Örnek ihtiyaç detayını aç</string>
-
-    <string name="create_title">Yeni ihtiyaç</string>
     <string name="create_placeholder">Başlık, açıklama ve kategori alanları burada olacak.</string>
-
-    <string name="detail_title">İhtiyaç detayı</string>
     <string name="detail_placeholder">İhtiyaç: %1$s\nKatılım sayısı, destek ve çözüm durumu burada olacak.</string>
 </resources>
