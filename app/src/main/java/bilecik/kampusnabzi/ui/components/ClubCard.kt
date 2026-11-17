@@ -1,0 +1,106 @@
+package bilecik.kampusnabzi.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import bilecik.kampusnabzi.R
+import bilecik.kampusnabzi.data.fake.SampleClubs
+import bilecik.kampusnabzi.data.model.Club
+import bilecik.kampusnabzi.data.model.ClubCategory
+import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
+
+/** Kulübü temsil eden yuvarlak emoji rozeti. */
+@Composable
+fun ClubAvatar(
+    category: ClubCategory,
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
+) {
+    Surface(
+        modifier = modifier.size(size),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = category.emoji,
+                style = if (size > 56.dp) {
+                    MaterialTheme.typography.headlineMedium
+                } else {
+                    MaterialTheme.typography.titleLarge
+                },
+            )
+        }
+    }
+}
+
+/** Kulüpler listesindeki kart. */
+@Composable
+fun ClubCard(
+    club: Club,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ClubAvatar(club.category)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(club.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(club.category.labelRes) + " · " +
+                        pluralStringResource(R.plurals.club_member_count, club.memberCount, club.memberCount),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = club.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ClubCardPreview() {
+    KampusNabziTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SampleClubs.clubs.take(3).forEach { ClubCard(club = it, onClick = {}) }
+        }
+    }
+}

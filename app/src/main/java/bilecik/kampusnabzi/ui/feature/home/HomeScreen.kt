@@ -42,6 +42,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onCreateNeed: () -> Unit,
     onNeedClick: (needId: String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeContent(
@@ -51,6 +52,7 @@ fun HomeScreen(
         onCategorySelect = viewModel::selectCategory,
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
+        modifier = modifier,
     )
 }
 
@@ -63,11 +65,13 @@ fun HomeContent(
     onCategorySelect: (NeedCategory?) -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
 
     Scaffold(
+        modifier = modifier,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onCreateNeed,

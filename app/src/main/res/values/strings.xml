@@ -68,4 +68,45 @@
     <string name="detail_owner_title">Senin paylaşımın</string>
     <string name="detail_owner_message">Gelişmeleri durumu güncelleyerek paylaşabilirsin.</string>
     <string name="detail_error">İşlem tamamlanamadı. Tekrar dene.</string>
+
+    <!-- Sekmeler -->
+    <string name="tab_needs">İhtiyaçlar</string>
+    <string name="tab_clubs">Kulüpler</string>
+    <string name="tab_map">Harita</string>
+
+    <!-- Kulüp kategorileri -->
+    <string name="club_category_technology">Teknoloji</string>
+    <string name="club_category_science">Bilim</string>
+    <string name="club_category_arts">Sanat</string>
+    <string name="club_category_culture">Kültür</string>
+    <string name="club_category_sports">Spor</string>
+    <string name="club_category_social">Sosyal sorumluluk</string>
+
+    <!-- Kulüpler -->
+    <string name="clubs_upcoming_events">Yaklaşan etkinlikler</string>
+    <string name="clubs_all_clubs">Kulüpler</string>
+    <string name="clubs_empty_events">Yakında planlanmış bir etkinlik yok.</string>
+    <plurals name="club_member_count">
+        <item quantity="one">%d üye</item>
+        <item quantity="other">%d üye</item>
+    </plurals>
+    <plurals name="event_attendee_count">
+        <item quantity="one">%d kişi katılıyor</item>
+        <item quantity="other">%d kişi katılıyor</item>
+    </plurals>
+    <string name="event_attend">Katılacağım</string>
+    <string name="event_attending">Katılıyorsun</string>
+    <string name="club_detail_title">Kulüp</string>
+    <string name="club_detail_events">Etkinlikler</string>
+    <string name="club_detail_no_events">Bu kulübün yaklaşan bir etkinliği yok.</string>
+    <string name="club_not_found">Bu kulüp bulunamadı.</string>
+    <string name="club_error">İşlem tamamlanamadı. Tekrar dene.</string>
+
+    <!-- Harita -->
+    <string name="map_title">Kampüs haritası</string>
+    <string name="map_hint">Bir yere dokun, telefonundaki harita uygulamasında açılsın.</string>
+    <string name="map_open_campus">Kampüsü haritada aç</string>
+    <string name="map_places">Önemli yerler</string>
+    <string name="map_open_place">Haritada aç</string>
+    <string name="map_no_app">Haritayı açacak bir uygulama bulunamadı.</string>
 </resources>

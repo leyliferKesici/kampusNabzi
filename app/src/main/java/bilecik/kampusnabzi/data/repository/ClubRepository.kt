@@ -1,0 +1,22 @@
+package bilecik.kampusnabzi.data.repository
+
+import bilecik.kampusnabzi.data.model.Club
+import bilecik.kampusnabzi.data.model.ClubEvent
+import kotlinx.coroutines.flow.Flow
+
+interface ClubRepository {
+
+    fun observeClubs(): Flow<List<Club>>
+
+    /** Tek bir kulüp; bulunamazsa `null`. */
+    fun observeClub(id: String): Flow<Club?>
+
+    /** Tüm kulüplerin etkinlikleri, başlangıç zamanına göre sıralı. */
+    fun observeEvents(): Flow<List<ClubEvent>>
+
+    /** Verileri kaynaktan yeniden çeker. Ağ hatasında istisna fırlatır. */
+    suspend fun refresh()
+
+    /** Katılıyorsa katılımı geri alır, katılmıyorsa katılır. */
+    suspend fun toggleAttendance(eventId: String)
+}

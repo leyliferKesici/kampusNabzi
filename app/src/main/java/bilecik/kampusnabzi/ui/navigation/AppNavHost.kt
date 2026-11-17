@@ -7,12 +7,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import bilecik.kampusnabzi.di.AppContainer
+import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailScreen
+import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailViewModel
+import bilecik.kampusnabzi.ui.feature.clubs.ClubsScreen
+import bilecik.kampusnabzi.ui.feature.clubs.ClubsViewModel
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedScreen
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedViewModel
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailScreen
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailViewModel
 import bilecik.kampusnabzi.ui.feature.home.HomeScreen
 import bilecik.kampusnabzi.ui.feature.home.HomeViewModel
+import bilecik.kampusnabzi.ui.feature.main.MainTab
+import bilecik.kampusnabzi.ui.feature.main.MainTabsScreen
+import bilecik.kampusnabzi.ui.feature.map.CampusMapScreen
 
 @Composable
 fun AppNavHost(container: AppContainer) {
@@ -20,11 +27,25 @@ fun AppNavHost(container: AppContainer) {
 
     NavHost(navController = navController, startDestination = HomeRoute) {
         composable<HomeRoute> {
-            HomeScreen(
-                viewModel = viewModel { HomeViewModel(container.needRepository) },
-                onCreateNeed = { navController.navigate(CreateNeedRoute) },
-                onNeedClick = { needId -> navController.navigate(NeedDetailRoute(needId)) },
-            )
+            // ViewModel'ler sekme sayfalarının dışında oluşturulur ki sekme değişince sıfırlanmasın.
+            val homeViewModel = viewModel { HomeViewModel(container.needRepository) }
+            val clubsViewModel = viewModel { ClubsViewModel(container.clubRepository) }
+            MainTabsScreen { tab, modifier ->
+                when (tab) {
+                    MainTab.NEEDS -> HomeScreen(
+                        viewModel = homeViewModel,
+                        onCreateNeed = { navController.navigate(CreateNeedRoute) },
+                        onNeedClick = { needId -> navController.navigate(NeedDetailRoute(needId)) },
+                        modifier = modifier,
+                    )
+                    MainTab.CLUBS -> ClubsScreen(
+                        viewModel = clubsViewModel,
+                        onClubClick = { clubId -> navController.navigate(ClubDetailRoute(clubId)) },
+                        modifier = modifier,
+                    )
+                    MainTab.MAP -> CampusMapScreen(modifier = modifier)
+                }
+            }
         }
         composable<CreateNeedRoute> {
             CreateNeedScreen(
@@ -42,6 +63,13 @@ fun AppNavHost(container: AppContainer) {
             val needId = entry.toRoute<NeedDetailRoute>().needId
             NeedDetailScreen(
                 viewModel = viewModel { NeedDetailViewModel(needId, container.needRepository) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<ClubDetailRoute> { entry ->
+            val clubId = entry.toRoute<ClubDetailRoute>().clubId
+            ClubDetailScreen(
+                viewModel = viewModel { ClubDetailViewModel(clubId, container.clubRepository) },
                 onBack = { navController.popBackStack() },
             )
         }
