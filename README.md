@@ -1,11 +1,18 @@
 # Kampüsün Nabzı
 
-Bilecik Şeyh Edebali Üniversitesi öğrencileri için bir dayanışma uygulaması. Öğrenciler ihtiyaçlarını paylaşır, diğer öğrenciler bu ihtiyaçlara destek verir ve çözüm süreci herkesin gözü önünde takip edilir.
+Bilecik Şeyh Edebali Üniversitesi öğrencileri için bir kampüs dayanışma ve topluluk uygulaması. Uygulama üç bölümden oluşur:
+
+- **İhtiyaçlar:** Öğrenciler ihtiyaçlarını ve kampüste yaşanan sorunları paylaşır, diğer öğrenciler destek verir ve çözüm süreci herkesin gözü önünde takip edilir.
+- **Kulüpler:** Öğrenci kulüplerini ve yaklaşan etkinliklerini görüp etkinliklere katılım bildirilir.
+- **Harita:** Kampüsteki önemli yerler listelenir; dokununca telefondaki harita uygulamasında açılır.
+
+Uygulama üniversitenin kurumsal bordo rengiyle tasarlandı ve kişisel veri toplamadan, anonim çalışır.
 
 Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` dalında geliştirilir. Bu README Android uygulamasını anlatır.
 
 ## İçindekiler
 - [Özellikler](#özellikler)
+- [Tasarım](#tasarım)
 - [Teknolojiler](#teknolojiler)
 - [Kurulum](#kurulum)
 - [Proje yapısı](#proje-yapısı)
@@ -18,19 +25,48 @@ Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` d
 
 ## Özellikler
 
-İlk sürüm (v1) üç ekrandan oluşur:
+Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler · 🗺️ Harita**. Sekmelere dokunarak ya da ekranı sağa-sola kaydırarak geçilir.
 
+### İhtiyaçlar
 | Ekran | İçerik |
 |---|---|
-| **Ana sayfa** | İhtiyaç kartları, kategoriye göre filtre, durumlara göre özet ("Kampüsün nabzı"), aşağı çekerek yenileme |
+| **İhtiyaç listesi** | İhtiyaç kartları, kategoriye göre filtre, durumlara göre özet ("Kampüsün nabzı"), aşağı çekerek yenileme |
 | **İhtiyaç oluşturma** | Başlık, açıklama ve kategori; uzunluk doğrulaması ve kişisel veri uyarısı |
 | **İhtiyaç detayı** | Katılım sayısı, destek ver / geri al, çözüm süreci adımları; paylaşan kişi durumu güncelleyebilir |
 
-**Kategoriler:** Akademik, Barınma, Ulaşım, Yemek, Malzeme, Kampüs sorunu, Ekip arıyorum, Diğer
+- **Kategoriler:** Akademik, Barınma, Ulaşım, Yemek, Malzeme, Kampüs sorunu, Ekip arıyorum, Diğer
+- **Çözüm durumları:** Açık → Çözüm sürecinde → Çözüldü
 
-**Çözüm durumları:** Açık → Çözüm sürecinde → Çözüldü
+### Kulüpler
+| Ekran | İçerik |
+|---|---|
+| **Kulüpler sekmesi** | Yaklaşan etkinlikler (tarih, saat, yer, katılımcı sayısı, "Katılacağım" butonu) ve kulüp listesi |
+| **Kulüp detayı** | Kulüp açıklaması, üye sayısı ve kulübün yaklaşan etkinlikleri |
+
+**Kulüp kategorileri:** Teknoloji, Bilim, Sanat, Kültür, Spor, Sosyal sorumluluk
+
+### Harita
+- "Kampüsü haritada aç" butonu ve önemli yerlerin listesi: kütüphane, yemekhane, fakülteler, rektörlük, spor salonu, sağlık merkezi, otobüs durağı.
+- Bir yere dokununca telefondaki harita uygulaması o yeri arar. Harita uygulaması yoksa tarayıcıda Google Haritalar açılır.
+- Uygulamaya harita kütüphanesi eklenmedi.
 
 > Backend hazır olana kadar uygulama **örnek verilerle** çalışır. Veriler bellekte tutulur ve uygulama kapanınca sıfırlanır.
+>
+> Kulüp adları ve kampüs yer listesi şimdilik örnektir; gerçek bilgilerle doğrulanmalıdır.
+
+## Tasarım
+
+| Öğe | Açıklama |
+|---|---|
+| **Ana renk** | Üniversitenin kurumsal bordosu `#A70E13`. Renk, [kurumsal kimlik sayfasındaki](https://bilecik.edu.tr/kurumsalkimlik) resmi logo dosyasından alındı. |
+| **Zemin** | Beyaz; kartlar ve etiketler açık bordo tonlarında |
+| **Üst kısım** | Bordo şerit, "Kampüsün Nabzı" başlığı ve beyaz sekmeler |
+| **Öne çıkan kartlar** | Nabız ve harita başlık kartları koyu bordodan kırmızıya geçen renkte, beyaz yazılı |
+| **Kategori renkleri** | Her kategorinin kendi rengi var. Kartların sol kenarında şerit, etiketler, kulüp avatarları ve etkinlik tarih kutuları bu renkte. Renkler bordoyla karışmasın diye ondan uzak seçildi. |
+| **Koyu tema** | Aynı paletin koyu zemine uygun tonları |
+| **Uygulama ikonu** | Bordo zemin üzerinde beyaz nabız çizgisi ve "BŞEÜ" yazısı. Vektör çizim olduğu için her boyutta net görünür; Android 13+ tema ikonunu destekler. |
+
+Renkler `ui/theme/Color.kt`, kategori renkleri `ui/components/CategoryColors.kt` dosyasındadır. Paleti değiştirmek için yalnızca bu dosyaları düzenlemek yeterlidir.
 
 ## Teknolojiler
 
@@ -85,17 +121,25 @@ app/src/main/java/bilecik/kampusnabzi/
 ├─ di/
 │  └─ AppContainer.kt         Bağımlılıkların kurulduğu tek yer
 ├─ data/
-│  ├─ model/                  Need, NeedDraft, NeedCategory, NeedStatus
-│  ├─ repository/             NeedRepository (arayüz)
-│  └─ fake/                   FakeNeedRepository, SampleNeeds (örnek veriler)
+│  ├─ model/                  Need, NeedCategory, NeedStatus, Club, ClubEvent, CampusPlace
+│  ├─ repository/             NeedRepository, ClubRepository (arayüzler)
+│  ├─ fake/                   FakeNeedRepository, FakeClubRepository ve örnek veriler
+│  └─ campus/                 CampusPlaces (harita yer listesi)
 └─ ui/
-   ├─ theme/                  Renkler, tipografi, şekiller, durum renkleri
+   ├─ theme/                  Bordo palet, tipografi, şekiller, durum ve üst şerit renkleri
    ├─ navigation/             Rotalar ve AppNavHost
    ├─ components/             Yeniden kullanılabilir bileşenler
    └─ feature/
-      ├─ home/                HomeScreen, HomeViewModel
+      ├─ main/                MainTabsScreen (üst sekmeler)
+      ├─ home/                HomeScreen, HomeViewModel (ihtiyaç listesi)
       ├─ create/              CreateNeedScreen, CreateNeedViewModel
-      └─ detail/              NeedDetailScreen, NeedDetailViewModel
+      ├─ detail/              NeedDetailScreen, NeedDetailViewModel
+      ├─ clubs/               ClubsScreen, ClubDetailScreen ve ViewModel'leri
+      └─ map/                 CampusMapScreen
+
+app/src/main/res/
+├─ drawable/                  İkonlar ve uygulama ikonunun katmanları
+└─ mipmap-anydpi/             Uygulama ikonu tanımı
 
 app/src/test/                 ViewModel ve repository birim testleri
 ```
@@ -109,7 +153,11 @@ app/src/test/                 ViewModel ve repository birim testleri
 | `StatusProgress` | Açık → Çözüm sürecinde → Çözüldü adımları |
 | `SupportCount`, `SupportButton` | Destek sayacı ve destek ver / geri al butonu |
 | `PulseHeader` | Ana sayfadaki atan kalpli özet kartı |
-| `KampusTopBar` | Ortak üst çubuk |
+| `HeroCard` | Bordo renk geçişli, beyaz yazılı öne çıkan kart |
+| `StripedCard` | Sol kenarında kategori renginde şerit olan kart |
+| `ClubCard`, `ClubAvatar` | Kulüp kartı ve kulübün renkli emoji rozeti |
+| `EventCard` | Tarih kutulu etkinlik kartı ve "Katılacağım" butonu |
+| `KampusTopBar` | Ortak bordo üst çubuk |
 | `LoadingState`, `MessageState`, `ErrorState` | Yükleniyor, boş liste ve hata görünümleri |
 
 Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Split** görünümüne geçerek uygulamayı çalıştırmadan görebilirsin.
@@ -117,35 +165,40 @@ Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Sp
 ## Mimari
 
 ```
-Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository (arayüz)
-                                                        ├─ FakeNeedRepository    (şu an)
-                                                        └─ RemoteNeedRepository  (backend hazır olunca)
+Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository / ClubRepository (arayüzler)
+                                                        ├─ Fake...Repository    (şu an)
+                                                        └─ Remote...Repository  (backend hazır olunca)
 ```
 
 - **Ekranlar ikiye ayrılır.** `XxxScreen` ViewModel'e bağlanır, `XxxContent` yalnızca durum (state) alır. Ön izlemeler `XxxContent` üzerinden çalışır.
-- **ViewModel'ler yalnızca `NeedRepository` arayüzünü bilir.** Veri kaynağı değiştiğinde ViewModel'ler ve ekranlar değişmez.
-- **Modeller (`data/model`) saf Kotlin'dir.** İçlerinde Android sınıfı kullanılmaz. Ekrana ait metin, emoji ve renk eşlemeleri `ui/components/NeedUiMappings.kt` içindedir. Bu ayrım ileride iOS'a (Kotlin Multiplatform) geçişi kolaylaştırmak için bilinçli olarak yapıldı.
+- **ViewModel'ler yalnızca repository arayüzlerini bilir.** Veri kaynağı değiştiğinde ViewModel'ler ve ekranlar değişmez.
+- **Sekmeli ana ekran** (`MainTabsScreen`) yalnızca yerleşimden sorumludur; sekme içerikleri `AppNavHost` tarafından verilir.
+- **Modeller (`data/model`) saf Kotlin'dir.** İçlerinde Android sınıfı kullanılmaz. Ekrana ait metin, emoji ve renk eşlemeleri `ui/components/` altındaki `NeedUiMappings.kt`, `ClubUiMappings.kt` ve `CategoryColors.kt` içindedir. Bu ayrım ileride iOS'a (Kotlin Multiplatform) geçişi kolaylaştırmak için bilinçli olarak yapıldı.
 - **Bağımlılık enjeksiyonu için kütüphane kullanılmaz.** Basit bir `AppContainer` yeterlidir.
 - **Ekranlardaki tüm metinler** `res/values/strings.xml` içindedir.
 
 ## Backend entegrasyonu
 
 Backend hazır olduğunda yapılacaklar:
-1. `data/remote/` altına Retrofit arayüzü (`NeedApi`), DTO'lar ve DTO ↔ model dönüştürücüleri eklenecek.
-2. `NeedRepository`'yi uygulayan bir `RemoteNeedRepository` yazılacak.
-3. `di/AppContainer.kt` içindeki tek satır `FakeNeedRepository()` yerine `RemoteNeedRepository(...)` olacak.
+1. `data/remote/` altına Retrofit arayüzleri (`NeedApi`, `ClubApi`), DTO'lar ve DTO ↔ model dönüştürücüleri eklenecek.
+2. Repository arayüzlerini uygulayan `RemoteNeedRepository` ve `RemoteClubRepository` yazılacak.
+3. `di/AppContainer.kt` içinde `Fake...Repository()` satırları `Remote...Repository(...)` ile değiştirilecek.
 
-Endpoint ve JSON formatlarını tanımlayan **API sözleşmesi** (`docs/api-contract.md`) hazırlanıyor. Backend tarafı bu sözleşmeye göre geliştirilecek.
+Endpoint ve JSON biçimlerini tanımlayan **API sözleşmesi**, `main` dalındaki ana README'de yer alır. Backend tarafı bu sözleşmeye göre geliştirilir.
 
-Uygulamanın backend'den beklediği işlemler `NeedRepository` arayüzünde tanımlıdır:
+Uygulamanın backend'den beklediği işlemler repository arayüzlerinde tanımlıdır:
 
-| İşlem | Açıklama |
-|---|---|
-| İhtiyaçları listele | Tüm ihtiyaçlar |
-| İhtiyaç getir | Tek bir ihtiyaç |
-| İhtiyaç oluştur | Başlık, açıklama, kategori |
-| Destek ver / geri al | Aynı kişi bir ihtiyaca yalnızca bir kez destek verebilir |
-| Durum güncelle | Yalnızca ihtiyacı paylaşan kişi |
+| Arayüz | İşlem | Açıklama |
+|---|---|---|
+| `NeedRepository` | İhtiyaçları listele / getir | Tüm ihtiyaçlar veya tek bir ihtiyaç |
+| | İhtiyaç oluştur | Başlık, açıklama, kategori |
+| | Destek ver / geri al | Aynı kişi bir ihtiyaca yalnızca bir kez destek verebilir |
+| | Durum güncelle | Yalnızca ihtiyacı paylaşan kişi |
+| `ClubRepository` | Kulüpleri listele / getir | Tüm kulüpler veya tek bir kulüp |
+| | Etkinlikleri listele | Tüm kulüplerin etkinlikleri, tarihe göre sıralı |
+| | Katılımı bildir / geri al | Aynı kişi bir etkinliğe yalnızca bir kez katılım bildirebilir |
+
+Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uygulamanın içinde tutulur, backend'den gelmez.
 
 ## Testler
 
@@ -159,12 +212,16 @@ Uygulamanın backend'den beklediği işlemler `NeedRepository` arayüzünde tan�
 | `HomeViewModelTest` | Sıralama, kategori filtresi, özet sayıları |
 | `NeedDetailViewModelTest` | Destek, yetkisiz durum değişikliğinde hata, bulunamayan kayıt |
 | `CreateNeedViewModelTest` | Alan doğrulama, uzunluk sınırı, gönderim |
+| `ClubsViewModelTest` | Yalnızca yaklaşan etkinliklerin sıralı gösterilmesi, kulüple eşleştirme, katılım, kulüp detayı |
+
+Toplam 16 test.
 
 ## Gizlilik ilkeleri
 
 Uygulama **mümkün olan en az kişisel veriyle** çalışacak şekilde tasarlanmıştır:
 - Ad, öğrenci numarası, e-posta veya telefon **istenmez**.
 - İhtiyaçlar anonim paylaşılır. Model yalnızca "bu ihtiyaç benim mi?" bilgisini tutar, paylaşanın kim olduğunu tutmaz.
+- Etkinlik katılımı da anonimdir; yalnızca katılımcı sayısı ve "katılıyor muyum?" bilgisi tutulur.
 - Oluşturma ekranında kullanıcı, açıklamaya kişisel bilgi yazmaması konusunda uyarılır.
 - Yeni bir özellik eklerken kişisel veri gerekiyorsa bu ekipçe ve KVKK açısından değerlendirilmelidir.
 
@@ -189,13 +246,18 @@ Depoda `main` dışında iki çalışma dalı vardır:
 ## Yol haritası
 
 - [x] Proje iskeleti, tema, gezinme
-- [x] Veri katmanı ve örnek verilerle çalışan repository
-- [x] Ana sayfa, ihtiyaç oluşturma ve detay ekranları
+- [x] Veri katmanı ve örnek verilerle çalışan repository'ler
+- [x] İhtiyaç listesi, oluşturma ve detay ekranları
+- [x] Üst sekmeler: İhtiyaçlar, Kulüpler, Harita
+- [x] Kulüpler, kulüp detayı ve etkinliğe katılım
+- [x] Kampüs yer listesi ve harita uygulamasında açma
+- [x] Bordo-beyaz tasarım ve kategori renkleri
+- [x] Uygulama ikonu (BŞEÜ)
 - [x] ViewModel birim testleri
-- [ ] API sözleşmesi ve Retrofit katmanı
+- [ ] Kulüp adlarını ve kampüs yerlerini gerçek bilgilerle doğrulamak
+- [ ] Retrofit katmanı ve backend'e bağlanma
 - [ ] "Ekip arıyorum" kategorisi için "Katıl" akışı
-- [ ] Uygulama ikonu
 - [ ] Uygunsuz içerik için "Bildir" butonu
-- [ ] Kampüs haritası
-- [ ] Topluluk ve etkinlik takvimi
+- [ ] Kampüs içi yol tarifi (Google Haritalar'da olmayan yürüyüş yollarıyla)
+- [ ] Etkinliklerin takvim görünümü
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu)
