@@ -1,0 +1,68 @@
+// Kampüsün Nabzı — veritabanı şeması
+//
+// ZERO-PII: Bu şemada ad, e-posta, telefon, öğrenci no gibi kişisel veri sütunu YOKTUR
+// ve eklenemez. İstemci kimliği yalnızca HMAC-SHA256(SERVER_PEPPER, X-Client-Token)
+// özeti olarak (`ownerHash` / `clientHash`) tutulur.
+//
+// SQLite enum desteklemediği için `category` ve `status` String olarak saklanır;
+// değerler repository sınırında (`src/repositories/need.repository.ts`) NeedCategory /
+// NeedStatus tiplerine daraltılır ve doğrulanır.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Yerel geliştirme/test: "sqlite". Üretimde "postgresql" olarak değiştirilir.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Need {
+  id              String        @id @default(uuid())
+  title           String
+  description     String
+  /// ACADEMIC | HOUSING | TRANSPORT | FOOD | SUPPLIES | CAMPUS_ISSUE | TEAM_SEARCH | OTHER
+  category        String
+  /// OPEN | IN_PROGRESS | RESOLVED
+  status          String        @default("OPEN")
+  supportCount    Int           @default(1)
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token) — ham token ASLA yazılmaz
+  ownerHash       String
+  /// Unix epoch ms (Kotlin Long ile birebir). DTO'da Number(...) dönüşümü zorunlu.
+  createdAtMillis BigInt
+  updatedAtMillis BigInt
+
+  supports        NeedSupport[]
+  reports         NeedReport[]
+
+  @@index([status, createdAtMillis(sort: Desc)])
+  @@index([category, status, createdAtMillis(sort: Desc)])
+}
+
+model NeedSupport {
+  id              String @id @default(uuid())
+  needId          String
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token)
+  clientHash      String
+  createdAtMillis BigInt
+
+  need Need @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  // Bir anonim istemci bir ihtiyaca yalnızca 1 kez destek verebilir (Iron Rule 3)
+  @@unique([needId, clientHash])
+  @@index([clientHash])
+}
+
+// v2 yol haritası: uygunsuz içerik bildirimi (henüz uç noktası yok)
+model NeedReport {
+  id              String @id @default(uuid())
+  needId          String
+  clientHash      String
+  reason          String
+  createdAtMillis BigInt
+
+  need Need @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  @@unique([needId, clientHash])
+}
