@@ -25,6 +25,7 @@ import bilecik.kampusnabzi.ui.components.ClubCard
 import bilecik.kampusnabzi.ui.components.ErrorState
 import bilecik.kampusnabzi.ui.components.EventCard
 import bilecik.kampusnabzi.ui.components.LoadingState
+import bilecik.kampusnabzi.ui.components.color
 import bilecik.kampusnabzi.ui.components.emoji
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
@@ -88,6 +89,7 @@ fun ClubsContent(
                                 EventCard(
                                     event = item.event,
                                     clubLabel = "${item.club.category.emoji} ${item.club.name}",
+                                    accentColor = item.club.category.color,
                                     onToggleAttendance = { onToggleAttendance(item.event.id) },
                                     modifier = Modifier.width(300.dp),
                                 )

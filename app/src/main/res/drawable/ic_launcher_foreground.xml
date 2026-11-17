@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulama ikonunun ön yüzü: nabız çizgisi ve altında "BŞEÜ". Tek renkli tema ikonu olarak da kullanılır. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Nabız çizgisi -->
+    <path
+        android:pathData="M28,45 L41,45 L45,38 L49.5,52 L55,30 L60,48 L63,45 L80,45"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- B -->
+    <path
+        android:pathData="M33,72 L33,58 L36.5,58 A3.5,3.5 0 0,1 36.5,65 L33,65 M33,65 L37.5,65 A3.5,3.5 0 0,1 37.5,72 L33,72"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Ş -->
+    <path
+        android:pathData="M51.28,59.75 A3.5,3.5 0 1,0 48.25,65 A3.5,3.5 0 1,1 45.22,70.25 M48.25,72.6 L47.2,75.5"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- E -->
+    <path
+        android:pathData="M63,58 L55.5,58 L55.5,72 L63,72 M55.5,65 L61.5,65"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Ü -->
+    <path
+        android:pathData="M66.5,58 L66.5,67.75 A4.25,4.25 0 0,0 75,67.75 L75,58"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M67.4,54.5 A1.2,1.2 0 1,0 69.8,54.5 A1.2,1.2 0 1,0 67.4,54.5 Z M71.7,54.5 A1.2,1.2 0 1,0 74.1,54.5 A1.2,1.2 0 1,0 71.7,54.5 Z" />
+</vector>

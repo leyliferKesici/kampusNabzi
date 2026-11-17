@@ -2,23 +2,41 @@ package bilecik.kampusnabzi.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Açık tema
-val Navy40 = Color(0xFF1F4E8C)
-val Navy90 = Color(0xFFD6E3FF)
-val Coral40 = Color(0xFFB3261E)
-val Coral90 = Color(0xFFFFDAD5)
-val Teal40 = Color(0xFF00696E)
-val Teal90 = Color(0xFF9CF1F6)
-val Surface99 = Color(0xFFF8F9FF)
+// Üniversitenin kurumsal bordosu (resmi logodan alındı: bilecik.edu.tr/kurumsalkimlik)
+val Bordo = Color(0xFFA70E13)
+val BordoDark = Color(0xFF7A0A0E)
+val BordoDeep = Color(0xFF410002)
+val BordoContainer = Color(0xFFFFDAD6)
+
+// Açık tema yüzeyleri: beyaz zemin, hafif bordo tonlu kartlar
+val Ink = Color(0xFF231918)
+val InkVariant = Color(0xFF534341)
+val RoseOutline = Color(0xFF857371)
+val RoseOutlineVariant = Color(0xFFD8C2BF)
+val RoseSurfaceLow = Color(0xFFFFF4F3)
+val RoseSurface = Color(0xFFFCEEEC)
+val RoseSurfaceHigh = Color(0xFFF7E4E2)
+val RoseSurfaceHighest = Color(0xFFF1DEDC)
+val Rose40 = Color(0xFF775652)
+val Rose90 = Color(0xFFFFDAD5)
+val Rose10 = Color(0xFF2C1512)
 
 // Koyu tema
-val Navy80 = Color(0xFFA9C7FF)
-val Navy20 = Color(0xFF00305F)
-val Navy30 = Color(0xFF00468A)
-val Coral80 = Color(0xFFFFB4AB)
-val Teal80 = Color(0xFF80D4DA)
-val Teal30 = Color(0xFF004F53)
-val Coral30 = Color(0xFF93000A)
+val Bordo80 = Color(0xFFFFB3AC)
+val Bordo20 = Color(0xFF680008)
+val Bordo30 = Color(0xFF930B10)
+val Rose80 = Color(0xFFE7BDB7)
+val Rose30 = Color(0xFF5D3F3B)
+val NightSurface = Color(0xFF1A1111)
+val NightSurfaceLow = Color(0xFF231918)
+val NightSurfaceMid = Color(0xFF271D1C)
+val NightSurfaceHigh = Color(0xFF322826)
+val NightSurfaceHighest = Color(0xFF3D3231)
+val NightOnSurface = Color(0xFFF1DEDC)
+
+// Öne çıkan kartlardaki renk geçişi (iki temada da aynı)
+val HeroGradientStart = BordoDark
+val HeroGradientEnd = Color(0xFFD2452F)
 
 // Çözüm durumu renkleri (Material şemasında karşılığı olmadığı için ayrı)
 val Amber90 = Color(0xFFFFDEA6)

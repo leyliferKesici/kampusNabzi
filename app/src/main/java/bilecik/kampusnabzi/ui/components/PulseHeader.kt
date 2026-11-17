@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,39 +36,27 @@ fun PulseHeader(
     resolvedCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+    HeroCard(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                BeatingHeart()
-                Column {
-                    Text(
-                        text = stringResource(R.string.pulse_title),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Text(
-                        text = stringResource(R.string.university_name),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+            BeatingHeart()
+            Column {
+                Text(
+                    text = stringResource(R.string.pulse_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    text = stringResource(R.string.university_name),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                PulseStat(openCount, stringResource(R.string.pulse_open), Modifier.weight(1f))
-                PulseStat(inProgressCount, stringResource(R.string.pulse_in_progress), Modifier.weight(1f))
-                PulseStat(resolvedCount, stringResource(R.string.pulse_resolved), Modifier.weight(1f))
-            }
+        }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            PulseStat(openCount, stringResource(R.string.pulse_open), Modifier.weight(1f))
+            PulseStat(inProgressCount, stringResource(R.string.pulse_in_progress), Modifier.weight(1f))
+            PulseStat(resolvedCount, stringResource(R.string.pulse_resolved), Modifier.weight(1f))
         }
     }
 }
@@ -97,7 +84,7 @@ private fun BeatingHeart() {
     Icon(
         painter = painterResource(R.drawable.ic_favorite),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.tertiary,
+        tint = Color.White,
         modifier = Modifier
             .size(36.dp)
             .graphicsLayer {

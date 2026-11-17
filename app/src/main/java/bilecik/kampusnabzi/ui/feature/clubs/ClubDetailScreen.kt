@@ -33,7 +33,9 @@ import bilecik.kampusnabzi.ui.components.EventCard
 import bilecik.kampusnabzi.ui.components.KampusTopBar
 import bilecik.kampusnabzi.ui.components.LoadingState
 import bilecik.kampusnabzi.ui.components.MessageState
+import bilecik.kampusnabzi.ui.components.color
 import bilecik.kampusnabzi.ui.components.labelRes
+import bilecik.kampusnabzi.ui.components.readableOnSurface
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
 @Composable
@@ -111,6 +113,7 @@ fun ClubDetailContent(
                     items(state.events, key = { it.id }) { event ->
                         EventCard(
                             event = event,
+                            accentColor = club.category.color,
                             onToggleAttendance = { onToggleAttendance(event.id) },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -134,7 +137,7 @@ private fun ClubHeader(club: Club) {
             text = stringResource(club.category.labelRes) + " · " +
                 pluralStringResource(R.plurals.club_member_count, club.memberCount, club.memberCount),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = club.category.color.readableOnSurface(),
         )
         Text(
             text = club.description,

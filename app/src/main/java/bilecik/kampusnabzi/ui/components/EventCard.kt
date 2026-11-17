@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,7 +42,8 @@ private val TimeFormatter = DateTimeFormatter.ofPattern("EEEE HH:mm", TurkishLoc
 
 /**
  * Etkinlik kartı. [clubLabel] verilirse (ör. "💻 Bilişim Kulübü") kartta gösterilir;
- * kulüp detayında zaten belli olduğu için verilmez.
+ * kulüp detayında zaten belli olduğu için verilmez. [accentColor] tarih kutusunun rengidir,
+ * genellikle kulübün kategori rengi.
  */
 @Composable
 fun EventCard(
@@ -49,6 +51,7 @@ fun EventCard(
     onToggleAttendance: () -> Unit,
     modifier: Modifier = Modifier,
     clubLabel: String? = null,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
 ) {
     val start = remember(event.startsAtMillis) {
@@ -65,13 +68,17 @@ fun EventCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateBadge(day = DayFormatter.format(start), month = MonthFormatter.format(start))
+                DateBadge(
+                    day = DayFormatter.format(start),
+                    month = MonthFormatter.format(start),
+                    color = accentColor,
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (clubLabel != null) {
                         Text(
                             text = clubLabel,
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = accentColor.readableOnSurface(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -117,11 +124,11 @@ fun EventCard(
 }
 
 @Composable
-private fun DateBadge(day: String, month: String) {
+private fun DateBadge(day: String, month: String, color: Color) {
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = color,
+        contentColor = Color.White,
     ) {
         Column(
             modifier = Modifier
@@ -166,7 +173,12 @@ private fun EventCardPreview() {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            EventCard(event = events[0], clubLabel = "💻 Bilişim Kulübü", onToggleAttendance = {})
+            EventCard(
+                event = events[0],
+                clubLabel = "💻 Bilişim Kulübü",
+                accentColor = SampleClubs.clubs[0].category.color,
+                onToggleAttendance = {},
+            )
             EventCard(event = events[1], onToggleAttendance = {})
         }
     }

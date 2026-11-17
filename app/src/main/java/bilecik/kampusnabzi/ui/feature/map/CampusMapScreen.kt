@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ListItem
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +34,9 @@ import androidx.core.net.toUri
 import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.data.campus.CampusPlaces
 import bilecik.kampusnabzi.data.model.CampusPlace
+import bilecik.kampusnabzi.ui.components.HeroCard
 import bilecik.kampusnabzi.ui.components.emoji
+import bilecik.kampusnabzi.ui.theme.Bordo
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
 @Composable
@@ -74,32 +78,27 @@ fun CampusMapContent(
 
 @Composable
 private fun MapHeader(onOpenCampus: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    HeroCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text("🗺️", style = MaterialTheme.typography.headlineMedium)
-                Column {
-                    Text(stringResource(R.string.map_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.university_name), style = MaterialTheme.typography.bodySmall)
-                }
+            Text("🗺️", style = MaterialTheme.typography.headlineMedium)
+            Column {
+                Text(stringResource(R.string.map_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.university_name), style = MaterialTheme.typography.bodySmall)
             }
-            Text(stringResource(R.string.map_hint), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onOpenCampus, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.map_open_campus))
-            }
+        }
+        Text(stringResource(R.string.map_hint), style = MaterialTheme.typography.bodyMedium)
+        Button(
+            onClick = onOpenCampus,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Bordo,
+            ),
+        ) {
+            Text(stringResource(R.string.map_open_campus))
         }
     }
 }

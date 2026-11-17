@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -17,8 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import bilecik.kampusnabzi.R
+import bilecik.kampusnabzi.ui.theme.KampusTheme
 import kotlinx.coroutines.launch
 
 enum class MainTab(@StringRes val labelRes: Int, val emoji: String) {
@@ -28,7 +32,7 @@ enum class MainTab(@StringRes val labelRes: Int, val emoji: String) {
 }
 
 /**
- * Uygulamanın ana ekranı: üstte sekmeler, altta kaydırılabilir sayfalar.
+ * Uygulamanın ana ekranı: üstte bordo şerit ve sekmeler, altta kaydırılabilir sayfalar.
  * Sekme içerikleri dışarıdan verilir; bu ekran yalnızca yerleşimden sorumludur.
  */
 @Composable
@@ -38,25 +42,41 @@ fun MainTabsScreen(
     val tabs = MainTab.entries
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
+    val barColor = KampusTheme.topBarColors.container
+    val onBarColor = KampusTheme.topBarColors.content
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surface) {
-            PrimaryTabRow(
-                selectedTabIndex = pagerState.currentPage,
-                modifier = Modifier.statusBarsPadding(),
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = pagerState.currentPage == index,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                        text = { Text("${tab.emoji} ${stringResource(tab.labelRes)}") },
-                    )
+        Surface(color = barColor, contentColor = onBarColor) {
+            Column(modifier = Modifier.statusBarsPadding()) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
+                )
+                // Sekme çizgisi temanın ana rengini kullanır; bordo zeminde görünsün diye beyaz yapılır.
+                MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = onBarColor)) {
+                    PrimaryTabRow(
+                        selectedTabIndex = pagerState.currentPage,
+                        containerColor = Color.Transparent,
+                        contentColor = onBarColor,
+                        divider = {},
+                    ) {
+                        tabs.forEachIndexed { index, tab ->
+                            Tab(
+                                selected = pagerState.currentPage == index,
+                                onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                                selectedContentColor = onBarColor,
+                                unselectedContentColor = onBarColor.copy(alpha = 0.7f),
+                                text = { Text("${tab.emoji} ${stringResource(tab.labelRes)}") },
+                            )
+                        }
+                    }
                 }
             }
         }
         HorizontalPager(
             state = pagerState,
-            // Durum çubuğu boşluğunu sekmeler aldı; sayfalardaki Scaffold'lar tekrar eklemesin.
+            // Durum çubuğu boşluğunu üst şerit aldı; sayfalardaki Scaffold'lar tekrar eklemesin.
             modifier = Modifier
                 .weight(1f)
                 .consumeWindowInsets(WindowInsets.statusBars),

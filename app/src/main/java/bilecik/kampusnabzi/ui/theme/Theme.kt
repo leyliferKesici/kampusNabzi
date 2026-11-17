@@ -12,24 +12,52 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Navy40,
-    primaryContainer = Navy90,
-    secondary = Teal40,
-    secondaryContainer = Teal90,
-    tertiary = Coral40,
-    tertiaryContainer = Coral90,
-    background = Surface99,
-    surface = Surface99,
+    primary = Bordo,
+    onPrimary = Color.White,
+    primaryContainer = BordoContainer,
+    onPrimaryContainer = BordoDeep,
+    secondary = Rose40,
+    onSecondary = Color.White,
+    secondaryContainer = Rose90,
+    onSecondaryContainer = Rose10,
+    tertiary = Bordo,
+    onTertiary = Color.White,
+    tertiaryContainer = BordoContainer,
+    onTertiaryContainer = BordoDeep,
+    background = Color.White,
+    onBackground = Ink,
+    surface = Color.White,
+    onSurface = Ink,
+    onSurfaceVariant = InkVariant,
+    outline = RoseOutline,
+    outlineVariant = RoseOutlineVariant,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = RoseSurfaceLow,
+    surfaceContainer = RoseSurface,
+    surfaceContainerHigh = RoseSurfaceHigh,
+    surfaceContainerHighest = RoseSurfaceHighest,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Navy80,
-    onPrimary = Navy20,
-    primaryContainer = Navy30,
-    secondary = Teal80,
-    secondaryContainer = Teal30,
-    tertiary = Coral80,
-    tertiaryContainer = Coral30,
+    primary = Bordo80,
+    onPrimary = Bordo20,
+    primaryContainer = Bordo30,
+    onPrimaryContainer = BordoContainer,
+    secondary = Rose80,
+    secondaryContainer = Rose30,
+    tertiary = Bordo80,
+    tertiaryContainer = Bordo30,
+    onTertiaryContainer = BordoContainer,
+    background = NightSurface,
+    onBackground = NightOnSurface,
+    surface = NightSurface,
+    onSurface = NightOnSurface,
+    onSurfaceVariant = RoseOutlineVariant,
+    outlineVariant = InkVariant,
+    surfaceContainerLow = NightSurfaceLow,
+    surfaceContainer = NightSurfaceMid,
+    surfaceContainerHigh = NightSurfaceHigh,
+    surfaceContainerHighest = NightSurfaceHighest,
 )
 
 /** Bir rozetin arka plan ve yazı rengi çifti. */
@@ -45,23 +73,33 @@ data class StatusColors(
 )
 
 private val LightStatusColors = StatusColors(
-    open = ContainerColors(Navy90, Navy20),
+    open = ContainerColors(BordoContainer, BordoDeep),
     inProgress = ContainerColors(Amber90, Amber30),
     resolved = ContainerColors(Green90, Green30),
 )
 
 private val DarkStatusColors = StatusColors(
-    open = ContainerColors(Navy30, Navy90),
+    open = ContainerColors(Bordo30, BordoContainer),
     inProgress = ContainerColors(Amber30, Amber90),
     resolved = ContainerColors(Green30, Green90),
 )
 
 private val LocalStatusColors = staticCompositionLocalOf { LightStatusColors }
 
+// Üst şerit iki temada da koyu bordo kalır; durum çubuğu simgeleri hep beyaz olabilsin diye.
+private val LightTopBarColors = ContainerColors(Bordo, Color.White)
+private val DarkTopBarColors = ContainerColors(Bordo30, BordoContainer)
+
+private val LocalTopBarColors = staticCompositionLocalOf { LightTopBarColors }
+
 object KampusTheme {
     val statusColors: StatusColors
         @Composable @ReadOnlyComposable
         get() = LocalStatusColors.current
+
+    val topBarColors: ContainerColors
+        @Composable @ReadOnlyComposable
+        get() = LocalTopBarColors.current
 }
 
 @Composable
@@ -71,6 +109,7 @@ fun KampusNabziTheme(
 ) {
     CompositionLocalProvider(
         LocalStatusColors provides if (darkTheme) DarkStatusColors else LightStatusColors,
+        LocalTopBarColors provides if (darkTheme) DarkTopBarColors else LightTopBarColors,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
