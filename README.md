@@ -1,6 +1,10 @@
 # Kampüsün Nabzı
 
-Bilecik Şeyh Edebali Üniversitesi öğrencileri için bir dayanışma platformu. Öğrenciler ihtiyaçlarını paylaşır, diğer öğrenciler bu ihtiyaçlara destek verir ve çözüm süreci herkesin gözü önünde takip edilir.
+Bilecik Şeyh Edebali Üniversitesi öğrencileri için bir kampüs dayanışma ve topluluk platformu:
+
+- **İhtiyaçlar:** Öğrenciler ihtiyaçlarını ve kampüste yaşanan sorunları paylaşır, diğer öğrenciler destek verir ve çözüm süreci herkesin gözü önünde takip edilir.
+- **Kulüpler:** Öğrenci kulüpleri ve yaklaşan etkinlikleri; etkinliklere katılım bildirilir.
+- **Harita:** Kampüsteki önemli yerler; dokununca telefondaki harita uygulamasında açılır.
 
 Proje iki parçadan oluşur:
 - **Android uygulaması:** Kotlin, Jetpack Compose
@@ -34,14 +38,18 @@ Bu README ekibin ortak yol haritasıdır. Kim neyi yapıyor, ne bitti, sırada n
 
 ## İlk sürümün kapsamı
 
-| Ekran | İçerik |
-|---|---|
-| **Ana sayfa** | İhtiyaç kartları, kategori filtresi, durumlara göre özet |
-| **İhtiyaç oluşturma** | Başlık, açıklama, kategori |
-| **İhtiyaç detayı** | Katılım (destek) sayısı, destek ver / geri al, çözüm durumu |
+Ana ekranın üstünde üç sekme vardır: **İhtiyaçlar · Kulüpler · Harita**.
 
-- **Kategoriler:** Akademik, Barınma, Ulaşım, Yemek, Malzeme, Kampüs sorunu, Ekip arıyorum, Diğer
+| Bölüm | Ekranlar |
+|---|---|
+| **İhtiyaçlar** | İhtiyaç listesi (kategori filtresi, durum özeti), ihtiyaç oluşturma, ihtiyaç detayı (destek ver / geri al, çözüm durumu) |
+| **Kulüpler** | Yaklaşan etkinlikler ve kulüp listesi, kulüp detayı, etkinliğe katılım bildirme |
+| **Harita** | Önemli yerlerin listesi; dokununca harita uygulamasında açılır |
+
+- **İhtiyaç kategorileri:** Akademik, Barınma, Ulaşım, Yemek, Malzeme, Kampüs sorunu, Ekip arıyorum, Diğer
 - **Çözüm durumları:** Açık → Çözüm sürecinde → Çözüldü
+- **Kulüp kategorileri:** Teknoloji, Bilim, Sanat, Kültür, Spor, Sosyal sorumluluk
+- **Tasarım:** Üniversitenin kurumsal bordosu (`#A70E13`) ve beyaz; uygulama ikonunda nabız çizgisi ve "BŞEÜ"
 - **Kullanıcı hesabı yok.** Uygulama anonim çalışır, ayrıntılar için bkz. [Gizlilik ilkeleri](#gizlilik-ilkeleri).
 
 ---
@@ -59,27 +67,35 @@ Kurulum, klasör yapısı ve mimari ayrıntıları `frontend` dalındaki [README
 - [x] Veri katmanı: `Need` modeli, `NeedRepository` arayüzü
 - [x] Backend hazır olana kadar örnek verilerle çalışan `FakeNeedRepository`
 - [x] Yeniden kullanılabilir bileşenler: ihtiyaç kartı, durum rozeti, kategori çipi, destek butonu, çözüm süreci adımları, nabız özeti, yükleniyor/hata/boş görünümleri
-- [x] Ana sayfa: liste, kategori filtresi, aşağı çekerek yenileme
+- [x] İhtiyaç listesi: kategori filtresi, aşağı çekerek yenileme
 - [x] İhtiyaç oluşturma: doğrulamalı form, kişisel veri uyarısı
 - [x] İhtiyaç detayı: destek ver/geri al, çözüm süreci; paylaşan kişi durumu güncelleyebilir
-- [x] ViewModel ve repository birim testleri (13 test)
+- [x] Üst sekmeler: İhtiyaçlar, Kulüpler, Harita
+- [x] Kulüpler: yaklaşan etkinlikler, kulüp listesi, kulüp detayı, etkinliğe katılım (`ClubRepository`, örnek verilerle)
+- [x] Harita: önemli yerlerin listesi, harita uygulamasında açma (ek kütüphane yok)
+- [x] Bordo-beyaz tasarım, kategori renkleri, koyu tema
+- [x] Uygulama ikonu: nabız çizgisi ve "BŞEÜ"
+- [x] ViewModel ve repository birim testleri (16 test)
 - [x] Android README'si
 
 ### ⏳ Yapılacaklar
 **Backend bağlantısı** (backend'in ilk endpoint'leri hazır olunca):
 - [ ] Retrofit ve kotlinx-serialization bağımlılıklarını eklemek
-- [ ] `data/remote/`: `NeedApi`, DTO'lar, DTO ↔ model dönüştürücüleri
-- [ ] `RemoteNeedRepository` ve `AppContainer`'da fake yerine onu kullanmak
+- [ ] `data/remote/`: `NeedApi`, `ClubApi`, DTO'lar, DTO ↔ model dönüştürücüleri
+- [ ] `RemoteNeedRepository`, `RemoteClubRepository` ve `AppContainer`'da fake yerine bunları kullanmak
 - [ ] İlk açılışta anonim cihaz kimliği (UUID) üretip saklamak ve her isteğe `X-Device-Id` başlığıyla eklemek
 - [ ] `INTERNET` iznini eklemek; yerel testte HTTP'ye izin veren ağ ayarını yalnızca debug sürümüne koymak
 - [ ] API adresini derleme türüne göre ayarlamak (debug: yerel, release: sunucu)
 - [ ] 400/403/404 ve bağlantı hatalarını kullanıcıya anlaşılır göstermek
 
+**İçerik:**
+- [ ] Kulüp adlarını ve kampüs yer listesini gerçek bilgilerle doğrulamak (şu an örnek)
+
 **Arayüz:**
 - [ ] "Ekip arıyorum" kategorisinde "Destek ver" yerine "Katıl" butonu
-- [ ] Uygulama ikonu
 - [ ] Uygunsuz içerik için "Bildir" butonu (backend'deki bildir endpoint'iyle birlikte)
-- [ ] Emülatörde ve gerçek cihazda görsel kontrol (koyu tema, küçük ekran)
+- [ ] Kampüs içi yol tarifi: Google Haritalar'da olmayan yürüyüş yollarıyla kendi kampüs haritamız
+- [ ] Gerçek cihazda görsel kontrol (koyu tema, küçük ekran)
 
 ---
 
@@ -99,8 +115,8 @@ Android uygulaması şu an örnek verilerle çalışıyor. Backend, aşağıdaki
 
 **2. Veritabanı**
 - [ ] Veritabanını seçmek (bkz. [Ekipçe karar verilecekler](#ekipçe-karar-verilecekler))
-- [ ] `needs` ve `supports` tablolarını/koleksiyonlarını oluşturmak (bkz. [Veri modeli önerisi](#veri-modeli-önerisi))
-- [ ] Test için örnek veri (seed). Android'deki örnek ihtiyaçlarla aynı olursa karşılaştırma kolaylaşır.
+- [ ] `needs`, `supports`, `clubs`, `events` ve `attendances` tablolarını/koleksiyonlarını oluşturmak (bkz. [Veri modeli önerisi](#veri-modeli-önerisi))
+- [ ] Test için örnek veri (seed). Android'deki örnek ihtiyaçlar, kulüpler ve etkinliklerle aynı olursa karşılaştırma kolaylaşır.
 
 **3. Temel endpoint'ler (ilk teslim)**
 - [ ] `GET /api/v1/needs`
@@ -113,17 +129,23 @@ Bu üçü hazır olunca Android ekibine haber ver; liste, detay ve oluşturma ek
 - [ ] `POST /api/v1/needs/:id/support` ve `DELETE /api/v1/needs/:id/support`
 - [ ] `PATCH /api/v1/needs/:id/status`, yalnızca ihtiyacı paylaşan cihaz için
 
-**5. Güvenlik ve sağlamlık**
+**5. Kulüpler ve etkinlikler**
+- [ ] `GET /api/v1/clubs` ve `GET /api/v1/clubs/:id`
+- [ ] `GET /api/v1/events`: yaklaşan etkinlikler, tarihe göre sıralı
+- [ ] `POST /api/v1/events/:id/attendance` ve `DELETE /api/v1/events/:id/attendance`
+- [ ] Kulüp ve etkinlik bilgilerini kimin gireceğine karar vermek (bkz. [Ekipçe karar verilecekler](#ekipçe-karar-verilecekler))
+
+**6. Güvenlik ve sağlamlık**
 - [ ] `X-Device-Id` başlığını zorunlu kılan ve UUID biçimini kontrol eden bir middleware
 - [ ] Gelen veriyi doğrulama (uzunluklar, kategori ve durum değerleri) ve standart hata biçimi
 - [ ] İstek sınırlama (rate limit): örneğin bir cihaz saatte en fazla 5 ihtiyaç paylaşabilsin
 - [ ] Hata loglarına kişisel veri ve cihaz kimliği yazmamak
 
-**6. Yayına alma**
+**7. Yayına alma**
 - [ ] Telefonlardan erişilebilen bir sunucuya HTTPS ile yayınlamak
 - [ ] Yayın adresini Android ekibiyle paylaşmak
 
-**7. Sonraki sürüm için**
+**8. Sonraki sürüm için**
 - [ ] `POST /api/v1/needs/:id/report`: uygunsuz içerik bildirimi
 - [ ] Bildirilen içerikler için basit bir moderasyon yöntemi
 
@@ -151,6 +173,34 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 
 `(need_id, device_id)` çifti benzersiz olmalı; bir cihaz bir ihtiyaca yalnızca bir kez destek verebilir. `supportCount` bu tablodan sayılır.
 
+**clubs**
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | |
+| `name` | string | |
+| `description` | string | |
+| `category` | enum | Bkz. [Sabit değerler](#sabit-değerler) |
+| `member_count` | int | |
+
+**events**
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string / UUID | |
+| `club_id` | → clubs.id | |
+| `title` | string | |
+| `description` | string | |
+| `location` | string | Ör. "Merkez Kütüphane, Konferans Salonu" |
+| `starts_at` | timestamp | |
+
+**attendances**
+| Alan | Tür | Not |
+|---|---|---|
+| `event_id` | → events.id | |
+| `device_id` | string | **API'de asla dönülmez** |
+| `created_at` | timestamp | |
+
+`(event_id, device_id)` çifti benzersiz olmalı. `attendeeCount` bu tablodan sayılır.
+
 ### Android emülatörüyle yerel test
 - Emülatör, bilgisayardaki `localhost`'a **`http://10.0.2.2:<PORT>`** adresinden ulaşır.
 - Gerçek telefonla test için telefon ve bilgisayar aynı Wi-Fi ağında olmalı ve bilgisayarın yerel IP adresi kullanılmalı.
@@ -170,8 +220,9 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 ### Sabit değerler
 | Alan | Değerler |
 |---|---|
-| `category` | `ACADEMIC`, `HOUSING`, `TRANSPORT`, `FOOD`, `SUPPLIES`, `CAMPUS_ISSUE`, `TEAM_SEARCH`, `OTHER` |
+| `category` (ihtiyaç) | `ACADEMIC`, `HOUSING`, `TRANSPORT`, `FOOD`, `SUPPLIES`, `CAMPUS_ISSUE`, `TEAM_SEARCH`, `OTHER` |
 | `status` | `OPEN`, `IN_PROGRESS`, `RESOLVED` |
+| `category` (kulüp) | `TECHNOLOGY`, `SCIENCE`, `ARTS`, `CULTURE`, `SPORTS`, `SOCIAL` |
 
 ### Need nesnesi
 ```json
@@ -189,6 +240,32 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 ```
 `isSupportedByMe` ve `isMine` alanlarını backend, isteği yapan cihazın `X-Device-Id` değerine bakarak hesaplar. Cihaz kimlikleri hiçbir yanıtta yer almaz.
 
+### Club nesnesi
+```json
+{
+  "id": "bilisim",
+  "name": "Bilişim Kulübü",
+  "description": "Yazılım, mobil uygulama ve yapay zekâ üzerine atölyeler...",
+  "category": "TECHNOLOGY",
+  "memberCount": 214
+}
+```
+
+### Event nesnesi
+```json
+{
+  "id": "kotlin-atolyesi",
+  "clubId": "bilisim",
+  "title": "Kotlin ile Android'e giriş atölyesi",
+  "description": "Bilgisayarını getir, ilk Android uygulamanı birlikte yazalım.",
+  "location": "Mühendislik Fakültesi, Bilgisayar Lab. 2",
+  "startsAt": "2026-11-18T14:30:00Z",
+  "attendeeCount": 38,
+  "isAttending": true
+}
+```
+`isAttending` alanı da isteği yapan cihaza göre hesaplanır.
+
 ### Endpoint'ler
 
 | Metot | Yol | Gövde | Başarılı yanıt | Açıklama |
@@ -200,6 +277,11 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 | `POST` | `/needs/:id/support` | – | `200` `Need` | Destek ver. Zaten verilmişse hata vermez, aynı sonucu döner. |
 | `DELETE` | `/needs/:id/support` | – | `200` `Need` | Desteği geri al. Zaten yoksa hata vermez. |
 | `PATCH` | `/needs/:id/status` | `{ "status": "IN_PROGRESS" }` | `200` `Need` | Yalnızca paylaşan cihaz |
+| `GET` | `/clubs` | – | `200` `Club[]` | Tüm kulüpler, ada göre sıralı |
+| `GET` | `/clubs/:id` | – | `200` `Club` | Tek kulüp |
+| `GET` | `/events` | – | `200` `Event[]` | Yaklaşan etkinlikler, tarihe göre sıralı. İsteğe bağlı `?clubId=` filtresi |
+| `POST` | `/events/:id/attendance` | – | `200` `Event` | Katılım bildir. Zaten bildirilmişse hata vermez. |
+| `DELETE` | `/events/:id/attendance` | – | `200` `Event` | Katılımı geri al. Zaten yoksa hata vermez. |
 
 ### Doğrulama kuralları
 | Alan | Kural |
@@ -224,7 +306,7 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 | `400` | `VALIDATION_ERROR` | Gövde kurallara uymuyor |
 | `400` | `MISSING_DEVICE_ID` | `X-Device-Id` yok veya geçersiz |
 | `403` | `NOT_OWNER` | Başkasının ihtiyacının durumu değiştirilmeye çalışılıyor |
-| `404` | `NOT_FOUND` | İhtiyaç yok |
+| `404` | `NOT_FOUND` | İhtiyaç, kulüp veya etkinlik yok |
 | `429` | `RATE_LIMITED` | Çok fazla istek |
 | `500` | `INTERNAL_ERROR` | Beklenmeyen hata. Ayrıntı kullanıcıya gösterilmez. |
 
@@ -235,7 +317,7 @@ Bu bir öneri; tablo ve alan adları backend'in tercihine bırakılmıştır. Ö
 Uygulama **mümkün olan en az kişisel veriyle** çalışır. Bu ilke iki taraf için de geçerlidir.
 
 - Ad, öğrenci numarası, e-posta veya telefon **istenmez ve saklanmaz**.
-- Paylaşımlar anonimdir. Sahiplik ve destek bilgisi yalnızca rastgele üretilmiş cihaz kimliğiyle tutulur.
+- Paylaşımlar anonimdir. Sahiplik, destek ve etkinlik katılımı bilgisi yalnızca rastgele üretilmiş cihaz kimliğiyle tutulur.
 - Cihaz kimlikleri **hiçbir API yanıtında dönülmez** ve loglara yazılmaz.
 - IP adresi gibi teknik veriler yalnızca güvenlik (istek sınırlama) için, gerekli süre kadar tutulur.
 - Kişisel veri gerektiren her yeni özellik ekipçe ve **KVKK** açısından değerlendirilir.
@@ -250,13 +332,15 @@ Uygulama **mümkün olan en az kişisel veriyle** çalışır. Bu ilke iki taraf
 | **Moderasyon** | Anonim paylaşım kötüye kullanılabilir. "Bildir" butonu ve bildirimlerin kim tarafından inceleneceği belirlenmeli. |
 | **Kimlik doğrulama** | v1'de yok. İleride `@ogrenci.bilecik.edu.tr` e-postasıyla doğrulama düşünülebilir. |
 | **Durumu kim değiştirir?** | Şu an yalnızca paylaşan kişi. Topluluk ya da yönetici onayı istenirse sözleşme güncellenir. |
+| **Kulüp ve etkinlik bilgilerini kim girer?** | Kulüp yöneticileri mi, bir yönetici paneli mi, yoksa üniversitenin sitesinden mi alınacak? Karar verilince sözleşmeye ekleme/düzenleme endpoint'leri eklenir. |
+| **Kampüs yer listesi** | Şu an uygulamanın içinde ve örnek. Gerçek bina adları ve konumları doğrulanmalı. |
 
 ## Sonraki sürümler
 
 | Özellik | Gerektirdikleri |
 |---|---|
 | "Ekip arıyorum" için "Katıl" akışı | Android tarafı küçük bir değişiklik |
-| Kampüs haritası | Statik harita görseli veya harita uygulamasına bağlantı. Ek bağımlılık gerektirmeyen bir çözüm tercih edilecek. |
-| Topluluk ve etkinlik takvimi | Etkinlikleri kimin gireceğine karar verilmeli; backend'de etkinlik endpoint'leri |
+| Kampüs içi yol tarifi | Google Haritalar'da olmayan yürüyüş yollarıyla kendi kampüs çizimimiz ve rota hesaplama. Bina adları ve yollar kampüsü bilen biri tarafından belirlenmeli. |
+| Etkinlik takvimi görünümü | Kulüp etkinliklerini aylık takvimde göstermek; mevcut etkinlik endpoint'leri yeterli |
 | Pomodoro ve birlikte çalışan öğrenci sayısı | Pomodoro sayacı cihazda çalışır. Canlı ve anonim sayaç için backend'de gerçek zamanlı altyapı gerekir. Bölüm bilgisi isteğe bağlı olmalı. |
 | iOS sürümü | Android tarafında Kotlin Multiplatform'a geçiş; Mac gerekir |
