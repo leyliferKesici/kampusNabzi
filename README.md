@@ -50,7 +50,7 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 - Bir yere dokununca telefondaki harita uygulaması o yeri arar. Harita uygulaması yoksa tarayıcıda Google Haritalar açılır.
 - Uygulamaya harita kütüphanesi eklenmedi.
 
-> Backend hazır olana kadar uygulama **örnek verilerle** çalışır. Veriler bellekte tutulur ve uygulama kapanınca sıfırlanır.
+> **İhtiyaçlar** backend'e bağlanabilir (bkz. [Backend'e bağlanma](#backende-bağlanma)). Backend adresi ayarlanmamışsa uygulama **örnek verilerle** çalışır; bu veriler bellekte tutulur ve uygulama kapanınca sıfırlanır. **Kulüpler** backend'de henüz olmadığı için şimdilik her zaman örnek verilerle çalışır.
 >
 > Kulüp adları ve kampüs yer listesi şimdilik örnektir; gerçek bilgilerle doğrulanmalıdır.
 
@@ -76,7 +76,7 @@ Renkler `ui/theme/Color.kt`, kategori renkleri `ui/components/CategoryColors.kt`
 | Arayüz | Jetpack Compose, Material 3 |
 | Mimari | MVVM (ViewModel + StateFlow) |
 | Gezinme | Navigation Compose (type-safe rotalar) |
-| Ağ | Retrofit *(eklenecek, bkz. [Backend entegrasyonu](#backend-entegrasyonu))* |
+| Ağ | Retrofit 3, kotlinx-serialization |
 | Derleme | Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`) |
 | Test | JUnit 4, kotlinx-coroutines-test |
 
@@ -124,6 +124,7 @@ app/src/main/java/bilecik/kampusnabzi/
 │  ├─ model/                  Need, NeedCategory, NeedStatus, Club, ClubEvent, CampusPlace
 │  ├─ repository/             NeedRepository, ClubRepository (arayüzler)
 │  ├─ fake/                   FakeNeedRepository, FakeClubRepository ve örnek veriler
+│  ├─ remote/                 Backend bağlantısı: NeedApi, DTO'lar, RemoteNeedRepository, anonim istemci anahtarı
 │  └─ campus/                 CampusPlaces (harita yer listesi)
 └─ ui/
    ├─ theme/                  Bordo palet, tipografi, şekiller, durum ve üst şerit renkleri
@@ -141,6 +142,7 @@ app/src/main/res/
 ├─ drawable/                  İkonlar ve uygulama ikonunun katmanları
 └─ mipmap-anydpi/             Uygulama ikonu tanımı
 
+app/src/debug/                Yalnızca debug: yerel backend'e HTTP izni
 app/src/test/                 ViewModel ve repository birim testleri
 ```
 
@@ -166,8 +168,8 @@ Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Sp
 
 ```
 Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository / ClubRepository (arayüzler)
-                                                        ├─ Fake...Repository    (şu an)
-                                                        └─ Remote...Repository  (backend hazır olunca)
+                                                        ├─ Fake...Repository    (örnek veriler)
+                                                        └─ RemoteNeedRepository (backend, Retrofit)
 ```
 
 - **Ekranlar ikiye ayrılır.** `XxxScreen` ViewModel'e bağlanır, `XxxContent` yalnızca durum (state) alır. Ön izlemeler `XxxContent` üzerinden çalışır.
@@ -179,14 +181,36 @@ Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository / Club
 
 ## Backend entegrasyonu
 
-Backend hazır olduğunda yapılacaklar:
-1. `data/remote/` altına Retrofit arayüzleri (`NeedApi`, `ClubApi`), DTO'lar ve DTO ↔ model dönüştürücüleri eklenecek.
-2. Repository arayüzlerini uygulayan `RemoteNeedRepository` ve `RemoteClubRepository` yazılacak.
-3. `di/AppContainer.kt` içinde `Fake...Repository()` satırları `Remote...Repository(...)` ile değiştirilecek.
+Endpoint ve JSON biçimlerinin asıl kaynağı `backend` dalındaki **`docs/api-contract.md`** dosyasıdır. Android tarafındaki DTO'lar (`data/remote/dto/NeedDtos.kt`) bu sözleşmeyle birebir aynı tutulur.
 
-Endpoint ve JSON biçimlerini tanımlayan **API sözleşmesi**, `main` dalındaki ana README'de yer alır. Backend tarafı bu sözleşmeye göre geliştirilir.
+| Durum | Bölüm |
+|---|---|
+| ✅ Bağlı | İhtiyaçlar: listeleme, detay, oluşturma, destek ver / geri al, durum güncelleme |
+| ⏳ Backend'de yok | Kulüpler ve etkinlikler (şimdilik `FakeClubRepository`) |
 
-Uygulamanın backend'den beklediği işlemler repository arayüzlerinde tanımlıdır:
+### Backend'e bağlanma
+
+1. Backend'i çalıştır (`backend` dalındaki README'de anlatılıyor; varsayılan port 3000).
+2. Proje kökündeki `local.properties` dosyasına backend adresini ekle:
+   ```properties
+   api.baseUrl=http://10.0.2.2:3000/
+   ```
+   - **Emülatör** bilgisayardaki sunucuya `10.0.2.2` adresinden ulaşır.
+   - **Gerçek telefon** için bilgisayarın yerel IP adresini yaz (ör. `http://192.168.1.20:3000/`) ve bu adresi `app/src/debug/res/xml/network_security_config.xml` dosyasına ekle.
+   - Satır yoksa veya boşsa uygulama örnek verilerle çalışır.
+3. Uygulamayı yeniden derle (`local.properties` derleme sırasında okunur).
+
+`local.properties` Git'e eklenmez; adres herkesin kendi bilgisayarına özeldir. Yayın sürümünde backend adresi **HTTPS** olmalıdır; şifresiz HTTP izni yalnızca debug sürümündedir.
+
+### Anonim istemci anahtarı
+
+Uygulama ilk açıldığında rastgele bir anahtar üretir (iki UUID) ve telefonda saklar. Bu anahtar her isteğe `X-Client-Token` başlığıyla eklenir. Backend anahtarın yalnızca tek yönlü özetini tutar; "bu ihtiyaç benim mi?" ve "destek verdim mi?" bilgileri bununla hesaplanır. Anahtar kişiyle ilişkilendirilmez; uygulama silinirse yenisi üretilir.
+
+### Hata mesajları
+
+Backend'in hata yanıtındaki Türkçe mesaj kullanıcıya gösterilir. Örneğin paylaşılan metinde telefon numarası veya e-posta varsa backend `422 PII_DETECTED` döner ve form bu uyarıyı gösterir.
+
+### Uygulamanın backend'den beklediği işlemler
 
 | Arayüz | İşlem | Açıklama |
 |---|---|---|
@@ -213,8 +237,9 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 | `NeedDetailViewModelTest` | Destek, yetkisiz durum değişikliğinde hata, bulunamayan kayıt |
 | `CreateNeedViewModelTest` | Alan doğrulama, uzunluk sınırı, gönderim |
 | `ClubsViewModelTest` | Yalnızca yaklaşan etkinliklerin sıralı gösterilmesi, kulüple eşleştirme, katılım, kulüp detayı |
+| `RemoteNeedRepositoryTest` | Backend yanıtlarının işlenmesi, kişisel bilgi hatası (422), bulunamayan kayıt, sözleşmedeki örnek JSON'un okunması, anahtar uzunluğu |
 
-Toplam 16 test.
+Toplam 25 test.
 
 ## Gizlilik ilkeleri
 
@@ -254,8 +279,9 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Bordo-beyaz tasarım ve kategori renkleri
 - [x] Uygulama ikonu (BŞEÜ)
 - [x] ViewModel birim testleri
+- [x] Retrofit katmanı ve ihtiyaçların backend'e bağlanması
+- [ ] Kulüp ve etkinliklerin backend'e bağlanması (backend'de endpoint'ler bekleniyor)
 - [ ] Kulüp adlarını ve kampüs yerlerini gerçek bilgilerle doğrulamak
-- [ ] Retrofit katmanı ve backend'e bağlanma
 - [ ] "Ekip arıyorum" kategorisi için "Katıl" akışı
 - [ ] Uygunsuz içerik için "Bildir" butonu
 - [ ] Kampüs içi yol tarifi (Google Haritalar'da olmayan yürüyüş yollarıyla)
