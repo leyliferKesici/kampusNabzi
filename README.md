@@ -10,7 +10,12 @@ Uygulama üniversitenin kurumsal bordo rengiyle tasarlandı ve kişisel veri top
 
 Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` dalında geliştirilir. Bu README Android uygulamasını anlatır.
 
+## 30 saniyede proje
+
+> Kampüsün Nabzı, öğrencilerin ihtiyaçlarını paylaşıp birbirine destek olduğu ve kulüp etkinliklerini takip ettiği bir uygulama. Android tarafında MVVM mimarisi kullandık: ekran yalnızca çiziyor, ViewModel işi yönetiyor, repository de verinin nereden geldiğini gizliyor. Bu sayede uygulama tek satır değişiklikle örnek veriden gerçek sunucuya geçebiliyor. En önemli ilkemiz gizlilik: hiçbir kişisel veri almıyoruz, kullanıcıyı yalnızca rastgele bir anonim anahtarla tanıyoruz ve kişisel bilgi içeren paylaşımları sunucu tarafında engelliyoruz. Renklerimiz üniversitenin kurumsal bordosundan geliyor ve 42 otomatik testle uygulamanın doğru çalıştığını sürekli kontrol ediyoruz.
+
 ## İçindekiler
+- [30 saniyede proje](#30-saniyede-proje)
 - [Özellikler](#özellikler)
 - [Tasarım](#tasarım)
 - [Teknolojiler](#teknolojiler)
