@@ -1,6 +1,7 @@
 package bilecik.kampusnabzi.ui.feature.clubs
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -17,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +44,7 @@ fun ClubsScreen(
     viewModel: ClubsViewModel,
     onClubClick: (clubId: String) -> Unit,
     onAddClub: () -> Unit,
+    onAddEvent: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,6 +55,7 @@ fun ClubsScreen(
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
         onAddClub = onAddClub,
+        onAddEvent = onAddEvent,
         modifier = modifier,
     )
 }
@@ -60,18 +68,38 @@ fun ClubsContent(
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onAddClub: () -> Unit,
+    onAddEvent: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddClub,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                text = { Text(stringResource(R.string.clubs_add)) },
-            )
+            Box {
+                ExtendedFloatingActionButton(
+                    onClick = { menuOpen = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                    text = { Text(stringResource(R.string.clubs_add_menu)) },
+                )
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("🎭  " + stringResource(R.string.clubs_add)) },
+                        onClick = {
+                            menuOpen = false
+                            onAddClub()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("📅  " + stringResource(R.string.events_add)) },
+                        onClick = {
+                            menuOpen = false
+                            onAddEvent()
+                        },
+                    )
+                }
+            }
         },
     ) { innerPadding ->
         ClubsBody(
@@ -182,6 +210,7 @@ private fun ClubsContentPreview() {
             onRefresh = {},
             onRetry = {},
             onAddClub = {},
+            onAddEvent = {},
         )
     }
 }

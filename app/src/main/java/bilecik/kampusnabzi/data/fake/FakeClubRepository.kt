@@ -3,6 +3,7 @@ package bilecik.kampusnabzi.data.fake
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubDraft
 import bilecik.kampusnabzi.data.model.ClubEvent
+import bilecik.kampusnabzi.data.model.EventDraft
 import bilecik.kampusnabzi.data.repository.ClubRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -58,5 +59,24 @@ class FakeClubRepository(
         )
         clubs.update { it + club }
         return club
+    }
+
+    override suspend fun createEvent(draft: EventDraft): ClubEvent {
+        delay(latencyMillis)
+        val club = clubs.value.firstOrNull { it.id == draft.clubId }
+        check(club != null && club.isMine) { "Yalnızca kulübü ekleyen kişi etkinlik ekleyebilir." }
+        val event = ClubEvent(
+            id = UUID.randomUUID().toString(),
+            clubId = draft.clubId,
+            title = draft.title.trim(),
+            description = draft.description.trim(),
+            location = draft.location.trim(),
+            startsAtMillis = draft.startsAtMillis,
+            attendeeCount = 0,
+            isAttending = false,
+            isVerified = false,
+        )
+        events.update { (it + event).sortedBy { e -> e.startsAtMillis } }
+        return event
     }
 }

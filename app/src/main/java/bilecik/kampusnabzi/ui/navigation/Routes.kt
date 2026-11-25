@@ -17,3 +17,7 @@ data class ClubDetailRoute(val clubId: String)
 
 @Serializable
 data object CreateClubRoute
+
+/** [clubId] verilirse form o kulüp seçili açılır (kulüp detayından gelindiğinde). */
+@Serializable
+data class CreateEventRoute(val clubId: String? = null)

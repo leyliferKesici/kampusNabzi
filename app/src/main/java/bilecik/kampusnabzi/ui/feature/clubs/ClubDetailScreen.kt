@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,7 @@ import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 fun ClubDetailScreen(
     viewModel: ClubDetailViewModel,
     onBack: () -> Unit,
+    onAddEvent: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -62,6 +64,7 @@ fun ClubDetailScreen(
         onBack = onBack,
         onToggleAttendance = viewModel::toggleAttendance,
         onOpenLink = { url -> openLink(context, url) },
+        onAddEvent = onAddEvent,
         onErrorShown = viewModel::errorShown,
     )
 }
@@ -81,6 +84,7 @@ fun ClubDetailContent(
     onBack: () -> Unit,
     onToggleAttendance: (eventId: String) -> Unit,
     onOpenLink: (url: String) -> Unit,
+    onAddEvent: () -> Unit,
     onErrorShown: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -122,11 +126,24 @@ fun ClubDetailContent(
                     item(key = "links") { ClubLinks(club.links, onOpenLink) }
                 }
                 item(key = "events-title") {
-                    Text(
-                        text = stringResource(R.string.club_detail_events),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.club_detail_events),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // Yalnızca kulübü ekleyen kişi etkinlik ekleyebilir.
+                        if (club.isMine) {
+                            FilledTonalButton(onClick = onAddEvent) {
+                                Text("📅  " + stringResource(R.string.events_add))
+                            }
+                        }
+                    }
                 }
                 if (state.events.isEmpty()) {
                     item(key = "no-events") {
@@ -214,6 +231,7 @@ private fun ClubDetailContentPreview() {
             onBack = {},
             onToggleAttendance = {},
             onOpenLink = {},
+            onAddEvent = {},
             onErrorShown = {},
         )
     }

@@ -3,6 +3,7 @@ package bilecik.kampusnabzi.data.repository
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubDraft
 import bilecik.kampusnabzi.data.model.ClubEvent
+import bilecik.kampusnabzi.data.model.EventDraft
 import kotlinx.coroutines.flow.Flow
 
 interface ClubRepository {
@@ -23,4 +24,10 @@ interface ClubRepository {
 
     /** Yeni kulüp ekler. Eklenen kulüp doğrulanmamış ve ekleyene ait olarak işaretlenir. */
     suspend fun createClub(draft: ClubDraft): Club
+
+    /**
+     * Kulübe yeni etkinlik ekler. Yalnızca kulübü ekleyen kişi (`Club.isMine`) ekleyebilir;
+     * aksi halde [IllegalStateException] fırlatır. Eklenen etkinlik doğrulanmamış olur.
+     */
+    suspend fun createEvent(draft: EventDraft): ClubEvent
 }

@@ -83,6 +83,7 @@ fun EventCard(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (!event.isVerified) UnverifiedBadge()
                     Text(
                         text = event.title,
                         style = MaterialTheme.typography.titleSmall,

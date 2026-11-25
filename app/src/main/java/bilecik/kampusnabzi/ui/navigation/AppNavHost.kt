@@ -13,6 +13,8 @@ import bilecik.kampusnabzi.ui.feature.clubs.ClubsScreen
 import bilecik.kampusnabzi.ui.feature.clubs.ClubsViewModel
 import bilecik.kampusnabzi.ui.feature.clubs.CreateClubScreen
 import bilecik.kampusnabzi.ui.feature.clubs.CreateClubViewModel
+import bilecik.kampusnabzi.ui.feature.clubs.CreateEventScreen
+import bilecik.kampusnabzi.ui.feature.clubs.CreateEventViewModel
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedScreen
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedViewModel
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailScreen
@@ -44,6 +46,7 @@ fun AppNavHost(container: AppContainer) {
                         viewModel = clubsViewModel,
                         onClubClick = { clubId -> navController.navigate(ClubDetailRoute(clubId)) },
                         onAddClub = { navController.navigate(CreateClubRoute) },
+                        onAddEvent = { navController.navigate(CreateEventRoute()) },
                         modifier = modifier,
                     )
                     MainTab.MAP -> CampusMapScreen(modifier = modifier)
@@ -74,6 +77,7 @@ fun AppNavHost(container: AppContainer) {
             ClubDetailScreen(
                 viewModel = viewModel { ClubDetailViewModel(clubId, container.clubRepository) },
                 onBack = { navController.popBackStack() },
+                onAddEvent = { navController.navigate(CreateEventRoute(clubId)) },
             )
         }
         composable<CreateClubRoute> {
@@ -81,6 +85,24 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel { CreateClubViewModel(container.clubRepository) },
                 onBack = { navController.popBackStack() },
                 onCreated = { clubId ->
+                    navController.navigate(ClubDetailRoute(clubId)) {
+                        popUpTo(HomeRoute)
+                    }
+                },
+            )
+        }
+        composable<CreateEventRoute> { entry ->
+            val preselectedClubId = entry.toRoute<CreateEventRoute>().clubId
+            CreateEventScreen(
+                viewModel = viewModel { CreateEventViewModel(container.clubRepository, preselectedClubId) },
+                onBack = { navController.popBackStack() },
+                onAddClub = {
+                    navController.navigate(CreateClubRoute) {
+                        popUpTo(HomeRoute)
+                    }
+                },
+                onCreated = { clubId ->
+                    // Etkinliğin eklendiği kulübün detayına geç; form yığından çıkar.
                     navController.navigate(ClubDetailRoute(clubId)) {
                         popUpTo(HomeRoute)
                     }

@@ -133,6 +133,29 @@
     <string name="club_detail_links">Kulübe ulaş</string>
     <string name="club_link_open_error">Bu linki açacak bir uygulama bulunamadı.</string>
 
+    <!-- Etkinlik ekleme -->
+    <string name="clubs_add_menu">Ekle</string>
+    <string name="events_add">Etkinlik ekle</string>
+    <string name="event_create_title">Yeni etkinlik</string>
+    <string name="event_field_club">Kulüp</string>
+    <string name="event_field_title">Etkinlik adı</string>
+    <string name="event_field_title_hint">Örn. Kotlin ile Android\'e giriş atölyesi</string>
+    <string name="event_field_date">Tarih</string>
+    <string name="event_field_time">Saat</string>
+    <string name="event_pick_date">Tarih seç</string>
+    <string name="event_pick_time">Saat seç</string>
+    <string name="event_field_description">Etkinlik açıklaması</string>
+    <string name="event_field_description_hint">Etkinlikte ne yapılacağını kısaca anlat.</string>
+    <string name="event_field_location">Yer / konum</string>
+    <string name="event_field_location_hint">Örn. Mühendislik Fakültesi, Konferans Salonu</string>
+    <string name="event_past_time">Etkinlik zamanı ileri bir tarih olmalı.</string>
+    <string name="event_submit">Etkinliği ekle</string>
+    <string name="event_create_error">Etkinlik eklenemedi. Tekrar dene.</string>
+    <string name="event_no_clubs_title">Önce bir kulüp ekle</string>
+    <string name="event_no_clubs_message">Etkinliği yalnızca uygulamaya eklediğin kulüpler adına paylaşabilirsin.</string>
+    <string name="action_ok">Tamam</string>
+    <string name="action_cancel">Vazgeç</string>
+
     <!-- Kulüp link türleri -->
     <string name="club_link_type_instagram">Instagram</string>
     <string name="club_link_type_whatsapp">WhatsApp</string>

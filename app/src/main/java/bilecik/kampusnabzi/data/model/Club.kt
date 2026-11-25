@@ -74,4 +74,24 @@ data class ClubEvent(
     val startsAtMillis: Long,
     val attendeeCount: Int,
     val isAttending: Boolean,
+    /** Uygulamadan sonradan eklenen etkinlikler yönetici onayına kadar doğrulanmamış sayılır. */
+    val isVerified: Boolean = true,
 )
+
+/** Yeni etkinlik eklerken kullanıcıdan alınan alanlar. */
+data class EventDraft(
+    val clubId: String,
+    val title: String,
+    val startsAtMillis: Long,
+    val description: String,
+    val location: String,
+) {
+    companion object {
+        const val TITLE_MIN = 5
+        const val TITLE_MAX = 80
+        const val DESCRIPTION_MIN = 10
+        const val DESCRIPTION_MAX = 500
+        const val LOCATION_MIN = 3
+        const val LOCATION_MAX = 80
+    }
+}
