@@ -40,17 +40,23 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 ### Kulüpler
 | Ekran | İçerik |
 |---|---|
-| **Kulüpler sekmesi** | Yaklaşan etkinlikler (tarih, saat, yer, katılımcı sayısı, "Katılacağım" butonu) ve kulüp listesi |
-| **Kulüp detayı** | Kulüp açıklaması, üye sayısı ve kulübün yaklaşan etkinlikleri |
+| **Kulüpler sekmesi** | Yaklaşan etkinlikler (tarih, saat, yer, katılımcı sayısı, "Katılacağım" butonu), kulüp listesi ve **Ekle** menüsü (Kulüp ekle / Etkinlik ekle) |
+| **Kulüp detayı** | Kulübün genel amacı, üye sayısı, erişim linkleri ("Kulübe ulaş") ve yaklaşan etkinlikleri. Kulübü sen eklediysen "Etkinlik ekle" butonu |
+| **Kulüp ekleme** | Kulüp adı (3–60), genel amacı (20–500), kategori (zorunlu), 1–5 erişim linki |
+| **Etkinlik ekleme** | Kulüp, etkinlik adı (5–80), tarih ve saat, açıklama (10–500), yer / konum (3–80; yazarken kampüs yerlerinden öneriler) |
 
-**Kulüp kategorileri:** Teknoloji, Bilim, Sanat, Kültür, Spor, Sosyal sorumluluk
+- **Kulüp kategorileri:** Teknoloji, Bilim, Sanat, Kültür, Spor, Sosyal sorumluluk
+- **Erişim linkleri:** Yalnızca Instagram ve WhatsApp, yalnızca `https`. WhatsApp'ta yalnızca **grup** (`chat.whatsapp.com`) ve **kanal** linkleri kabul edilir; `wa.me` linkleri kişisel telefon numarası içerdiği için reddedilir.
+- **Etkinlik ekleme yetkisi:** Bir kulübe yalnızca o kulübü bu cihazdan ekleyen kişi etkinlik ekleyebilir. Bu kural veri katmanında da kontrol edilir.
+- **Doğrulama:** Uygulamadan eklenen kulüp ve etkinlikler **"⚠ Doğrulanmamış"** etiketiyle görünür. Yönetici onayı backend'e eklenecek.
+- **Tarih:** Geçmiş bir tarih veya saat seçilemez.
 
 ### Harita
 - "Kampüsü haritada aç" butonu ve önemli yerlerin listesi: kütüphane, yemekhane, fakülteler, rektörlük, spor salonu, sağlık merkezi, otobüs durağı.
 - Bir yere dokununca telefondaki harita uygulaması o yeri arar. Harita uygulaması yoksa tarayıcıda Google Haritalar açılır.
 - Uygulamaya harita kütüphanesi eklenmedi.
 
-> **İhtiyaçlar** backend'e bağlanabilir (bkz. [Backend'e bağlanma](#backende-bağlanma)). Backend adresi ayarlanmamışsa uygulama **örnek verilerle** çalışır; bu veriler bellekte tutulur ve uygulama kapanınca sıfırlanır. **Kulüpler** backend'de henüz olmadığı için şimdilik her zaman örnek verilerle çalışır.
+> **İhtiyaçlar** backend'e bağlanabilir (bkz. [Backend'e bağlanma](#backende-bağlanma)). Backend adresi ayarlanmamışsa uygulama **örnek verilerle** çalışır; bu veriler bellekte tutulur ve uygulama kapanınca sıfırlanır. **Kulüpler ve etkinlikler** backend'de henüz olmadığı için şimdilik her zaman cihazda çalışır; uygulamadan eklenen kulüp ve etkinlikler uygulama kapanınca silinir.
 >
 > Kulüp adları ve kampüs yer listesi şimdilik örnektir; gerçek bilgilerle doğrulanmalıdır.
 
@@ -135,7 +141,7 @@ app/src/main/java/bilecik/kampusnabzi/
       ├─ home/                HomeScreen, HomeViewModel (ihtiyaç listesi)
       ├─ create/              CreateNeedScreen, CreateNeedViewModel
       ├─ detail/              NeedDetailScreen, NeedDetailViewModel
-      ├─ clubs/               ClubsScreen, ClubDetailScreen ve ViewModel'leri
+      ├─ clubs/               Kulüpler, kulüp detayı, kulüp ekleme, etkinlik ekleme ekranları ve ViewModel'leri
       └─ map/                 CampusMapScreen
 
 app/src/main/res/
@@ -161,6 +167,9 @@ app/src/test/                 ViewModel ve repository birim testleri
 | `EventCard` | Tarih kutulu etkinlik kartı ve "Katılacağım" butonu |
 | `KampusTopBar` | Ortak bordo üst çubuk |
 | `LoadingState`, `MessageState`, `ErrorState` | Yükleniyor, boş liste ve hata görünümleri |
+| `LimitedTextField` | Karakter sayaçlı, en az uzunluk uyarılı form alanı |
+| `PrivacyNote` | Formlarda kişisel bilgi paylaşmama uyarısı |
+| `UnverifiedBadge` | Yönetici onayı almamış kulüp ve etkinlikler için "Doğrulanmamış" etiketi |
 
 Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Split** görünümüne geçerek uygulamayı çalıştırmadan görebilirsin.
 
@@ -221,6 +230,8 @@ Backend'in hata yanıtındaki Türkçe mesaj kullanıcıya gösterilir. Örneği
 | `ClubRepository` | Kulüpleri listele / getir | Tüm kulüpler veya tek bir kulüp |
 | | Etkinlikleri listele | Tüm kulüplerin etkinlikleri, tarihe göre sıralı |
 | | Katılımı bildir / geri al | Aynı kişi bir etkinliğe yalnızca bir kez katılım bildirebilir |
+| | Kulüp ekle | Ad, genel amaç, kategori, erişim linkleri; eklenen kulüp doğrulanmamış ve ekleyene ait |
+| | Etkinlik ekle | Kulüp, ad, başlangıç zamanı, açıklama, yer; yalnızca kulübün sahibi ekleyebilir |
 
 Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uygulamanın içinde tutulur, backend'den gelmez.
 
@@ -238,8 +249,10 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 | `CreateNeedViewModelTest` | Alan doğrulama, uzunluk sınırı, gönderim |
 | `ClubsViewModelTest` | Yalnızca yaklaşan etkinliklerin sıralı gösterilmesi, kulüple eşleştirme, katılım, kulüp detayı |
 | `RemoteNeedRepositoryTest` | Backend yanıtlarının işlenmesi, kişisel bilgi hatası (422), bulunamayan kayıt, sözleşmedeki örnek JSON'un okunması, anahtar uzunluğu |
+| `CreateClubViewModelTest` | Link kontrolü (wa.me ve http reddi), form doğrulaması, link sayısı sınırı, doğrulanmamış kulüp oluşturma |
+| `CreateEventViewModelTest` | Yalnızca kendi kulüplerinin seçilebilmesi, geçmiş tarih engeli, etkinlik oluşturma, yer önerileri, başkasının kulübüne ekleme engeli |
 
-Toplam 25 test.
+Toplam 34 test.
 
 ## Gizlilik ilkeleri
 
@@ -247,6 +260,7 @@ Uygulama **mümkün olan en az kişisel veriyle** çalışacak şekilde tasarlan
 - Ad, öğrenci numarası, e-posta veya telefon **istenmez**.
 - İhtiyaçlar anonim paylaşılır. Model yalnızca "bu ihtiyaç benim mi?" bilgisini tutar, paylaşanın kim olduğunu tutmaz.
 - Etkinlik katılımı da anonimdir; yalnızca katılımcı sayısı ve "katılıyor muyum?" bilgisi tutulur.
+- Kulüp eklerken yalnızca kulübün ortak hesapları paylaşılır. Kişisel telefon numarası içeren WhatsApp (`wa.me`) linkleri kabul edilmez ve formda kişisel hesap paylaşmama uyarısı vardır.
 - Oluşturma ekranında kullanıcı, açıklamaya kişisel bilgi yazmaması konusunda uyarılır.
 - Yeni bir özellik eklerken kişisel veri gerekiyorsa bu ekipçe ve KVKK açısından değerlendirilmelidir.
 
@@ -280,7 +294,10 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Uygulama ikonu (BŞEÜ)
 - [x] ViewModel birim testleri
 - [x] Retrofit katmanı ve ihtiyaçların backend'e bağlanması
+- [x] Kulüp ekleme (erişim linkleriyle) ve etkinlik ekleme
 - [ ] Kulüp ve etkinliklerin backend'e bağlanması (backend'de endpoint'ler bekleniyor)
+- [ ] Kulüp ve etkinlikler için yönetici (admin) onayı
+- [ ] Eklenen kulüp ve etkinlikleri düzenleme / silme
 - [ ] Kulüp adlarını ve kampüs yerlerini gerçek bilgilerle doğrulamak
 - [ ] "Ekip arıyorum" kategorisi için "Katıl" akışı
 - [ ] Uygunsuz içerik için "Bildir" butonu
