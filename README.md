@@ -36,19 +36,22 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 
 - **Kategoriler:** Akademik, Barınma, Ulaşım, Yemek, Malzeme, Kampüs sorunu, Ekip arıyorum, Diğer
 - **Çözüm durumları:** Açık → Çözüm sürecinde → Çözüldü
+- **"Ekip arıyorum" ilanları:** "Destek ver" yerine **"Katıl" / "Katıldın"**, "destek" yerine **"katılımcı"** yazar. Arka planda aynı destek işlemi kullanılır.
 
 ### Kulüpler
 | Ekran | İçerik |
 |---|---|
-| **Kulüpler sekmesi** | Yaklaşan etkinlikler (tarih, saat, yer, katılımcı sayısı, "Katılacağım" butonu), kulüp listesi ve **Ekle** menüsü (Kulüp ekle / Etkinlik ekle) |
-| **Kulüp detayı** | Kulübün genel amacı, üye sayısı, erişim linkleri ("Kulübe ulaş") ve yaklaşan etkinlikleri. Kulübü sen eklediysen "Etkinlik ekle" butonu |
+| **Kulüpler sekmesi** | Yaklaşan etkinlikler **Liste** veya **Takvim** olarak (tarih, saat, yer, katılımcı sayısı, "Katılacağım" butonu), kulüp listesi ve **Ekle** menüsü (Kulüp ekle / Etkinlik ekle) |
+| **Etkinlik takvimi** | Aylık takvim; etkinlik olan günlerde nokta, bugün çerçeveli. Bir güne dokununca o günün etkinlikleri listelenir |
+| **Kulüp detayı** | Kulübün genel amacı, üye sayısı, erişim linkleri ("Kulübe ulaş") ve yaklaşan etkinlikleri. Kulübü sen eklediysen "Etkinlik ekle", ⋮ menüsünde "Kulübü düzenle / sil" ve etkinlik kartlarında "Düzenle / Sil" |
 | **Kulüp ekleme** | Kulüp adı (3–60), genel amacı (20–500), kategori (zorunlu), 1–5 erişim linki |
 | **Etkinlik ekleme** | Kulüp, etkinlik adı (5–80), tarih ve saat, açıklama (10–500), yer / konum (3–80; yazarken kampüs yerlerinden öneriler) |
 
 - **Kulüp kategorileri:** Teknoloji, Bilim, Sanat, Kültür, Spor, Sosyal sorumluluk
 - **Erişim linkleri:** Yalnızca Instagram ve WhatsApp, yalnızca `https`. WhatsApp'ta yalnızca **grup** (`chat.whatsapp.com`) ve **kanal** linkleri kabul edilir; `wa.me` linkleri kişisel telefon numarası içerdiği için reddedilir.
-- **Etkinlik ekleme yetkisi:** Bir kulübe yalnızca o kulübü bu cihazdan ekleyen kişi etkinlik ekleyebilir. Bu kural veri katmanında da kontrol edilir.
-- **Doğrulama:** Uygulamadan eklenen kulüp ve etkinlikler **"⚠ Doğrulanmamış"** etiketiyle görünür. Yönetici onayı backend'e eklenecek.
+- **Yetki:** Bir kulübe etkinlik eklemek, kulübü ya da etkinliklerini düzenlemek ve silmek yalnızca o kulübü bu cihazdan ekleyen kişiye açıktır. Bu kural veri katmanında da kontrol edilir.
+- **Silme:** Silmeden önce onay sorulur. Kulüp silinince etkinlikleri de silinir.
+- **Doğrulama:** Uygulamadan eklenen veya düzenlenen kulüp ve etkinlikler **"⚠ Doğrulanmamış"** etiketiyle görünür. Yönetici onayı backend'e eklenecek.
 - **Tarih:** Geçmiş bir tarih veya saat seçilemez.
 
 ### Harita
@@ -170,6 +173,7 @@ app/src/test/                 ViewModel ve repository birim testleri
 | `LimitedTextField` | Karakter sayaçlı, en az uzunluk uyarılı form alanı |
 | `PrivacyNote` | Formlarda kişisel bilgi paylaşmama uyarısı |
 | `UnverifiedBadge` | Yönetici onayı almamış kulüp ve etkinlikler için "Doğrulanmamış" etiketi |
+| `MonthCalendar` | Pazartesiden başlayan aylık takvim; etkinlik günleri, bugün ve seçili gün işaretli |
 
 Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Split** görünümüne geçerek uygulamayı çalıştırmadan görebilirsin.
 
@@ -251,8 +255,10 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 | `RemoteNeedRepositoryTest` | Backend yanıtlarının işlenmesi, kişisel bilgi hatası (422), bulunamayan kayıt, sözleşmedeki örnek JSON'un okunması, anahtar uzunluğu |
 | `CreateClubViewModelTest` | Link kontrolü (wa.me ve http reddi), form doğrulaması, link sayısı sınırı, doğrulanmamış kulüp oluşturma |
 | `CreateEventViewModelTest` | Yalnızca kendi kulüplerinin seçilebilmesi, geçmiş tarih engeli, etkinlik oluşturma, yer önerileri, başkasının kulübüne ekleme engeli |
+| `EditDeleteClubTest` | Düzenleme formlarının dolu açılması ve kaydetme, kulüp silinince etkinliklerin de silinmesi, etkinlik silme, başkasının kulübünü düzenleme/silme engeli |
+| `MonthCalendarTest` | Takvim ızgarası: günlerin doğru haftanın gününe düşmesi, ay başı ve sonu boşlukları |
 
-Toplam 34 test.
+Toplam 42 test.
 
 ## Gizlilik ilkeleri
 
@@ -295,12 +301,23 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] ViewModel birim testleri
 - [x] Retrofit katmanı ve ihtiyaçların backend'e bağlanması
 - [x] Kulüp ekleme (erişim linkleriyle) ve etkinlik ekleme
-- [ ] Kulüp ve etkinliklerin backend'e bağlanması (backend'de endpoint'ler bekleniyor)
+- [x] Eklenen kulüp ve etkinlikleri düzenleme / silme
+- [x] "Ekip arıyorum" kategorisi için "Katıl" akışı
+- [x] Etkinliklerin takvim görünümü
+- [ ] Kulüp ve etkinliklerin backend'e bağlanması
 - [ ] Kulüp ve etkinlikler için yönetici (admin) onayı
-- [ ] Eklenen kulüp ve etkinlikleri düzenleme / silme
 - [ ] Kulüp adlarını ve kampüs yerlerini gerçek bilgilerle doğrulamak
-- [ ] "Ekip arıyorum" kategorisi için "Katıl" akışı
 - [ ] Uygunsuz içerik için "Bildir" butonu
-- [ ] Kampüs içi yol tarifi (Google Haritalar'da olmayan yürüyüş yollarıyla)
-- [ ] Etkinliklerin takvim görünümü
+- [ ] Kampüs haritası ve kampüs içi yol tarifi
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu)
+
+### İşaretlenmeyenler neden yapılmadı?
+
+| Madde | Neden | Ne gerekiyor |
+|---|---|---|
+| **Kulüp ve etkinliklerin backend'e bağlanması** | Backend'de kulüp ve etkinlik endpoint'leri henüz yok. Android tarafı hazır: `ClubRepository` arayüzü tamam, şimdilik `FakeClubRepository` kullanılıyor. | Backend'e `Club`, `ClubLink`, `Event`, `EventAttendance` modelleri ve endpoint'leri eklenince `RemoteClubRepository` yazılacak. |
+| **Yönetici (admin) onayı** | Onay işlemi sunucuda yapılmalı; telefonda yapılan bir onay güvenilir olmaz. Android şimdilik eklenen içeriği "Doğrulanmamış" olarak işaretliyor. | Backend'de doğrulama alanı ve yöneticiye özel onay endpoint'leri. Yöneticinin kim olacağına ve nasıl giriş yapacağına ekipçe karar verilmeli. |
+| **Kulüp adlarını ve kampüs yerlerini doğrulamak** | Örnek kulüp adları ve harita yer listesi tahminidir. Gerçek bilgiler bizde yok; yanlış bilgi öğrencileri yanlış yere götürebilir. | Üniversitenin gerçek kulüp listesi ve bina adları (kampüsü bilen birinden). |
+| **"Bildir" butonu** | Backend veritabanında bildirim tablosu (`NeedReport`) var ama endpoint'i yok. Arayüz yapılsa bile bildirim hiçbir yere gitmez. | Backend'de `POST /api/v1/needs/:id/report` ve bildirimleri inceleyecek kişi. |
+| **Kampüs haritası ve yol tarifi** | Ekip kararıyla ertelendi. Ayrıca OpenStreetMap'te kampüs içi yaya yolu verisi çok eksik (yalnızca ~0,5 km kayıtlı) ve binaların çoğunun adı yok. | Harita teknolojisi seçimi (Google Maps için API anahtarı ve faturalandırma hesabı), bina adları ve eksik yürüyüş yollarının OpenStreetMap'e eklenmesi. |
+| **Pomodoro ve birlikte çalışan öğrenci sayısı** | Ekip kararıyla şimdilik yapılmadı. "Seninle X kişi çalışıyor" sayacı için ayrıca backend'de gerçek zamanlı bir altyapı gerekiyor. | Pomodoro için yerleşim kararı; canlı sayaç için backend desteği. |
