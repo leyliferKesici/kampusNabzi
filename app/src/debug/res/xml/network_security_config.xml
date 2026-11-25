@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Yalnızca debug sürümünde, bilgisayardaki yerel backend'e HTTP izni.
+    10.0.2.2 emülatörün bilgisayara ulaştığı adrestir. Gerçek telefonla test ederken
+    bilgisayarın yerel IP adresi buraya eklenmelidir. Release sürümü yalnızca HTTPS kullanır.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

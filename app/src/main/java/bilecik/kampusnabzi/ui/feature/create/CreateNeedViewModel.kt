@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bilecik.kampusnabzi.data.model.NeedCategory
 import bilecik.kampusnabzi.data.model.NeedDraft
+import bilecik.kampusnabzi.data.remote.ApiException
 import bilecik.kampusnabzi.data.repository.NeedRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,8 @@ data class CreateNeedUiState(
     val category: NeedCategory? = null,
     val isSubmitting: Boolean = false,
     val hasError: Boolean = false,
+    /** Sunucunun gönderdiği açıklama (ör. kişisel bilgi uyarısı); yoksa ekran genel mesajı gösterir. */
+    val errorMessage: String? = null,
     /** Kayıt başarılı olunca dolar; ekran bunu görünce detaya geçer. */
     val createdNeedId: String? = null,
 ) {
@@ -63,12 +66,13 @@ class CreateNeedViewModel(private val repository: NeedRepository) : ViewModel() 
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isSubmitting = false, hasError = true) }
+                val serverMessage = (e as? ApiException)?.message
+                _uiState.update { it.copy(isSubmitting = false, hasError = true, errorMessage = serverMessage) }
             }
         }
     }
 
     fun errorShown() {
-        _uiState.update { it.copy(hasError = false) }
+        _uiState.update { it.copy(hasError = false, errorMessage = null) }
     }
 }

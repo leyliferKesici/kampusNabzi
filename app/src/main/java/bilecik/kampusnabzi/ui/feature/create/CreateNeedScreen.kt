@@ -81,10 +81,10 @@ fun CreateNeedContent(
     onErrorShown: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val errorMessage = stringResource(R.string.create_error)
+    val genericError = stringResource(R.string.create_error)
     LaunchedEffect(state.hasError) {
         if (state.hasError) {
-            snackbarHostState.showSnackbar(errorMessage)
+            snackbarHostState.showSnackbar(state.errorMessage ?: genericError)
             onErrorShown()
         }
     }
