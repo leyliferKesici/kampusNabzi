@@ -10,8 +10,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -28,6 +30,8 @@ data class CreateEventUiState(
     val location: String = "",
     val isSubmitting: Boolean = false,
     val hasError: Boolean = false,
+    /** Mevcut bir etkinlik düzenleniyorsa `true`; kulüp değiştirilemez. */
+    val isEditing: Boolean = false,
     /** Kayıt başarılı olunca dolar; ekran bunu görünce kulüp detayına geçer. */
     val createdForClubId: String? = null,
     val nowMillis: Long = System.currentTimeMillis(),
@@ -74,16 +78,36 @@ data class CreateEventUiState(
             !isSubmitting
 }
 
+/** [editEventId] verilirse form o etkinliği düzenler, verilmezse yeni etkinlik ekler. */
 class CreateEventViewModel(
     private val repository: ClubRepository,
     preselectedClubId: String?,
+    private val editEventId: String? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CreateEventUiState(nowMillis = clock()))
+    private val _uiState = MutableStateFlow(
+        CreateEventUiState(nowMillis = clock(), isEditing = editEventId != null),
+    )
     val uiState: StateFlow<CreateEventUiState> = _uiState.asStateFlow()
 
     init {
+        if (editEventId != null) {
+            viewModelScope.launch {
+                val event = repository.observeEvents().first().firstOrNull { it.id == editEventId } ?: return@launch
+                val start = Instant.ofEpochMilli(event.startsAtMillis).atZone(_uiState.value.zone)
+                _uiState.update {
+                    it.copy(
+                        clubId = event.clubId,
+                        title = event.title,
+                        date = start.toLocalDate(),
+                        time = start.toLocalTime().withSecond(0).withNano(0),
+                        description = event.description,
+                        location = event.location,
+                    )
+                }
+            }
+        }
         viewModelScope.launch {
             repository.observeClubs().collect { clubs ->
                 val mine = clubs.filter { it.isMine }.sortedBy { it.name }
@@ -120,15 +144,18 @@ class CreateEventViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
             try {
-                repository.createEvent(
-                    EventDraft(
-                        clubId = clubId,
-                        title = state.title,
-                        startsAtMillis = startsAt,
-                        description = state.description,
-                        location = state.location,
-                    ),
+                val draft = EventDraft(
+                    clubId = clubId,
+                    title = state.title,
+                    startsAtMillis = startsAt,
+                    description = state.description,
+                    location = state.location,
                 )
+                if (editEventId != null) {
+                    repository.updateEvent(editEventId, draft)
+                } else {
+                    repository.createEvent(draft)
+                }
                 _uiState.update { it.copy(isSubmitting = false, createdForClubId = clubId) }
             } catch (e: CancellationException) {
                 throw e

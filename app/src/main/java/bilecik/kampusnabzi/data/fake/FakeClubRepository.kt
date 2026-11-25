@@ -63,8 +63,7 @@ class FakeClubRepository(
 
     override suspend fun createEvent(draft: EventDraft): ClubEvent {
         delay(latencyMillis)
-        val club = clubs.value.firstOrNull { it.id == draft.clubId }
-        check(club != null && club.isMine) { "Yalnızca kulübü ekleyen kişi etkinlik ekleyebilir." }
+        requireOwnClub(draft.clubId)
         val event = ClubEvent(
             id = UUID.randomUUID().toString(),
             clubId = draft.clubId,
@@ -78,5 +77,55 @@ class FakeClubRepository(
         )
         events.update { (it + event).sortedBy { e -> e.startsAtMillis } }
         return event
+    }
+
+    override suspend fun updateClub(id: String, draft: ClubDraft): Club {
+        delay(latencyMillis)
+        val updated = requireOwnClub(id).copy(
+            name = draft.name.trim(),
+            description = draft.description.trim(),
+            category = draft.category,
+            links = draft.links.map { it.copy(url = it.url.trim()) },
+            isVerified = false,
+        )
+        clubs.update { list -> list.map { if (it.id == id) updated else it } }
+        return updated
+    }
+
+    override suspend fun deleteClub(id: String) {
+        delay(latencyMillis)
+        requireOwnClub(id)
+        clubs.update { list -> list.filterNot { it.id == id } }
+        events.update { list -> list.filterNot { it.clubId == id } }
+    }
+
+    override suspend fun updateEvent(id: String, draft: EventDraft): ClubEvent {
+        delay(latencyMillis)
+        val event = events.value.firstOrNull { it.id == id }
+        checkNotNull(event) { "Etkinlik bulunamadı." }
+        requireOwnClub(event.clubId)
+        val updated = event.copy(
+            title = draft.title.trim(),
+            description = draft.description.trim(),
+            location = draft.location.trim(),
+            startsAtMillis = draft.startsAtMillis,
+            isVerified = false,
+        )
+        events.update { list -> list.map { if (it.id == id) updated else it }.sortedBy { it.startsAtMillis } }
+        return updated
+    }
+
+    override suspend fun deleteEvent(id: String) {
+        delay(latencyMillis)
+        val event = events.value.firstOrNull { it.id == id }
+        checkNotNull(event) { "Etkinlik bulunamadı." }
+        requireOwnClub(event.clubId)
+        events.update { list -> list.filterNot { it.id == id } }
+    }
+
+    private fun requireOwnClub(clubId: String): Club {
+        val club = clubs.value.firstOrNull { it.id == clubId }
+        check(club != null && club.isMine) { "Bu işlemi yalnızca kulübü ekleyen kişi yapabilir." }
+        return club
     }
 }

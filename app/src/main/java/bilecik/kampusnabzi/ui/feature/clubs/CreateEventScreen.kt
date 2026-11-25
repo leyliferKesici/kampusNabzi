@@ -117,7 +117,12 @@ fun CreateEventContent(
     }
 
     Scaffold(
-        topBar = { KampusTopBar(title = stringResource(R.string.event_create_title), onBack = onBack) },
+        topBar = {
+            KampusTopBar(
+                title = stringResource(if (state.isEditing) R.string.event_edit_title else R.string.event_create_title),
+                onBack = onBack,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when {
@@ -142,7 +147,9 @@ fun CreateEventContent(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.event_field_club), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.myClubs.forEach { club ->
+                        // Düzenlemede etkinliğin kulübü değiştirilemez; yalnızca o kulüp gösterilir.
+                        val selectable = if (state.isEditing) state.myClubs.filter { it.id == state.clubId } else state.myClubs
+                        selectable.forEach { club ->
                             CategoryFilterChip(
                                 label = club.name,
                                 emoji = club.category.emoji,
@@ -212,7 +219,7 @@ fun CreateEventContent(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     } else {
-                        Text(stringResource(R.string.event_submit))
+                        Text(stringResource(if (state.isEditing) R.string.action_save else R.string.event_submit))
                     }
                 }
             }

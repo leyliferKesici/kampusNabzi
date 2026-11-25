@@ -15,9 +15,12 @@ data class NeedDetailRoute(val needId: String)
 @Serializable
 data class ClubDetailRoute(val clubId: String)
 
+/** Kulüp formu. [clubId] verilirse o kulüp düzenlenir, verilmezse yeni kulüp eklenir. */
 @Serializable
-data object CreateClubRoute
+data class ClubFormRoute(val clubId: String? = null)
 
-/** [clubId] verilirse form o kulüp seçili açılır (kulüp detayından gelindiğinde). */
+/**
+ * Etkinlik formu. [clubId] verilirse o kulüp seçili açılır; [eventId] verilirse o etkinlik düzenlenir.
+ */
 @Serializable
-data class CreateEventRoute(val clubId: String? = null)
+data class EventFormRoute(val clubId: String? = null, val eventId: String? = null)

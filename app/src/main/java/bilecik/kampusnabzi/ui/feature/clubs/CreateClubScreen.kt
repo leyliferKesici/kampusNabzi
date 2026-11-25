@@ -105,7 +105,12 @@ fun CreateClubContent(
     }
 
     Scaffold(
-        topBar = { KampusTopBar(title = stringResource(R.string.club_create_title), onBack = onBack) },
+        topBar = {
+            KampusTopBar(
+                title = stringResource(if (state.isEditing) R.string.club_edit_title else R.string.club_create_title),
+                onBack = onBack,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(
@@ -199,7 +204,7 @@ fun CreateClubContent(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
-                    Text(stringResource(R.string.club_submit))
+                    Text(stringResource(if (state.isEditing) R.string.action_save else R.string.club_submit))
                 }
             }
         }

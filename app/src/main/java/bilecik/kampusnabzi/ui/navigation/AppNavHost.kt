@@ -45,8 +45,8 @@ fun AppNavHost(container: AppContainer) {
                     MainTab.CLUBS -> ClubsScreen(
                         viewModel = clubsViewModel,
                         onClubClick = { clubId -> navController.navigate(ClubDetailRoute(clubId)) },
-                        onAddClub = { navController.navigate(CreateClubRoute) },
-                        onAddEvent = { navController.navigate(CreateEventRoute()) },
+                        onAddClub = { navController.navigate(ClubFormRoute()) },
+                        onAddEvent = { navController.navigate(EventFormRoute()) },
                         modifier = modifier,
                     )
                     MainTab.MAP -> CampusMapScreen(modifier = modifier)
@@ -77,12 +77,15 @@ fun AppNavHost(container: AppContainer) {
             ClubDetailScreen(
                 viewModel = viewModel { ClubDetailViewModel(clubId, container.clubRepository) },
                 onBack = { navController.popBackStack() },
-                onAddEvent = { navController.navigate(CreateEventRoute(clubId)) },
+                onAddEvent = { navController.navigate(EventFormRoute(clubId = clubId)) },
+                onEditClub = { navController.navigate(ClubFormRoute(clubId)) },
+                onEditEvent = { eventId -> navController.navigate(EventFormRoute(clubId = clubId, eventId = eventId)) },
             )
         }
-        composable<CreateClubRoute> {
+        composable<ClubFormRoute> { entry ->
+            val editClubId = entry.toRoute<ClubFormRoute>().clubId
             CreateClubScreen(
-                viewModel = viewModel { CreateClubViewModel(container.clubRepository) },
+                viewModel = viewModel { CreateClubViewModel(container.clubRepository, editClubId) },
                 onBack = { navController.popBackStack() },
                 onCreated = { clubId ->
                     navController.navigate(ClubDetailRoute(clubId)) {
@@ -91,13 +94,13 @@ fun AppNavHost(container: AppContainer) {
                 },
             )
         }
-        composable<CreateEventRoute> { entry ->
-            val preselectedClubId = entry.toRoute<CreateEventRoute>().clubId
+        composable<EventFormRoute> { entry ->
+            val route = entry.toRoute<EventFormRoute>()
             CreateEventScreen(
-                viewModel = viewModel { CreateEventViewModel(container.clubRepository, preselectedClubId) },
+                viewModel = viewModel { CreateEventViewModel(container.clubRepository, route.clubId, route.eventId) },
                 onBack = { navController.popBackStack() },
                 onAddClub = {
-                    navController.navigate(CreateClubRoute) {
+                    navController.navigate(ClubFormRoute()) {
                         popUpTo(HomeRoute)
                     }
                 },

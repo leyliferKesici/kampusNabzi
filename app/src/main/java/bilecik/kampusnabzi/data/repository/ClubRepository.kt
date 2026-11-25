@@ -30,4 +30,17 @@ interface ClubRepository {
      * aksi halde [IllegalStateException] fırlatır. Eklenen etkinlik doğrulanmamış olur.
      */
     suspend fun createEvent(draft: EventDraft): ClubEvent
+
+    // Düzenleme ve silme yalnızca kulübün sahibine açıktır; aksi halde IllegalStateException.
+    // Düzenlenen içerik yeniden doğrulanmamış olur.
+
+    suspend fun updateClub(id: String, draft: ClubDraft): Club
+
+    /** Kulübü ve tüm etkinliklerini siler. */
+    suspend fun deleteClub(id: String)
+
+    /** Etkinliği günceller. Etkinliğin kulübü değiştirilemez; `draft.clubId` yok sayılır. */
+    suspend fun updateEvent(id: String, draft: EventDraft): ClubEvent
+
+    suspend fun deleteEvent(id: String)
 }

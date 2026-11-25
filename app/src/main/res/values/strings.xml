@@ -166,6 +166,19 @@
     <string name="action_ok">Tamam</string>
     <string name="action_cancel">Vazgeç</string>
 
+    <!-- Düzenleme ve silme -->
+    <string name="action_more">Diğer seçenekler</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_save">Kaydet</string>
+    <string name="club_edit_title">Kulübü düzenle</string>
+    <string name="club_delete">Kulübü sil</string>
+    <string name="club_delete_confirm_title">Kulüp silinsin mi?</string>
+    <string name="club_delete_confirm_message">Kulüp ve tüm etkinlikleri silinecek. Bu işlem geri alınamaz.</string>
+    <string name="event_edit_title">Etkinliği düzenle</string>
+    <string name="event_delete_confirm_title">Etkinlik silinsin mi?</string>
+    <string name="event_delete_confirm_message">"%1$s" silinecek. Bu işlem geri alınamaz.</string>
+
     <!-- Kulüp link türleri -->
     <string name="club_link_type_instagram">Instagram</string>
     <string name="club_link_type_whatsapp">WhatsApp</string>

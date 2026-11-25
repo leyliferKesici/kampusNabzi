@@ -1,5 +1,6 @@
 package bilecik.kampusnabzi.ui.components
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,13 +21,16 @@ import bilecik.kampusnabzi.ui.theme.KampusTheme
 fun KampusTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         title = { Text(title) },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = KampusTheme.topBarColors.container,
             titleContentColor = KampusTheme.topBarColors.content,
             navigationIconContentColor = KampusTheme.topBarColors.content,
+            actionIconContentColor = KampusTheme.topBarColors.content,
         ),
         navigationIcon = {
             if (onBack != null) {

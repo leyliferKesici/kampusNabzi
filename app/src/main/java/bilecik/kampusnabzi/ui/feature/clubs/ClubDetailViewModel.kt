@@ -18,6 +18,8 @@ data class ClubDetailUiState(
     val club: Club? = null,
     val events: List<ClubEvent> = emptyList(),
     val hasError: Boolean = false,
+    /** Kulüp silindiğinde `true`; ekran geri döner. */
+    val isDeleted: Boolean = false,
 )
 
 class ClubDetailViewModel(
@@ -27,25 +29,37 @@ class ClubDetailViewModel(
 ) : ViewModel() {
 
     private val hasError = MutableStateFlow(false)
+    private val isDeleted = MutableStateFlow(false)
 
     val uiState: StateFlow<ClubDetailUiState> = combine(
         repository.observeClub(clubId),
         repository.observeEvents(),
         hasError,
-    ) { club, events, error ->
+        isDeleted,
+    ) { club, events, error, deleted ->
         val now = clock()
         ClubDetailUiState(
             isLoading = false,
             club = club,
             events = events.filter { it.clubId == clubId && it.startsAtMillis >= now },
             hasError = error,
+            isDeleted = deleted,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClubDetailUiState())
 
-    fun toggleAttendance(eventId: String) {
+    fun toggleAttendance(eventId: String) = runAction { repository.toggleAttendance(eventId) }
+
+    fun deleteClub() = runAction {
+        repository.deleteClub(clubId)
+        isDeleted.value = true
+    }
+
+    fun deleteEvent(eventId: String) = runAction { repository.deleteEvent(eventId) }
+
+    private fun runAction(action: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                repository.toggleAttendance(eventId)
+                action()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

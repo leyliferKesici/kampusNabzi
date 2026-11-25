@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,8 @@ data class CreateClubUiState(
     val links: List<LinkInput> = listOf(LinkInput()),
     val isSubmitting: Boolean = false,
     val hasError: Boolean = false,
+    /** Mevcut bir kulüp düzenleniyorsa `true`; form dolu açılır ve "Kaydet" olur. */
+    val isEditing: Boolean = false,
     /** Kayıt başarılı olunca dolar; ekran bunu görünce kulüp detayına geçer. */
     val createdClubId: String? = null,
 ) {
@@ -55,10 +58,30 @@ data class CreateClubUiState(
             !isSubmitting
 }
 
-class CreateClubViewModel(private val repository: ClubRepository) : ViewModel() {
+/** [editClubId] verilirse form o kulübü düzenler, verilmezse yeni kulüp ekler. */
+class CreateClubViewModel(
+    private val repository: ClubRepository,
+    private val editClubId: String? = null,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CreateClubUiState())
+    private val _uiState = MutableStateFlow(CreateClubUiState(isEditing = editClubId != null))
     val uiState: StateFlow<CreateClubUiState> = _uiState.asStateFlow()
+
+    init {
+        if (editClubId != null) {
+            viewModelScope.launch {
+                val club = repository.observeClub(editClubId).first() ?: return@launch
+                _uiState.update {
+                    it.copy(
+                        name = club.name,
+                        description = club.description,
+                        category = club.category,
+                        links = club.links.map { link -> LinkInput(link.type, link.url) }.ifEmpty { listOf(LinkInput()) },
+                    )
+                }
+            }
+        }
+    }
 
     fun onNameChange(value: String) {
         _uiState.update { it.copy(name = value.take(ClubDraft.NAME_MAX)) }
@@ -95,14 +118,17 @@ class CreateClubViewModel(private val repository: ClubRepository) : ViewModel() 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
             try {
-                val club = repository.createClub(
-                    ClubDraft(
-                        name = state.name,
-                        description = state.description,
-                        category = category,
-                        links = state.links.map { ClubLink(it.type, it.url) },
-                    ),
+                val draft = ClubDraft(
+                    name = state.name,
+                    description = state.description,
+                    category = category,
+                    links = state.links.map { ClubLink(it.type, it.url) },
                 )
+                val club = if (editClubId != null) {
+                    repository.updateClub(editClubId, draft)
+                } else {
+                    repository.createClub(draft)
+                }
                 _uiState.update { it.copy(isSubmitting = false, createdClubId = club.id) }
             } catch (e: CancellationException) {
                 throw e

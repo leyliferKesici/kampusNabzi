@@ -15,19 +15,29 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -56,8 +66,13 @@ fun ClubDetailScreen(
     viewModel: ClubDetailViewModel,
     onBack: () -> Unit,
     onAddEvent: () -> Unit,
+    onEditClub: () -> Unit,
+    onEditEvent: (eventId: String) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) onBack()
+    }
     val context = LocalContext.current
     ClubDetailContent(
         state = state,
@@ -65,6 +80,10 @@ fun ClubDetailScreen(
         onToggleAttendance = viewModel::toggleAttendance,
         onOpenLink = { url -> openLink(context, url) },
         onAddEvent = onAddEvent,
+        onEditClub = onEditClub,
+        onDeleteClub = viewModel::deleteClub,
+        onEditEvent = onEditEvent,
+        onDeleteEvent = viewModel::deleteEvent,
         onErrorShown = viewModel::errorShown,
     )
 }
@@ -85,8 +104,15 @@ fun ClubDetailContent(
     onToggleAttendance: (eventId: String) -> Unit,
     onOpenLink: (url: String) -> Unit,
     onAddEvent: () -> Unit,
+    onEditClub: () -> Unit,
+    onDeleteClub: () -> Unit,
+    onEditEvent: (eventId: String) -> Unit,
+    onDeleteEvent: (eventId: String) -> Unit,
     onErrorShown: () -> Unit,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    var confirmClubDelete by rememberSaveable { mutableStateOf(false) }
+    var eventToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val errorMessage = stringResource(R.string.club_error)
     LaunchedEffect(state.hasError) {
@@ -101,6 +127,30 @@ fun ClubDetailContent(
             KampusTopBar(
                 title = state.club?.name ?: stringResource(R.string.club_detail_title),
                 onBack = onBack,
+                actions = {
+                    // Düzenleme ve silme yalnızca kulübü ekleyen kişiye açık.
+                    if (state.club?.isMine == true) {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more))
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.club_edit_title)) },
+                                onClick = {
+                                    menuOpen = false
+                                    onEditClub()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.club_delete), color = MaterialTheme.colorScheme.error) },
+                                onClick = {
+                                    menuOpen = false
+                                    confirmClubDelete = true
+                                },
+                            )
+                        }
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -160,12 +210,60 @@ fun ClubDetailContent(
                             accentColor = club.category.color,
                             onToggleAttendance = { onToggleAttendance(event.id) },
                             modifier = Modifier.fillMaxWidth(),
+                            onEdit = if (club.isMine) ({ onEditEvent(event.id) }) else null,
+                            onDelete = if (club.isMine) ({ eventToDelete = event.id }) else null,
                         )
                     }
                 }
             }
         }
     }
+
+    if (confirmClubDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.club_delete_confirm_title),
+            message = stringResource(R.string.club_delete_confirm_message),
+            onConfirm = {
+                confirmClubDelete = false
+                onDeleteClub()
+            },
+            onDismiss = { confirmClubDelete = false },
+        )
+    }
+    val pendingEvent = state.events.firstOrNull { it.id == eventToDelete }
+    if (pendingEvent != null) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.event_delete_confirm_title),
+            message = stringResource(R.string.event_delete_confirm_message, pendingEvent.title),
+            onConfirm = {
+                eventToDelete = null
+                onDeleteEvent(pendingEvent.id)
+            },
+            onDismiss = { eventToDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun ConfirmDeleteDialog(
+    title: String,
+    message: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -232,6 +330,10 @@ private fun ClubDetailContentPreview() {
             onToggleAttendance = {},
             onOpenLink = {},
             onAddEvent = {},
+            onEditClub = {},
+            onDeleteClub = {},
+            onEditEvent = {},
+            onDeleteEvent = {},
             onErrorShown = {},
         )
     }
