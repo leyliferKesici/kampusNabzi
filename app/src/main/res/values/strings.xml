@@ -166,6 +166,13 @@
     <string name="action_ok">Tamam</string>
     <string name="action_cancel">Vazgeç</string>
 
+    <!-- Etkinlik takvimi -->
+    <string name="events_view_list">Liste</string>
+    <string name="events_view_calendar">Takvim</string>
+    <string name="calendar_prev_month">Önceki ay</string>
+    <string name="calendar_next_month">Sonraki ay</string>
+    <string name="calendar_no_events">Bu gün için etkinlik yok.</string>
+
     <!-- Düzenleme ve silme -->
     <string name="action_more">Diğer seçenekler</string>
     <string name="action_edit">Düzenle</string>

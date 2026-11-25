@@ -3,6 +3,8 @@ package bilecik.kampusnabzi.ui.feature.clubs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -16,13 +18,19 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,9 +43,14 @@ import bilecik.kampusnabzi.ui.components.ClubCard
 import bilecik.kampusnabzi.ui.components.ErrorState
 import bilecik.kampusnabzi.ui.components.EventCard
 import bilecik.kampusnabzi.ui.components.LoadingState
+import bilecik.kampusnabzi.ui.components.MonthCalendar
 import bilecik.kampusnabzi.ui.components.color
 import bilecik.kampusnabzi.ui.components.emoji
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 
 @Composable
 fun ClubsScreen(
@@ -123,6 +136,17 @@ private fun ClubsBody(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
+    val today = remember { LocalDate.now() }
+    // Ay ve seçili gün döndürmede kaybolmasın diye kaydedilebilir biçimde tutulur.
+    var visibleMonth by rememberSaveable { mutableStateOf(YearMonth.from(today).toString()) }
+    var selectedEpochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
+    val eventsByDate = remember(state.upcomingEvents) {
+        state.upcomingEvents.groupBy {
+            Instant.ofEpochMilli(it.event.startsAtMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+        }
+    }
+
     when {
         state.isLoading -> LoadingState(modifier)
         state.isError && state.clubs.isEmpty() -> ErrorState(onRetry = onRetry, modifier = modifier)
@@ -138,9 +162,69 @@ private fun ClubsBody(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "events-title") {
-                    SectionTitle(stringResource(R.string.clubs_upcoming_events))
+                    Row(
+                        modifier = Modifier.padding(end = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SectionTitle(stringResource(R.string.clubs_upcoming_events), Modifier.weight(1f))
+                        SingleChoiceSegmentedButtonRow {
+                            listOf(false, true).forEachIndexed { index, calendar ->
+                                SegmentedButton(
+                                    selected = showCalendar == calendar,
+                                    onClick = { showCalendar = calendar },
+                                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                                    label = {
+                                        Text(
+                                            stringResource(
+                                                if (calendar) R.string.events_view_calendar else R.string.events_view_list,
+                                            ),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
-                item(key = "events") {
+                if (showCalendar) {
+                    val month = YearMonth.parse(visibleMonth)
+                    val selected = LocalDate.ofEpochDay(selectedEpochDay)
+                    item(key = "calendar") {
+                        MonthCalendar(
+                            month = month,
+                            eventDays = eventsByDate.keys,
+                            selectedDate = selected,
+                            today = today,
+                            onDateSelect = { selectedEpochDay = it.toEpochDay() },
+                            onPreviousMonth = { visibleMonth = month.minusMonths(1).toString() },
+                            onNextMonth = { visibleMonth = month.plusMonths(1).toString() },
+                            canGoBack = month.isAfter(YearMonth.from(today)),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    val dayEvents = eventsByDate[selected].orEmpty()
+                    if (dayEvents.isEmpty()) {
+                        item(key = "calendar-empty") {
+                            Text(
+                                text = stringResource(R.string.calendar_no_events),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
+                    } else {
+                        items(dayEvents, key = { "day-" + it.event.id }) { item ->
+                            EventCard(
+                                event = item.event,
+                                clubLabel = "${item.club.category.emoji} ${item.club.name}",
+                                accentColor = item.club.category.color,
+                                onToggleAttendance = { onToggleAttendance(item.event.id) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                            )
+                        }
+                    }
+                } else item(key = "events") {
                     if (state.upcomingEvents.isEmpty()) {
                         Text(
                             text = stringResource(R.string.clubs_empty_events),
