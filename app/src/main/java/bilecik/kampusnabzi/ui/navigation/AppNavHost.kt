@@ -11,6 +11,8 @@ import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailScreen
 import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailViewModel
 import bilecik.kampusnabzi.ui.feature.clubs.ClubsScreen
 import bilecik.kampusnabzi.ui.feature.clubs.ClubsViewModel
+import bilecik.kampusnabzi.ui.feature.clubs.CreateClubScreen
+import bilecik.kampusnabzi.ui.feature.clubs.CreateClubViewModel
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedScreen
 import bilecik.kampusnabzi.ui.feature.create.CreateNeedViewModel
 import bilecik.kampusnabzi.ui.feature.detail.NeedDetailScreen
@@ -41,6 +43,7 @@ fun AppNavHost(container: AppContainer) {
                     MainTab.CLUBS -> ClubsScreen(
                         viewModel = clubsViewModel,
                         onClubClick = { clubId -> navController.navigate(ClubDetailRoute(clubId)) },
+                        onAddClub = { navController.navigate(CreateClubRoute) },
                         modifier = modifier,
                     )
                     MainTab.MAP -> CampusMapScreen(modifier = modifier)
@@ -71,6 +74,17 @@ fun AppNavHost(container: AppContainer) {
             ClubDetailScreen(
                 viewModel = viewModel { ClubDetailViewModel(clubId, container.clubRepository) },
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable<CreateClubRoute> {
+            CreateClubScreen(
+                viewModel = viewModel { CreateClubViewModel(container.clubRepository) },
+                onBack = { navController.popBackStack() },
+                onCreated = { clubId ->
+                    navController.navigate(ClubDetailRoute(clubId)) {
+                        popUpTo(HomeRoute)
+                    }
+                },
             )
         }
     }

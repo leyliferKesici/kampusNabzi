@@ -9,12 +9,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,7 @@ import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 fun ClubsScreen(
     viewModel: ClubsViewModel,
     onClubClick: (clubId: String) -> Unit,
+    onAddClub: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -42,13 +47,47 @@ fun ClubsScreen(
         onToggleAttendance = viewModel::toggleAttendance,
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
+        onAddClub = onAddClub,
         modifier = modifier,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClubsContent(
+    state: ClubsUiState,
+    onClubClick: (clubId: String) -> Unit,
+    onToggleAttendance: (eventId: String) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onAddClub: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier,
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onAddClub,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                text = { Text(stringResource(R.string.clubs_add)) },
+            )
+        },
+    ) { innerPadding ->
+        ClubsBody(
+            state = state,
+            onClubClick = onClubClick,
+            onToggleAttendance = onToggleAttendance,
+            onRefresh = onRefresh,
+            onRetry = onRetry,
+            modifier = Modifier.padding(innerPadding),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ClubsBody(
     state: ClubsUiState,
     onClubClick: (clubId: String) -> Unit,
     onToggleAttendance: (eventId: String) -> Unit,
@@ -66,7 +105,8 @@ fun ClubsContent(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 16.dp),
+                // Alttaki boşluk "Kulüp ekle" butonu son kartı örtmesin diye.
+                contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "events-title") {
@@ -141,6 +181,7 @@ private fun ClubsContentPreview() {
             onToggleAttendance = {},
             onRefresh = {},
             onRetry = {},
+            onAddClub = {},
         )
     }
 }

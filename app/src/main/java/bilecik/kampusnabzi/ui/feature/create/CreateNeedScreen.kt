@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,14 +11,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -28,12 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +33,8 @@ import bilecik.kampusnabzi.data.model.NeedCategory
 import bilecik.kampusnabzi.data.model.NeedDraft
 import bilecik.kampusnabzi.ui.components.CategoryFilterChip
 import bilecik.kampusnabzi.ui.components.KampusTopBar
+import bilecik.kampusnabzi.ui.components.LimitedTextField
+import bilecik.kampusnabzi.ui.components.PrivacyNote
 import bilecik.kampusnabzi.ui.components.emoji
 import bilecik.kampusnabzi.ui.components.labelRes
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
@@ -140,7 +133,10 @@ fun CreateNeedContent(
                 }
             }
 
-            PrivacyNote()
+            PrivacyNote(
+                title = stringResource(R.string.create_privacy_title),
+                message = stringResource(R.string.create_privacy_message),
+            )
 
             Button(
                 onClick = onSubmit,
@@ -158,70 +154,6 @@ fun CreateNeedContent(
                 } else {
                     Text(stringResource(R.string.create_submit))
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LimitedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    placeholder: String,
-    minLength: Int,
-    maxLength: Int,
-    showMinError: Boolean,
-    singleLine: Boolean,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        placeholder = { Text(placeholder) },
-        singleLine = singleLine,
-        minLines = if (singleLine) 1 else 5,
-        isError = showMinError,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = if (singleLine) ImeAction.Next else ImeAction.Default,
-        ),
-        supportingText = {
-            Row {
-                Text(
-                    text = if (showMinError) stringResource(R.string.create_min_length, minLength) else "",
-                    modifier = Modifier.weight(1f),
-                )
-                Text(text = "${value.length}/$maxLength", textAlign = TextAlign.End)
-            }
-        },
-    )
-}
-
-@Composable
-private fun PrivacyNote() {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Text("🔒", style = MaterialTheme.typography.titleLarge)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(R.string.create_privacy_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.create_privacy_message),
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
     }

@@ -1,6 +1,7 @@
 package bilecik.kampusnabzi.data.repository
 
 import bilecik.kampusnabzi.data.model.Club
+import bilecik.kampusnabzi.data.model.ClubDraft
 import bilecik.kampusnabzi.data.model.ClubEvent
 import kotlinx.coroutines.flow.Flow
 
@@ -19,4 +20,7 @@ interface ClubRepository {
 
     /** Katılıyorsa katılımı geri alır, katılmıyorsa katılır. */
     suspend fun toggleAttendance(eventId: String)
+
+    /** Yeni kulüp ekler. Eklenen kulüp doğrulanmamış ve ekleyene ait olarak işaretlenir. */
+    suspend fun createClub(draft: ClubDraft): Club
 }

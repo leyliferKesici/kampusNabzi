@@ -1,6 +1,7 @@
 package bilecik.kampusnabzi.data.fake
 
 import bilecik.kampusnabzi.data.model.Club
+import bilecik.kampusnabzi.data.model.ClubDraft
 import bilecik.kampusnabzi.data.model.ClubEvent
 import bilecik.kampusnabzi.data.repository.ClubRepository
 import kotlinx.coroutines.delay
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.util.UUID
 
 /** Backend hazır olana kadar bellekte çalışan kulüp repository'si. */
 class FakeClubRepository(
@@ -40,5 +42,21 @@ class FakeClubRepository(
                 }
             }
         }
+    }
+
+    override suspend fun createClub(draft: ClubDraft): Club {
+        delay(latencyMillis)
+        val club = Club(
+            id = UUID.randomUUID().toString(),
+            name = draft.name.trim(),
+            description = draft.description.trim(),
+            category = draft.category,
+            memberCount = 1,
+            links = draft.links.map { it.copy(url = it.url.trim()) },
+            isVerified = false,
+            isMine = true,
+        )
+        clubs.update { it + club }
+        return club
     }
 }

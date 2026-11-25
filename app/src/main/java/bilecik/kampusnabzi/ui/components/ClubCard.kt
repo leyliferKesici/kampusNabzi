@@ -65,6 +65,7 @@ fun ClubCard(
             ClubAvatar(club.category)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(club.name, style = MaterialTheme.typography.titleMedium)
+                if (!club.isVerified) UnverifiedBadge()
                 Text(
                     text = stringResource(club.category.labelRes) + " · " +
                         pluralStringResource(R.plurals.club_member_count, club.memberCount, club.memberCount),

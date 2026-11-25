@@ -3,6 +3,7 @@ package bilecik.kampusnabzi.ui.components
 import androidx.annotation.StringRes
 import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.data.model.ClubCategory
+import bilecik.kampusnabzi.data.model.ClubLinkType
 import bilecik.kampusnabzi.data.model.PlaceType
 
 @get:StringRes
@@ -24,6 +25,26 @@ val ClubCategory.emoji: String
         ClubCategory.CULTURE -> "🎭"
         ClubCategory.SPORTS -> "⛰️"
         ClubCategory.SOCIAL -> "🤝"
+    }
+
+@get:StringRes
+val ClubLinkType.labelRes: Int
+    get() = when (this) {
+        ClubLinkType.INSTAGRAM -> R.string.club_link_type_instagram
+        ClubLinkType.WHATSAPP -> R.string.club_link_type_whatsapp
+    }
+
+val ClubLinkType.emoji: String
+    get() = when (this) {
+        ClubLinkType.INSTAGRAM -> "📷"
+        ClubLinkType.WHATSAPP -> "💬"
+    }
+
+@get:StringRes
+val ClubLinkType.invalidMessageRes: Int
+    get() = when (this) {
+        ClubLinkType.INSTAGRAM -> R.string.club_link_invalid_instagram
+        ClubLinkType.WHATSAPP -> R.string.club_link_invalid_whatsapp
     }
 
 val PlaceType.emoji: String

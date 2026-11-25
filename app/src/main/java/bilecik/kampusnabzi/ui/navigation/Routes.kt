@@ -14,3 +14,6 @@ data class NeedDetailRoute(val needId: String)
 
 @Serializable
 data class ClubDetailRoute(val clubId: String)
+
+@Serializable
+data object CreateClubRoute

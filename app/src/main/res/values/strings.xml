@@ -109,4 +109,31 @@
     <string name="map_places">Önemli yerler</string>
     <string name="map_open_place">Haritada aç</string>
     <string name="map_no_app">Haritayı açacak bir uygulama bulunamadı.</string>
+
+    <!-- Kulüp ekleme -->
+    <string name="clubs_add">Kulüp ekle</string>
+    <string name="club_create_title">Yeni kulüp</string>
+    <string name="club_field_name">Kulüp adı</string>
+    <string name="club_field_name_hint">Örn. Bilişim Kulübü</string>
+    <string name="club_field_description">Genel amacı</string>
+    <string name="club_field_description_hint">Kulübün ne yaptığını ve kimleri beklediğini anlat.</string>
+    <string name="club_field_category">Kategori</string>
+    <string name="club_field_links">Erişim linkleri</string>
+    <string name="club_field_links_hint">Öğrencilerin kulübe ulaşabileceği ortak hesaplar (en az %1$d, en fazla %2$d).</string>
+    <string name="club_link_url">Link</string>
+    <string name="club_link_add">Link ekle</string>
+    <string name="club_link_remove">Kaldır</string>
+    <string name="club_link_invalid_instagram">Geçerli bir Instagram adresi gir: https://instagram.com/kulupadi</string>
+    <string name="club_link_invalid_whatsapp">Yalnızca WhatsApp grup veya kanal linki: https://chat.whatsapp.com/…</string>
+    <string name="club_privacy_title">Kişisel hesap paylaşma</string>
+    <string name="club_privacy_message">Kendi telefonunu, e-postanı veya kişisel hesabını değil, kulübün ortak hesaplarını paylaş. Eklediğin kulüp onaylanana kadar "Doğrulanmamış" olarak görünür.</string>
+    <string name="club_submit">Kulübü ekle</string>
+    <string name="club_create_error">Kulüp eklenemedi. Tekrar dene.</string>
+    <string name="club_unverified">Doğrulanmamış</string>
+    <string name="club_detail_links">Kulübe ulaş</string>
+    <string name="club_link_open_error">Bu linki açacak bir uygulama bulunamadı.</string>
+
+    <!-- Kulüp link türleri -->
+    <string name="club_link_type_instagram">Instagram</string>
+    <string name="club_link_type_whatsapp">WhatsApp</string>
 </resources>
