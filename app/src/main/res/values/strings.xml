@@ -31,6 +31,16 @@
     <string name="support_given">Destek verdin</string>
     <string name="support_withdraw_hint">Geri almak için tekrar dokun</string>
 
+    <!-- "Ekip arıyorum" ilanlarında destek yerine katılım dili -->
+    <plurals name="join_count">
+        <item quantity="one">%d katılımcı</item>
+        <item quantity="other">%d katılımcı</item>
+    </plurals>
+    <string name="join_give">Katıl</string>
+    <string name="join_given">Katıldın</string>
+    <string name="detail_join_title">Ekip</string>
+    <string name="detail_join_message">öğrenci bu ekibe katılmak istiyor</string>
+
     <!-- Ortak durumlar -->
     <string name="state_error_title">Bir şeyler ters gitti</string>
     <string name="state_error_message">Bağlantını kontrol edip tekrar dene.</string>

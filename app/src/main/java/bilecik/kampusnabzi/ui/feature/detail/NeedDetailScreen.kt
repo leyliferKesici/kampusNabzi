@@ -45,6 +45,7 @@ import bilecik.kampusnabzi.ui.components.StatusProgress
 import bilecik.kampusnabzi.ui.components.SupportButton
 import bilecik.kampusnabzi.ui.components.labelRes
 import bilecik.kampusnabzi.ui.components.rememberRelativeTime
+import bilecik.kampusnabzi.ui.components.usesJoinWording
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
 @Composable
@@ -89,6 +90,7 @@ fun NeedDetailContent(
                         isSupportedByMe = need.isSupportedByMe,
                         onClick = onToggleSupport,
                         enabled = !state.isUpdating,
+                        isJoin = need.usesJoinWording,
                         modifier = Modifier
                             .navigationBarsPadding()
                             .padding(16.dp),
@@ -145,7 +147,8 @@ private fun NeedDetailBody(
         }
         Text(need.description, style = MaterialTheme.typography.bodyLarge)
 
-        SectionCard(title = stringResource(R.string.detail_support_title)) {
+        val join = need.usesJoinWording
+        SectionCard(title = stringResource(if (join) R.string.detail_join_title else R.string.detail_support_title)) {
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -156,7 +159,7 @@ private fun NeedDetailBody(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = stringResource(R.string.detail_support_message),
+                    text = stringResource(if (join) R.string.detail_join_message else R.string.detail_support_message),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )

@@ -24,12 +24,16 @@ import androidx.compose.ui.unit.dp
 import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 
-/** Kartlarda kullanılan küçük destek sayacı. */
+/**
+ * Kartlarda kullanılan küçük destek sayacı. [isJoin] "Ekip arıyorum" ilanları içindir:
+ * "destek" yerine "katılımcı" yazar.
+ */
 @Composable
 fun SupportCount(
     count: Int,
     isSupportedByMe: Boolean,
     modifier: Modifier = Modifier,
+    isJoin: Boolean = false,
 ) {
     val tint = if (isSupportedByMe) {
         MaterialTheme.colorScheme.tertiary
@@ -50,20 +54,21 @@ fun SupportCount(
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = pluralStringResource(R.plurals.support_count, count, count),
+            text = pluralStringResource(if (isJoin) R.plurals.join_count else R.plurals.support_count, count, count),
             style = MaterialTheme.typography.labelLarge,
             color = tint,
         )
     }
 }
 
-/** Detay ekranındaki büyük destek ver / geri al butonu. */
+/** Detay ekranındaki büyük destek ver / geri al butonu. [isJoin] ise "Katıl" / "Katıldın" yazar. */
 @Composable
 fun SupportButton(
     isSupportedByMe: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isJoin: Boolean = false,
 ) {
     AnimatedContent(targetState = isSupportedByMe, modifier = modifier, label = "support") { supported ->
         if (supported) {
@@ -80,7 +85,7 @@ fun SupportButton(
                     tint = MaterialTheme.colorScheme.tertiary,
                 )
                 Column(modifier = Modifier.padding(start = 8.dp)) {
-                    Text(stringResource(R.string.support_given))
+                    Text(stringResource(if (isJoin) R.string.join_given else R.string.support_given))
                     Text(
                         text = stringResource(R.string.support_withdraw_hint),
                         style = MaterialTheme.typography.labelSmall,
@@ -97,7 +102,10 @@ fun SupportButton(
                     .height(56.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_favorite_border), contentDescription = null)
-                Text(stringResource(R.string.support_give), modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    text = stringResource(if (isJoin) R.string.join_give else R.string.support_give),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             }
         }
     }

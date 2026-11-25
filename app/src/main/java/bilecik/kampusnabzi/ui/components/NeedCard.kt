@@ -64,7 +64,11 @@ fun NeedCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SupportCount(count = need.supportCount, isSupportedByMe = need.isSupportedByMe)
+                SupportCount(
+                    count = need.supportCount,
+                    isSupportedByMe = need.isSupportedByMe,
+                    isJoin = need.usesJoinWording,
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = rememberRelativeTime(need.createdAtMillis),

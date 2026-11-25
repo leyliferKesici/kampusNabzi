@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import bilecik.kampusnabzi.R
+import bilecik.kampusnabzi.data.model.Need
 import bilecik.kampusnabzi.data.model.NeedCategory
 import bilecik.kampusnabzi.data.model.NeedStatus
 import bilecik.kampusnabzi.ui.theme.ContainerColors
@@ -43,6 +44,10 @@ val NeedStatus.labelRes: Int
         NeedStatus.IN_PROGRESS -> R.string.status_in_progress
         NeedStatus.RESOLVED -> R.string.status_resolved
     }
+
+/** "Ekip arıyorum" ilanlarında destek yerine katılım dili kullanılır. */
+val Need.usesJoinWording: Boolean
+    get() = category == NeedCategory.TEAM_SEARCH
 
 val NeedStatus.colors: ContainerColors
     @Composable @ReadOnlyComposable
