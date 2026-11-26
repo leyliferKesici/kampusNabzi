@@ -53,52 +53,6 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 | **Veritabanı** | SQLite (geliştirme), PostgreSQL (yayın) |
 | **Test** | JUnit ve kotlinx-coroutines-test (Android, 42 test) · Vitest (backend) |
 
-## Proje sunumu
-
-Jüri sunumunun bölümleri ve her slaytın ana mesajı:
-
-### 1. Giriş
-| # | Slayt | Ana mesaj |
-|---|---|---|
-| 1 | **Kapak** | Kampüsün Nabzı: ihtiyaçları paylaşma, kulüp etkinliklerini keşfetme ve dayanışma uygulaması. |
-| 2 | **Sorun** | Kampüsteki ihtiyaçlar ve fırsatlar dağınık kanallarda kayboluyor: ihtiyaçlar görünmüyor, kulüp etkinlikleri dağınık, kampüste yön bulmak zor. |
-| 3 | **Çözüm** | Tek uygulamada üç bölüm: İhtiyaçlar (sorunu görünür kıl), Kulüpler (topluluğu bul), Harita (yolunu bul). Hesap yok, kişisel veri yok. |
-| 4 | **Yarışma teması** | Topluluk = kulüpler ve etkinlikler · Toplum = ortak ihtiyaçları görünür kılmak · Toplanmak = destek vermek, etkinliğe katılmak. Cumhuriyet değerleri: katılımcılık, eşitlik, dayanışma. |
-
-### 2. Ürün turu
-| # | Slayt | Ana mesaj |
-|---|---|---|
-| 5 | **Ürün turu** | Uygulamayı bir öğrencinin gözünden gezelim. |
-| 6 | **İhtiyaçlar** | Paylaş → destek topla → çöz. Çözüm sürecini yalnızca paylaşan kişi günceller. |
-| 7 | **Kulüpler ve etkinlikler** | Kulüp ve etkinlik ekleme, aylık takvim, yönetici onayına kadar "Doğrulanmamış" etiketi. |
-| 8 | **Harita** | Bugün: önemli yerler listesi. Sırada: gerçek kampüs haritası; OpenStreetMap'te kampüs içi yaya yolu ve bina adı verisi eksik, önce bu veri tamamlanmalı. |
-| 9 | **Tasarım** | Üniversitenin resmi bordosu, kategori renkleri, vektör uygulama ikonu; bütün renkler tek tema dosyasından. |
-
-### 3. Mimari
-| # | Slayt | Ana mesaj |
-|---|---|---|
-| 10 | **Mimari** | Uygulama içeride nasıl çalışıyor? |
-| 11 | **Teknolojiler** | Android'de Google'ın önerdiği modern araçlar; backend'de Node.js, Express ve Prisma. |
-| 12 | **Katmanlar** | Ekran → ViewModel → Repository → örnek veri ya da backend. Her katman yalnızca bir alttakini tanır; örnek veriden gerçek sunucuya geçiş tek satır. |
-| 13 | **Veri akışı** | "Destek ver" butonundan sunucuya beş adım. Dönüşte veri bir Flow olduğu için bütün ekranlar kendiliğinden güncellenir. |
-| 14 | **Kod yapısı** | `data/` (model, repository, fake, remote) ve `ui/` (feature, components, theme); seçim noktası `di/AppContainer`. |
-| 15 | **Yeniden kullanılabilirlik** | Her ekran Screen + Content olarak ikiye bölünür; ortak bileşenler ve tek tema dosyası. |
-| 16 | **Backend** | İki ekip, tek yazılı API sözleşmesi; Android'in istekleriyle yapılan 11 uyum kontrolünün hepsi geçti. |
-
-### 4. Güven ve kalite
-| # | Slayt | Ana mesaj |
-|---|---|---|
-| 17 | **Gizlilik** | Kişisel veri: 0. Anonim anahtar, sunucuda kişisel bilgi filtresi, kişisel numara içeren WhatsApp linklerinin reddi. |
-| 18 | **Yetki ve güven** | Sahiplik kuralı hem ekranda hem veri katmanında; "Doğrulanmamış" etiketi; sunucuda doğrulama ve istek sınırlama. |
-| 19 | **Kalite** | 42 otomatik test, 11/11 backend uyum kontrolü, 0 kişisel veri alanı. |
-| 20 | **Ekip çalışması** | Ayrı dallar ve Pull Request, yazılı belgeler, her adımda derleme ve test. |
-
-### 5. Kapanış
-| # | Slayt | Ana mesaj |
-|---|---|---|
-| 21 | **Yol haritası** | Tamamlananlar ve sıradakiler (aşağıdaki bölüm). |
-| 22 | **Teşekkürler** | Sorularınızı bekliyoruz. |
-
 ## Gizlilik ilkeleri
 
 - Ad, e-posta, öğrenci numarası veya telefon **istenmez ve saklanmaz**.
