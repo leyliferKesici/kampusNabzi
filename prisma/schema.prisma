@@ -66,3 +66,65 @@ model NeedReport {
 
   @@unique([needId, clientHash])
 }
+
+model Club {
+  id              String     @id @default(uuid())
+  name            String
+  description     String
+  /// TECHNOLOGY | SCIENCE | ARTS | CULTURE | SPORTS | SOCIAL
+  category        String
+  memberCount     Int        @default(1)
+  isVerified      Boolean    @default(false)
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token) — ham token ASLA yazılmaz
+  ownerHash       String
+  createdAtMillis BigInt
+
+  links           ClubLink[]
+  events          Event[]
+
+  @@index([isVerified, createdAtMillis(sort: Desc)])
+  @@index([category, createdAtMillis(sort: Desc)])
+}
+
+model ClubLink {
+  id     String @id @default(uuid())
+  clubId String
+  /// INSTAGRAM | WHATSAPP
+  type   String
+  url    String
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([clubId])
+}
+
+model Event {
+  id              String            @id @default(uuid())
+  clubId          String
+  title           String
+  description     String
+  location        String
+  startsAtMillis  BigInt
+  isVerified      Boolean           @default(false)
+  createdAtMillis BigInt
+
+  club        Club              @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  attendances EventAttendance[]
+
+  @@index([startsAtMillis(sort: Asc)])
+  @@index([clubId, startsAtMillis(sort: Asc)])
+  @@index([isVerified, startsAtMillis(sort: Asc)])
+}
+
+model EventAttendance {
+  id              String @id @default(uuid())
+  eventId         String
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token)
+  clientHash      String
+  createdAtMillis BigInt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, clientHash])
+  @@index([clientHash])
+}

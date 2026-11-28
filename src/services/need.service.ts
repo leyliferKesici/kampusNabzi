@@ -38,20 +38,27 @@ function needNotFound(): AppError {
 
 /**
  * Liste: `category`/`status` yalnızca `items`'ı filtreler; `pulse` her zaman filtresiz,
- * tüm ihtiyaçların durum dağılımıdır.
+ * tüm ihtiyaçların durum dağılımıdır. Opsiyonel `limit`/`offset` ile sayfalanabilir.
  */
 export async function listNeeds(
   clientHash?: string,
   category?: NeedCategory,
   status?: NeedStatus,
+  pagination?: { limit?: number; offset?: number },
 ): Promise<NeedListResponse> {
   const [entities, counts] = await Promise.all([
-    needRepository.findAll(category ? { category } : undefined),
+    needRepository.findAll({ category, status }, clientHash),
     needRepository.countByStatus(),
   ]);
 
-  const filtered = status ? entities.filter((e) => e.status === status) : entities;
-  const items = sortNeeds(filtered.map((e) => toNeedResponse(e, clientHash)));
+  const sorted = sortNeeds(entities.map((e) => toNeedResponse(e, clientHash)));
+  const offset = pagination?.offset ?? 0;
+  const items =
+    pagination?.limit !== undefined
+      ? sorted.slice(offset, offset + pagination.limit)
+      : offset > 0
+        ? sorted.slice(offset)
+        : sorted;
 
   return {
     items,
@@ -64,7 +71,7 @@ export async function listNeeds(
 }
 
 export async function getNeed(id: string, clientHash?: string): Promise<NeedDto> {
-  const entity = await needRepository.findById(id);
+  const entity = await needRepository.findById(id, clientHash);
   if (!entity) throw needNotFound();
   return toNeedResponse(entity, clientHash);
 }
@@ -80,9 +87,16 @@ export async function createNeed(body: CreateNeedBody, clientHash: string): Prom
   return toNeedResponse(entity, clientHash);
 }
 
-/** Destek toggle'ı (atomik; repository sorumlu). Kayıt yoksa 404. */
-export async function toggleSupport(id: string, clientHash: string): Promise<NeedDto> {
-  const entity = await needRepository.toggleSupport(id, clientHash);
+/** Idempotent destek ekleme (atomik; repository sorumlu). Kayıt yoksa 404. */
+export async function addSupport(id: string, clientHash: string): Promise<NeedDto> {
+  const entity = await needRepository.addSupport(id, clientHash);
+  if (!entity) throw needNotFound();
+  return toNeedResponse(entity, clientHash);
+}
+
+/** Idempotent destek geri alma (atomik; repository sorumlu). Kayıt yoksa 404. */
+export async function removeSupport(id: string, clientHash: string): Promise<NeedDto> {
+  const entity = await needRepository.removeSupport(id, clientHash);
   if (!entity) throw needNotFound();
   return toNeedResponse(entity, clientHash);
 }
@@ -96,9 +110,9 @@ export async function updateStatus(
   status: NeedStatus,
   clientHash: string | undefined,
 ): Promise<NeedDto> {
-  const existing = await needRepository.findById(id);
+  const existing = await needRepository.findById(id, clientHash);
   if (!existing) throw needNotFound();
   assertOwner(existing, clientHash);
-  const updated = await needRepository.updateStatus(id, status);
+  const updated = await needRepository.updateStatus(id, status, clientHash);
   return toNeedResponse(updated, clientHash);
 }

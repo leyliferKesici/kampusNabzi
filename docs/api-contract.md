@@ -1,7 +1,7 @@
 # Kampüsün Nabzı — REST API Sözleşmesi (v1)
 
 Bu belge Android (`bilecik.kampusnabzi`) ve Node.js backend ekiplerinin ortak sözleşmesidir.
-Kod karşılıkları: `src/schemas/need.schema.ts` (Zod istek şemaları), `src/types/need.dto.ts` (yanıt tipleri).
+Kod karşılıkları: `src/schemas/*.schema.ts` (Zod istek şemaları), `src/types/*.dto.ts` (yanıt tipleri).
 Android referansları: `data/model/Need.kt` (`Need`, `NeedDraft`), `NeedCategory.kt`, `NeedStatus.kt`, `data/repository/NeedRepository.kt`.
 
 > Endpoint adresleri, JSON anahtarları, HTTP durum kodları veya hata formatı Android ekibinin onayı olmadan değiştirilemez. Her değişiklikte bu dosya ve Kotlin DTO'ları birlikte güncellenir.
@@ -12,20 +12,22 @@ Android referansları: `data/model/Need.kt` (`Need`, `NeedDraft`), `NeedCategory
 
 - Temel önek: `/api/v1`
 - Gövde formatı: `Content-Type: application/json; charset=utf-8`
-- JSON anahtarları **camelCase** ve Kotlin `Need` alan adlarıyla birebir aynıdır.
-- Zaman damgaları **`createdAtMillis: number`** (Unix epoch milisaniye, Kotlin `Long`). ISO tarih dizesi kullanılmaz.
+- JSON anahtarları **camelCase** ve Kotlin alan adlarıyla birebir aynıdır.
+- Zaman damgaları **`createdAtMillis: number` / `startsAtMillis: number`** (Unix epoch milisaniye, Kotlin `Long`). ISO tarih dizesi kullanılmaz.
 - Enum değerleri **büyük harfli string**tir; Kotlin enum `name` değerleriyle aynıdır.
 - Bilinmeyen istek alanları sessizce yok sayılır (Zod varsayılan `strip`).
+- **İstek sınırı (rate limit):** `ip + HMAC(X-Client-Token)` anahtarıyla uygulanır (kampüs NAT Wi-Fi paylaşımını korur). Varsayılan pencerede (60 sn) okuma 300, yazma 60 istektir.
 
 ### 1.1. Başlıklar
 
-| Başlık | Okuma (`GET`) | Yazma (`POST`/`PATCH`) | Açıklama |
+| Başlık | Okuma (`GET`) | Yazma (`POST`/`PATCH`/`DELETE`) | Açıklama |
 | :--- | :--- | :--- | :--- |
-| `X-Client-Token` | Opsiyonel (önerilir) | **Zorunlu** | İstemcinin ürettiği anonim anahtar, `trim()` sonrası 16–128 karakter. Sunucuda yalnızca `HMAC-SHA256(SERVER_PEPPER, token)` özeti kullanılır; ham değer asla saklanmaz/loglanmaz. |
+| `X-Client-Token` | Opsiyonel (önerilir) | **Zorunlu** (admin uçları hariç) | İstemcinin ürettiği anonim anahtar, `trim()` sonrası 16–128 karakter (ör. 73 karakterlik UUID-UUID). Sunucuda yalnızca `HMAC-SHA256(SERVER_PEPPER, token)` özeti kullanılır; ham değer asla saklanmaz/loglanmaz. |
+| `X-Admin-Key` | Admin uçlarında **Zorunlu** | Admin uçlarında **Zorunlu** | Yönetici onay uç noktaları (`/api/v1/admin/*`) için gizli anahtar (`ADMIN_API_KEY`). Sabit zamanlı karşılaştırılır. |
 | `Content-Type` | — | `application/json` (gövdeli isteklerde) | |
 
-- Okumada token yok veya geçersizse hata dönmez; `isMine` ve `isSupportedByMe` her zaman `false` olur.
-- Yazmada token yok veya 16–128 aralığı dışındaysa `401 CLIENT_TOKEN_REQUIRED` döner.
+- Okumada `X-Client-Token` yok veya geçersizse hata dönmez; `isMine`, `isSupportedByMe` ve `isAttending` her zaman `false` olur.
+- Yazmada `X-Client-Token` yok veya 16–128 aralığı dışındaysa `401 CLIENT_TOKEN_REQUIRED` döner.
 
 ### 1.2. Enum'lar
 
@@ -33,14 +35,16 @@ Android referansları: `data/model/Need.kt` (`Need`, `NeedDraft`), `NeedCategory
 | :--- | :--- |
 | `NeedCategory` | `ACADEMIC`, `HOUSING`, `TRANSPORT`, `FOOD`, `SUPPLIES`, `CAMPUS_ISSUE`, `TEAM_SEARCH`, `OTHER` |
 | `NeedStatus` | `OPEN`, `IN_PROGRESS`, `RESOLVED` |
+| `ClubCategory` | `TECHNOLOGY`, `SCIENCE`, `ARTS`, `CULTURE`, `SPORTS`, `SOCIAL` |
+| `ClubLinkType` | `INSTAGRAM`, `WHATSAPP` |
 
 Listede olmayan veya küçük harfli değer (`academic`) → `400 VALIDATION_ERROR`.
 
-### 1.3. İhtiyaç Kimliği (`:id`)
+### 1.3. Kayıt Kimliği (`:id`)
 
 - Yeni kayıtlar UUID v4 alır (`"3f2c...-..."`).
 - Seed kayıtları Android `SampleNeeds.kt` slug kimliklerini korur (`kutuphane-24-saat`, `aksam-servisi`, ...).
-- Kabul edilen biçim: `^[A-Za-z0-9_-]{1,64}$`. Biçim dışı → `400 VALIDATION_ERROR`; biçim geçerli ama kayıt yok → `404 NEED_NOT_FOUND`.
+- Kabul edilen biçim: `^[A-Za-z0-9_-]{1,64}$`. Biçim dışı → `400 VALIDATION_ERROR`; biçim geçerli ama kayıt yok → `404 *_NOT_FOUND`.
 
 ---
 
@@ -90,7 +94,55 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 { "items": [ /* NeedDto[] */ ], "pulse": { /* PulseSummaryDto */ } }
 ```
 
-### 2.4. `ErrorResponse`
+### 2.4. `ClubDto` & `ClubListResponse`
+
+```json
+{
+  "id": "9f2a1c40-...",
+  "name": "BŞEÜ Yazılım Topluluğu",
+  "description": "Kampüste yazılım geliştirme, açık kaynak ve hackathon etkinlikleri düzenleyen öğrenci kulübü.",
+  "category": "TECHNOLOGY",
+  "memberCount": 45,
+  "isVerified": false,
+  "isMine": true,
+  "createdAtMillis": 1763480000000,
+  "links": [
+    { "id": "a1b2...", "type": "INSTAGRAM", "url": "https://www.instagram.com/bseuyazilim" },
+    { "id": "c3d4...", "type": "WHATSAPP", "url": "https://chat.whatsapp.com/AbCdEf123456" }
+  ]
+}
+```
+
+`GET /api/v1/clubs` yanıtı: `{ "items": [ /* ClubDto[] */ ] }`. Yanıtta asla `ownerHash` dönülmez.
+
+### 2.5. `EventDto` & `EventListResponse`
+
+```json
+{
+  "id": "e1f2a3b4-...",
+  "clubId": "9f2a1c40-...",
+  "clubName": "BŞEÜ Yazılım Topluluğu",
+  "title": "Kotlin Multiplatform Atölyesi",
+  "description": "Temelden ileri seviyeye Android ve ortak iş mantığı geliştirme atölyesi.",
+  "location": "Mühendislik Fakültesi Konferans Salonu",
+  "startsAtMillis": 1795600000000,
+  "attendeeCount": 12,
+  "isAttending": true,
+  "isVerified": false,
+  "isMine": true,
+  "createdAtMillis": 1763480100000
+}
+```
+
+`GET /api/v1/events` yanıtı: `{ "items": [ /* EventDto[] */ ] }`. `isMine`, etkinliğin ait olduğu kulübün sahibine göre hesaplanır.
+
+### 2.6. `AdminPendingResponse`
+
+```json
+{ "clubs": [ /* ClubDto[] */ ], "events": [ /* EventDto[] */ ] }
+```
+
+### 2.7. `ErrorResponse`
 
 ```json
 {
@@ -110,14 +162,26 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 
 ## 3. Endpoint'ler
 
-| # | Metod | Yol | `X-Client-Token` | `NeedRepository` karşılığı | Başarı |
+| # | Metod | Yol | Yetki | Açıklama / Karşılık | Başarı |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `GET` | `/api/v1/needs` | Opsiyonel | `observeNeeds()` + `refresh()` | `200` `NeedListResponse` |
-| 2 | `GET` | `/api/v1/needs/:id` | Opsiyonel | `observeNeed(id)` | `200` `NeedDto` |
-| 3 | `POST` | `/api/v1/needs` | **Zorunlu** | `createNeed(draft)` | `201` `NeedDto` |
-| 4 | `POST` | `/api/v1/needs/:id/support` | **Zorunlu** | `toggleSupport(id)` | `200` `NeedDto` |
-| 5 | `PATCH` | `/api/v1/needs/:id/status` | **Zorunlu** | `updateStatus(id, status)` | `200` `NeedDto` |
-| — | `GET` | `/api/v1/health` | — | — | `200` `{ "status": "ok", "db": "up" }` |
+| 1 | `GET` | `/api/v1/needs` | `X-Client-Token` opsiyonel | İhtiyaçları listele (`observeNeeds()` + `refresh()`) | `200` `NeedListResponse` |
+| 2 | `GET` | `/api/v1/needs/:id` | `X-Client-Token` opsiyonel | Tek ihtiyaç (`observeNeed(id)`) | `200` `NeedDto` |
+| 3 | `POST` | `/api/v1/needs` | `X-Client-Token` zorunlu | İhtiyaç oluştur (`createNeed(draft)`) | `201` `NeedDto` |
+| 4 | `POST` | `/api/v1/needs/:id/support` | `X-Client-Token` zorunlu | Destek ver (idempotent) | `200` `NeedDto` |
+| 5 | `DELETE` | `/api/v1/needs/:id/support` | `X-Client-Token` zorunlu | Desteği geri al (idempotent) | `200` `NeedDto` |
+| 6 | `PATCH` | `/api/v1/needs/:id/status` | `X-Client-Token` zorunlu | Durum güncelle (`updateStatus(id, status)`) | `200` `NeedDto` |
+| 7 | `GET` | `/api/v1/clubs` | `X-Client-Token` opsiyonel | Kulüpleri listele | `200` `ClubListResponse` |
+| 8 | `GET` | `/api/v1/clubs/:id` | `X-Client-Token` opsiyonel | Tek kulüp detayı | `200` `ClubDto` |
+| 9 | `POST` | `/api/v1/clubs` | `X-Client-Token` zorunlu | Yeni kulüp oluştur (`isVerified=false`) | `201` `ClubDto` |
+| 10 | `GET` | `/api/v1/events` | `X-Client-Token` opsiyonel | Yaklaşan etkinlikler (`startsAtMillis ASC`) | `200` `EventListResponse` |
+| 11 | `GET` | `/api/v1/events/:id` | `X-Client-Token` opsiyonel | Tek etkinlik detayı | `200` `EventDto` |
+| 12 | `POST` | `/api/v1/events` | `X-Client-Token` zorunlu | Kulüp sahibi yeni etkinlik ekler (`isVerified=false`) | `201` `EventDto` |
+| 13 | `POST` | `/api/v1/events/:id/attendance` | `X-Client-Token` zorunlu | Katılım bildir (idempotent) | `200` `EventDto` |
+| 14 | `DELETE` | `/api/v1/events/:id/attendance` | `X-Client-Token` zorunlu | Katılımı geri al (idempotent) | `200` `EventDto` |
+| 15 | `GET` | `/api/v1/admin/pending` | `X-Admin-Key` zorunlu | Onay bekleyen kulüp ve etkinlikler | `200` `AdminPendingResponse` |
+| 16 | `PATCH` | `/api/v1/admin/clubs/:id/verify` | `X-Admin-Key` zorunlu | Kulübü onayla / onayını kaldır | `200` `ClubDto` |
+| 17 | `PATCH` | `/api/v1/admin/events/:id/verify` | `X-Admin-Key` zorunlu | Etkinliği onayla / onayını kaldır | `200` `EventDto` |
+| — | `GET` | `/api/v1/health` | — | Sağlık kontrolü | `200` `{ "status": "ok", "db": "up" }` |
 
 ### 3.1. İhtiyaçları Listele — `GET /api/v1/needs`
 
@@ -127,6 +191,8 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 | :--- | :--- | :--- |
 | `category` | Hayır | `NeedCategory` |
 | `status` | Hayır | `NeedStatus` |
+| `limit` | Hayır | Tam sayı, 1–100 (yalnızca `items`'ı sayfalar) |
+| `offset` | Hayır | Tam sayı, >= 0 |
 
 **Sıralama:** `OPEN` ve `IN_PROGRESS` önce, `RESOLVED` sonda; her grup kendi içinde `createdAtMillis DESC` (`HomeViewModel` ile aynı).
 
@@ -227,9 +293,11 @@ Kaydedilen `title`/`description` trim edilmiş haliyle döner (`FakeNeedReposito
 
 **Hatalar:** `400 VALIDATION_ERROR`, `401 CLIENT_TOKEN_REQUIRED`, `422 PII_DETECTED`, `429`, `500`.
 
-### 3.4. Destek Ver / Geri Al — `POST /api/v1/needs/:id/support`
+### 3.4. Destek Ver / Geri Al — `POST` ve `DELETE /api/v1/needs/:id/support`
 
-Gövde yok. Toggle: destek yoksa ekler (`supportCount + 1`, `isSupportedByMe: true`), varsa geri alır (`supportCount - 1`, `isSupportedByMe: false`). `supportCount` hiçbir zaman negatif olmaz. Sahip de kendi desteğini geri alabilir (Android `FakeNeedRepository` ile aynı).
+Gövde yok. İki uç da **idempotent**tir (bağlantı kopup istek tekrarlanırsa durum bozulmaz):
+- `POST /api/v1/needs/:id/support`: destek yoksa ekler (`supportCount + 1`, `isSupportedByMe: true`); zaten desteklenmişse sayacı artırmadan `200` döner.
+- `DELETE /api/v1/needs/:id/support`: destek varsa geri alır (`supportCount - 1`, `isSupportedByMe: false`); zaten desteklenmemişse `200` döner. `supportCount` hiçbir zaman negatif olmaz. Sahip de kendi desteğini geri alabilir.
 
 ```http
 POST /api/v1/needs/aksam-servisi/support
@@ -264,19 +332,60 @@ Content-Type: application/json
 
 **Hatalar:** `400 VALIDATION_ERROR`, `401 CLIENT_TOKEN_REQUIRED`, `403 FORBIDDEN_NOT_OWNER`, `404 NEED_NOT_FOUND`, `429`, `500`. Kontrol sırası: token → id/gövde doğrulama → varlık (404) → sahiplik (403).
 
+### 3.6. Kulüpler — `GET /api/v1/clubs`, `GET /api/v1/clubs/:id`, `POST /api/v1/clubs`
+
+- **`GET /api/v1/clubs`**: `?category=TECHNOLOGY&limit=20&offset=0` opsiyonel parametrelerini destekler; `createdAtMillis DESC` sıralıdır. Yanıt: `{ items: ClubDto[] }`.
+- **`GET /api/v1/clubs/:id`**: Tek `ClubDto` döner. Yoksa `404 CLUB_NOT_FOUND`.
+- **`POST /api/v1/clubs`**: `X-Client-Token` zorunlu. Doğrulama sırası: token (401) → Zod + link doğrulaması (400) → `piiGuard` (422). `isVerified` her zaman `false` kaydedilir.
+
+| Alan | Kural |
+| :--- | :--- |
+| `name` | `trim()` sonrası 3–60 karakter; PII içeremez |
+| `description` | `trim()` sonrası 20–500 karakter; PII içeremez |
+| `category` | `ClubCategory` (`TECHNOLOGY`, `SCIENCE`, `ARTS`, `CULTURE`, `SPORTS`, `SOCIAL`) |
+| `memberCount` | Tam sayı `1..100000` (opsiyonel, varsayılan `1`) |
+| `links` | 1–5 adet `{ type, url }`. Yalnızca `https://`: Instagram (`instagram.com/<kullanıcıadı>`), WhatsApp (`chat.whatsapp.com/...` veya `whatsapp.com/channel/...`). `wa.me` ve `api.whatsapp.com` reddedilir. |
+
+### 3.7. Etkinlikler ve Katılım — `/api/v1/events`
+
+- **`GET /api/v1/events`**: Yalnızca yaklaşan etkinlikleri (`startsAtMillis >= now`) `startsAtMillis ASC` sırasıyla döner. Opsiyonel `?clubId=&limit=&offset=`.
+- **`GET /api/v1/events/:id`**: Tek `EventDto`. Yoksa `404 EVENT_NOT_FOUND`.
+- **`POST /api/v1/events`**: `X-Client-Token` zorunlu. Doğrulama: token (401) → Zod (400; `startsAtMillis <= now` ise 400) → `piiGuard` (`title`, `description`, `location` için 422) → kulüp varlığı (404 `CLUB_NOT_FOUND`) → kulüp sahipliği (403 `FORBIDDEN_NOT_OWNER`). `isVerified=false` kaydedilir.
+
+| Alan | Kural |
+| :--- | :--- |
+| `clubId` | Geçerli kulüp kimliği |
+| `title` | `trim()` sonrası 5–80 karakter; PII içeremez |
+| `description` | `trim()` sonrası 10–500 karakter; PII içeremez |
+| `location` | `trim()` sonrası 3–80 karakter; PII içeremez |
+| `startsAtMillis` | Tam sayı Unix epoch ms; şu andan büyük olmalıdır |
+
+- **`POST /api/v1/events/:id/attendance`** & **`DELETE /api/v1/events/:id/attendance`**: `X-Client-Token` zorunlu, gövde yok, idempotent. Güncel `EventDto` (`attendeeCount`, `isAttending`) döner.
+
+### 3.8. Yönetici Onayı — `/api/v1/admin/*`
+
+Tüm `/api/v1/admin/*` uç noktaları `X-Admin-Key` başlığı gerektirir (eksik/hatalı → `401 ADMIN_AUTH_REQUIRED`).
+
+- **`GET /api/v1/admin/pending`**: `isVerified = false` olan kulüp ve etkinlikleri `{ clubs: ClubDto[], events: EventDto[] }` olarak döner.
+- **`PATCH /api/v1/admin/clubs/:id/verify`**: Gövde `{ "isVerified": true }` (opsiyonel, varsayılan `true`). Güncellenmiş `ClubDto` döner (`404 CLUB_NOT_FOUND`).
+- **`PATCH /api/v1/admin/events/:id/verify`**: Gövde `{ "isVerified": true }` (opsiyonel, varsayılan `true`). Güncellenmiş `EventDto` döner (`404 EVENT_NOT_FOUND`).
+
 ---
 
 ## 4. Hata Kodları
 
 | HTTP | `code` | Ne zaman | Örnek `message` |
 | :-: | :--- | :--- | :--- |
-| 400 | `VALIDATION_ERROR` | Zod doğrulaması başarısız; bozuk JSON gövdesi | `İstek doğrulanamadı.` (+ `details`) |
-| 401 | `CLIENT_TOKEN_REQUIRED` | Yazma isteğinde token yok / 16–128 dışında | `İşlem için geçerli bir X-Client-Token başlığı gereklidir.` |
-| 403 | `FORBIDDEN_NOT_OWNER` | Sahip olmayan istemci durum güncelliyor | `Yalnızca ihtiyacın sahibi durumunu değiştirebilir.` |
-| 404 | `NEED_NOT_FOUND` | `:id` ile kayıt yok | `Bu ihtiyaç bulunamadı. Kaldırılmış olabilir.` |
+| 400 | `VALIDATION_ERROR` | Zod / link / tarih doğrulaması başarısız; bozuk JSON gövdesi | `İstek doğrulanamadı.` (+ `details`) |
+| 401 | `CLIENT_TOKEN_REQUIRED` | Yazma isteğinde `X-Client-Token` yok / geçersiz | `İşlem için geçerli bir X-Client-Token başlığı gereklidir.` |
+| 401 | `ADMIN_AUTH_REQUIRED` | Admin isteğinde `X-Admin-Key` yok / hatalı | `Yönetici işlemi için geçerli bir X-Admin-Key başlığı gereklidir.` |
+| 403 | `FORBIDDEN_NOT_OWNER` | Sahip olmayan istemci durum güncelliyor veya etkinliği ekliyor | `Yalnızca ihtiyacın sahibi durumunu değiştirebilir.` |
+| 404 | `NEED_NOT_FOUND` | `:id` ile ihtiyaç yok | `Bu ihtiyaç bulunamadı. Kaldırılmış olabilir.` |
+| 404 | `CLUB_NOT_FOUND` | `:id` / `clubId` ile kulüp yok | `Bu kulüp bulunamadı. Kaldırılmış olabilir.` |
+| 404 | `EVENT_NOT_FOUND` | `:id` ile etkinlik yok | `Bu etkinlik bulunamadı. Kaldırılmış olabilir.` |
 | 404 | `ROUTE_NOT_FOUND` | Tanımsız yol | `İstenen uç nokta bulunamadı.` |
-| 422 | `PII_DETECTED` | Başlık/açıklamada kişisel veri | (bkz. 3.3) |
-| 429 | `RATE_LIMITED` | Hız sınırı aşıldı | `Çok fazla istek gönderdin. Lütfen biraz bekle.` |
+| 422 | `PII_DETECTED` | Metin alanlarında kişisel veri | (bkz. 3.3) |
+| 429 | `RATE_LIMITED` | Hız sınırı aşıldı | `Çok fazla istek gönderdin. Lütfen biraz bekleyip tekrar dene.` |
 | 500 | `INTERNAL_ERROR` | Beklenmeyen hata (stack trace istemciye gitmez) | `Beklenmeyen bir hata oluştu.` |
 
 ---

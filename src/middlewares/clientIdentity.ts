@@ -11,15 +11,8 @@ const CLIENT_TOKEN_HEADER = "x-client-token";
 /** Boşluksuz, yazdırılabilir ASCII (UUID-UUID gibi). Tekrarlı başlıklar ", " ile birleştiği için reddedilir. */
 const CLIENT_TOKEN_CHARSET = /^[\x21-\x7E]+$/;
 
-/**
- * İsteğin başlığından geçerli bir token çıkarıp `req.clientHash` üretir.
- * Geçerli token yoksa `undefined` döner ve hiçbir şey fırlatmaz.
- * Başarıda ham token istekten silinir: sonraki katmanlar/loglayıcılar göremez.
- */
-function resolveClientHash(req: Request): string | undefined {
-  if (req.clientHash) {
-    return req.clientHash;
-  }
+/** Başlıktan geçerli `X-Client-Token` değerini (silmeden) çıkarır; geçersizse `undefined`. */
+export function extractValidClientToken(req: Request): string | undefined {
   const raw = req.headers[CLIENT_TOKEN_HEADER];
   if (typeof raw !== "string") {
     return undefined;
@@ -30,6 +23,22 @@ function resolveClientHash(req: Request): string | undefined {
     token.length > CLIENT_TOKEN_MAX_LENGTH ||
     !CLIENT_TOKEN_CHARSET.test(token)
   ) {
+    return undefined;
+  }
+  return token;
+}
+
+/**
+ * İsteğin başlığından geçerli bir token çıkarıp `req.clientHash` üretir.
+ * Geçerli token yoksa `undefined` döner ve hiçbir şey fırlatmaz.
+ * Başarıda ham token istekten silinir: sonraki katmanlar/loglayıcılar göremez.
+ */
+function resolveClientHash(req: Request): string | undefined {
+  if (req.clientHash) {
+    return req.clientHash;
+  }
+  const token = extractValidClientToken(req);
+  if (!token) {
     return undefined;
   }
   const hash = hashClientToken(token);

@@ -98,8 +98,10 @@ Backend TypeScript + Express + Prisma (SQLite) ile kurulmuştur ve **69 entegras
 # 1. Bağımlılıkları yükle
 npm install
 
-# 2. Veritabanını oluştur ve seed verilerini (SampleNeeds) yükle
-npm run prisma:setup
+# 2. Prisma istemcisini üret, veritabanı şemasını uygula ve seed verilerini (SampleNeeds) yükle
+npm run db:generate
+npm run db:push
+npm run db:seed
 
 # 3. Geliştirme sunucusunu başlat (http://localhost:3000/api/v1)
 npm run dev

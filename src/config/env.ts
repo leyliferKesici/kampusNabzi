@@ -9,6 +9,7 @@ import { z } from "zod";
  */
 
 const PLACEHOLDER_PEPPER = "change-me-to-a-long-random-secret-at-least-32-chars";
+const PLACEHOLDER_ADMIN_KEY = "change-me-to-a-long-random-admin-secret-at-least-32-chars";
 
 const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
 
@@ -20,13 +21,15 @@ export const EnvSchema = z
     DATABASE_URL: z.string().min(1, "DATABASE_URL zorunludur."),
     /** X-Client-Token HMAC-SHA256 gizli tuzu. */
     SERVER_PEPPER: z.string().min(32, "SERVER_PEPPER en az 32 karakter olmalıdır."),
+    /** Yönetici doğrulama uç noktaları için X-Admin-Key anahtarı. */
+    ADMIN_API_KEY: z.string().min(32, "ADMIN_API_KEY en az 32 karakter olmalıdır.").optional(),
     /** "*" veya virgülle ayrılmış origin listesi. */
     CORS_ORIGIN: z.string().min(1).default("*"),
     RATE_LIMIT_WINDOW_MS: positiveInt(60_000),
     /** Pencere başına genel (tüm /api/v1) istek sınırı. */
-    RATE_LIMIT_MAX: positiveInt(120),
-    /** Pencere başına yazma (POST/PATCH) istek sınırı. */
-    RATE_LIMIT_WRITE_MAX: positiveInt(30),
+    RATE_LIMIT_MAX: positiveInt(300),
+    /** Pencere başına yazma (POST/PATCH/DELETE) istek sınırı. */
+    RATE_LIMIT_WRITE_MAX: positiveInt(60),
     /** Ters vekil (reverse proxy) sayısı; 0 = güvenme. `app.set("trust proxy", n)`. */
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   })
@@ -44,6 +47,13 @@ export const EnvSchema = z
         code: z.ZodIssueCode.custom,
         path: ["SERVER_PEPPER"],
         message: "Üretimde .env.example içindeki örnek SERVER_PEPPER kullanılamaz.",
+      });
+    }
+    if (value.NODE_ENV === "production" && value.ADMIN_API_KEY === PLACEHOLDER_ADMIN_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ADMIN_API_KEY"],
+        message: "Üretimde .env.example içindeki örnek ADMIN_API_KEY kullanılamaz.",
       });
     }
   });

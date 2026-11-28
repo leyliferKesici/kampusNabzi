@@ -15,7 +15,10 @@ function requireHash(req: Request): string {
 
 export const listNeeds: RequestHandler = async (req: Request, res: Response) => {
   const query = (res.locals["validatedQuery"] ?? {}) as ListNeedsQuery;
-  const result = await needService.listNeeds(req.clientHash, query.category, query.status);
+  const result = await needService.listNeeds(req.clientHash, query.category, query.status, {
+    limit: query.limit,
+    offset: query.offset,
+  });
   res.status(200).json(result);
 };
 
@@ -30,9 +33,15 @@ export const createNeed: RequestHandler = async (req: Request, res: Response) =>
   res.status(201).json(need);
 };
 
-export const toggleSupport: RequestHandler = async (req: Request, res: Response) => {
+export const addSupport: RequestHandler = async (req: Request, res: Response) => {
   const { id } = req.params as unknown as NeedIdParams;
-  const need = await needService.toggleSupport(id, requireHash(req));
+  const need = await needService.addSupport(id, requireHash(req));
+  res.status(200).json(need);
+};
+
+export const removeSupport: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as NeedIdParams;
+  const need = await needService.removeSupport(id, requireHash(req));
   res.status(200).json(need);
 };
 

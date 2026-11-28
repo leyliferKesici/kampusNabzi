@@ -42,8 +42,11 @@ export type NeedsListResponse = NeedListResponse;
 export type ErrorCode =
   | "VALIDATION_ERROR" // 400
   | "CLIENT_TOKEN_REQUIRED" // 401
+  | "ADMIN_AUTH_REQUIRED" // 401
   | "FORBIDDEN_NOT_OWNER" // 403
   | "NEED_NOT_FOUND" // 404
+  | "CLUB_NOT_FOUND" // 404
+  | "EVENT_NOT_FOUND" // 404
   | "ROUTE_NOT_FOUND" // 404
   | "PII_DETECTED" // 422
   | "RATE_LIMITED" // 429

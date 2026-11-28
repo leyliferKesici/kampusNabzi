@@ -93,8 +93,29 @@ describe("GET /api/v1/needs (HomeViewModelTest paritesi)", () => {
     expect(body.pulse).toEqual({ openCount: 5, inProgressCount: 2, resolvedCount: 2 });
   });
 
-  it("geçersiz / küçük harfli kategori ve geçersiz status → 400 VALIDATION_ERROR", async () => {
-    for (const query of [{ category: "academic" }, { category: "SPORTS" }, { status: "DONE" }]) {
+  it("?limit=&offset= ile sayfalanır, pulse yine tüm ihtiyaçları korur", async () => {
+    const page1 = await request(app()).get(NEEDS).query({ limit: 3, offset: 0 });
+    expect(page1.status).toBe(200);
+    const body1 = page1.body as NeedListResponse;
+    expect(body1.items).toHaveLength(3);
+    expect(body1.pulse).toEqual({ openCount: 5, inProgressCount: 2, resolvedCount: 2 });
+
+    const page2 = await request(app()).get(NEEDS).query({ limit: 3, offset: 3 });
+    expect(page2.status).toBe(200);
+    const body2 = page2.body as NeedListResponse;
+    expect(body2.items).toHaveLength(3);
+    expect(body2.items.map((n) => n.id)).not.toEqual(body1.items.map((n) => n.id));
+  });
+
+  it("geçersiz / küçük harfli kategori, status veya sayfalama → 400 VALIDATION_ERROR", async () => {
+    for (const query of [
+      { category: "academic" },
+      { category: "SPORTS" },
+      { status: "DONE" },
+      { limit: 0 },
+      { limit: 101 },
+      { offset: -1 },
+    ]) {
       const res = await request(app()).get(NEEDS).query(query);
       expect(res.status).toBe(400);
       expectErrorEnvelope(res.body, "VALIDATION_ERROR");
@@ -276,19 +297,33 @@ describe("PII filtresi → 422 PII_DETECTED (PiiGuard paritesi)", () => {
   });
 });
 
-describe("POST /api/v1/needs/:id/support (toggle)", () => {
-  it("ilk çağrı +1 ve isSupportedByMe=true, ikinci çağrı -1 ve false", async () => {
+describe("POST & DELETE /api/v1/needs/:id/support (idempotent)", () => {
+  it("POST idempotent destek ekler, DELETE idempotent geri alır", async () => {
     const before = (await request(app()).get(`${NEEDS}/kutuphane-24-saat`).set("X-Client-Token", TOKEN_A))
       .body as NeedDto;
     expect(before.isSupportedByMe).toBe(false);
 
-    const first = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
-    expect(first.status).toBe(200);
-    expect(first.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
+    const firstPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
+    expect(firstPost.status).toBe(200);
+    expect(firstPost.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
 
-    const second = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
-    expect(second.status).toBe(200);
-    expect(second.body).toMatchObject({ supportCount: before.supportCount, isSupportedByMe: false });
+    // Tekrarlı POST sayacı artırmaz (bağlantı kopması tekrar denemesi güvenli)
+    const repeatPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
+    expect(repeatPost.status).toBe(200);
+    expect(repeatPost.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
+
+    const firstDelete = await request(app())
+      .delete(`${NEEDS}/kutuphane-24-saat/support`)
+      .set("X-Client-Token", TOKEN_A);
+    expect(firstDelete.status).toBe(200);
+    expect(firstDelete.body).toMatchObject({ supportCount: before.supportCount, isSupportedByMe: false });
+
+    // Tekrarlı DELETE sayacı azaltmaz
+    const repeatDelete = await request(app())
+      .delete(`${NEEDS}/kutuphane-24-saat/support`)
+      .set("X-Client-Token", TOKEN_A);
+    expect(repeatDelete.status).toBe(200);
+    expect(repeatDelete.body).toMatchObject({ supportCount: before.supportCount, isSupportedByMe: false });
   });
 
   it("farklı X-Client-Token ilk kullanıcının durumunu bozmaz", async () => {
@@ -299,7 +334,7 @@ describe("POST /api/v1/needs/:id/support (toggle)", () => {
     expect(b.status).toBe(200);
     expect(b.body).toMatchObject({ supportCount: base + 2, isSupportedByMe: true });
 
-    const bUndo = await request(app()).post(`${NEEDS}/teknik-cizim-seti/support`).set("X-Client-Token", TOKEN_B);
+    const bUndo = await request(app()).delete(`${NEEDS}/teknik-cizim-seti/support`).set("X-Client-Token", TOKEN_B);
     expect(bUndo.body).toMatchObject({ supportCount: base + 1, isSupportedByMe: false });
 
     const aView = await request(app()).get(`${NEEDS}/teknik-cizim-seti`).set("X-Client-Token", TOKEN_A);
@@ -308,42 +343,62 @@ describe("POST /api/v1/needs/:id/support (toggle)", () => {
 
   it("sahip kendi desteğini geri alabilir; supportCount negatife düşmez", async () => {
     const created = await createNeed(TOKEN_A);
-    const undo = await request(app()).post(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
+    const undo = await request(app()).delete(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
     expect(undo.body).toMatchObject({ supportCount: 0, isSupportedByMe: false, isMine: true });
+    const undoAgain = await request(app()).delete(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
+    expect(undoAgain.body).toMatchObject({ supportCount: 0, isSupportedByMe: false });
     const redo = await request(app()).post(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
     expect(redo.body).toMatchObject({ supportCount: 1, isSupportedByMe: true });
   });
 
-  it("eşzamanlı aynı istemci istekleri tutarlı sonuç verir (supportCount = base veya base+1)", async () => {
+  it("eşzamanlı aynı istemci POST ve DELETE istekleri tutarlı sonuç verir", async () => {
     const base = (await request(app()).get(`${NEEDS}/ev-arkadasi`)).body.supportCount as number;
     await Promise.all(
       Array.from({ length: 4 }, () =>
         request(app()).post(`${NEEDS}/ev-arkadasi/support`).set("X-Client-Token", TOKEN_A),
       ),
     );
-    const after = (await request(app()).get(`${NEEDS}/ev-arkadasi`).set("X-Client-Token", TOKEN_A))
+    const afterAdd = (await request(app()).get(`${NEEDS}/ev-arkadasi`).set("X-Client-Token", TOKEN_A))
       .body as NeedDto;
-    const rows = await prisma.needSupport.count({
+    const rowsAfterAdd = await prisma.needSupport.count({
       where: { needId: "ev-arkadasi", clientHash: hashClientToken(TOKEN_A) },
     });
-    expect(after.supportCount).toBe(base + rows);
-    expect(after.isSupportedByMe).toBe(rows === 1);
+    expect(rowsAfterAdd).toBe(1);
+    expect(afterAdd.supportCount).toBe(base + 1);
+    expect(afterAdd.isSupportedByMe).toBe(true);
+
+    await Promise.all(
+      Array.from({ length: 4 }, () =>
+        request(app()).delete(`${NEEDS}/ev-arkadasi/support`).set("X-Client-Token", TOKEN_A),
+      ),
+    );
+    const afterRemove = (await request(app()).get(`${NEEDS}/ev-arkadasi`).set("X-Client-Token", TOKEN_A))
+      .body as NeedDto;
+    const rowsAfterRemove = await prisma.needSupport.count({
+      where: { needId: "ev-arkadasi", clientHash: hashClientToken(TOKEN_A) },
+    });
+    expect(rowsAfterRemove).toBe(0);
+    expect(afterRemove.supportCount).toBe(base);
+    expect(afterRemove.isSupportedByMe).toBe(false);
   });
 
-  it("token yok → 401, olmayan id → 404, biçimsiz id → 400", async () => {
-    const noToken = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`);
-    expect(noToken.status).toBe(401);
-    expectErrorEnvelope(noToken.body, "CLIENT_TOKEN_REQUIRED");
+  it("POST ve DELETE için token yok → 401, olmayan id → 404, biçimsiz id → 400", async () => {
+    for (const method of ["post", "delete"] as const) {
+      const noToken = await request(app())[method](`${NEEDS}/kutuphane-24-saat/support`);
+      expect(noToken.status).toBe(401);
+      expectErrorEnvelope(noToken.body, "CLIENT_TOKEN_REQUIRED");
 
-    const missing = await request(app()).post(`${NEEDS}/olmayan-id/support`).set("X-Client-Token", TOKEN_A);
-    expect(missing.status).toBe(404);
-    expectErrorEnvelope(missing.body, "NEED_NOT_FOUND");
+      const missing = await request(app())[method](`${NEEDS}/olmayan-id/support`).set("X-Client-Token", TOKEN_A);
+      expect(missing.status).toBe(404);
+      expectErrorEnvelope(missing.body, "NEED_NOT_FOUND");
 
-    const bad = await request(app())
-      .post(`${NEEDS}/${encodeURIComponent("bad id!")}/support`)
-      .set("X-Client-Token", TOKEN_A);
-    expect(bad.status).toBe(400);
-    expectErrorEnvelope(bad.body, "VALIDATION_ERROR");
+      const bad = await request(app())[method](`${NEEDS}/${encodeURIComponent("bad id!")}/support`).set(
+        "X-Client-Token",
+        TOKEN_A,
+      );
+      expect(bad.status).toBe(400);
+      expectErrorEnvelope(bad.body, "VALIDATION_ERROR");
+    }
   });
 });
 

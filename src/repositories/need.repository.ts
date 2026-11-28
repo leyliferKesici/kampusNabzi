@@ -23,12 +23,21 @@ export type NeedEntity = Omit<Need, "category" | "status"> & {
   supports: { clientHash: string }[];
 };
 
-const needInclude = {
-  supports: { select: { clientHash: true } },
-} satisfies Prisma.NeedInclude;
+type NeedRow = Need & {
+  supports?: { clientHash: string }[];
+};
 
-type NeedRow = Prisma.NeedGetPayload<{ include: typeof needInclude }>;
 type Tx = Prisma.TransactionClient;
+
+function supportInclude(clientHash?: string): Prisma.NeedInclude | undefined {
+  if (!clientHash) return undefined;
+  return {
+    supports: {
+      where: { clientHash },
+      select: { clientHash: true },
+    },
+  };
+}
 
 function isNeedCategory(value: string): value is NeedCategory {
   return (NEED_CATEGORIES as readonly string[]).includes(value);
@@ -47,21 +56,24 @@ function toEntity(row: NeedRow): NeedEntity {
   if (!isNeedStatus(status)) {
     throw new Error(`Veritabanında geçersiz durum değeri (need ${row.id}).`);
   }
-  return { ...row, category, status };
+  return { ...row, category, status, supports: row.supports ?? [] };
 }
 
 export async function findAll(
   filter: { category?: NeedCategory; status?: NeedStatus } = {},
+  clientHash?: string,
 ): Promise<NeedEntity[]> {
   const where: Prisma.NeedWhereInput = {};
   if (filter.category) where.category = filter.category;
   if (filter.status) where.status = filter.status;
-  const rows = await prisma.need.findMany({ where, include: needInclude });
+  const include = supportInclude(clientHash);
+  const rows = await prisma.need.findMany({ where, ...(include ? { include } : {}) });
   return rows.map(toEntity);
 }
 
-export async function findById(id: string): Promise<NeedEntity | null> {
-  const row = await prisma.need.findUnique({ where: { id }, include: needInclude });
+export async function findById(id: string, clientHash?: string): Promise<NeedEntity | null> {
+  const include = supportInclude(clientHash);
+  const row = await prisma.need.findUnique({ where: { id }, ...(include ? { include } : {}) });
   return row ? toEntity(row) : null;
 }
 
@@ -97,7 +109,7 @@ export async function create(input: {
         updatedAtMillis: now,
         supports: { create: { clientHash: input.ownerHash, createdAtMillis: now } },
       },
-      include: needInclude,
+      include: supportInclude(input.ownerHash),
     });
   });
   return toEntity(row);
@@ -111,11 +123,28 @@ function isRetryableConflict(error: unknown): boolean {
   );
 }
 
-async function toggleSupportTx(tx: Tx, needId: string, clientHash: string): Promise<NeedRow | null> {
+async function addSupportTx(tx: Tx, needId: string, clientHash: string): Promise<NeedRow | null> {
   const need = await tx.need.findUnique({ where: { id: needId }, select: { id: true } });
   if (!need) return null;
 
-  // Önce silmeyi dene: SQLite'ta yazma kilidini hemen alır; varsa destek geri çekilir.
+  const existing = await tx.needSupport.findUnique({
+    where: { needId_clientHash: { needId, clientHash } },
+    select: { id: true },
+  });
+  if (!existing) {
+    await tx.needSupport.create({
+      data: { needId, clientHash, createdAtMillis: BigInt(Date.now()) },
+    });
+    await tx.need.update({ where: { id: needId }, data: { supportCount: { increment: 1 } } });
+  }
+
+  return tx.need.findUnique({ where: { id: needId }, include: supportInclude(clientHash) });
+}
+
+async function removeSupportTx(tx: Tx, needId: string, clientHash: string): Promise<NeedRow | null> {
+  const need = await tx.need.findUnique({ where: { id: needId }, select: { id: true } });
+  if (!need) return null;
+
   const removed = await tx.needSupport.deleteMany({ where: { needId, clientHash } });
   if (removed.count > 0) {
     // supportCount asla negatife düşmez.
@@ -123,27 +152,30 @@ async function toggleSupportTx(tx: Tx, needId: string, clientHash: string): Prom
       where: { id: needId, supportCount: { gt: 0 } },
       data: { supportCount: { decrement: 1 } },
     });
-  } else {
-    // Eşzamanlı ikinci ekleme @@unique([needId, clientHash]) ile P2002 fırlatır → tx geri alınır.
-    await tx.needSupport.create({
-      data: { needId, clientHash, createdAtMillis: BigInt(Date.now()) },
-    });
-    await tx.need.update({ where: { id: needId }, data: { supportCount: { increment: 1 } } });
   }
 
-  return tx.need.findUnique({ where: { id: needId }, include: needInclude });
+  return tx.need.findUnique({ where: { id: needId }, include: supportInclude(clientHash) });
 }
 
-/**
- * Destek toggle'ı — tek `prisma.$transaction`. Çift tıklama yarışında unique kısıtı
- * ihlal edilirse transaction tamamen geri alınır ve güncel durum üzerinden yeniden denenir.
- * İhtiyaç yoksa `null`.
- */
-export async function toggleSupport(needId: string, clientHash: string): Promise<NeedEntity | null> {
+/** Idempotent destek ekleme — yoksa ekler (+1), zaten varsa güncel durumu döner. */
+export async function addSupport(needId: string, clientHash: string): Promise<NeedEntity | null> {
   const maxAttempts = 3;
   for (let attempt = 1; ; attempt++) {
     try {
-      const row = await prisma.$transaction((tx) => toggleSupportTx(tx, needId, clientHash));
+      const row = await prisma.$transaction((tx) => addSupportTx(tx, needId, clientHash));
+      return row ? toEntity(row) : null;
+    } catch (error) {
+      if (attempt >= maxAttempts || !isRetryableConflict(error)) throw error;
+    }
+  }
+}
+
+/** Idempotent destek geri alma — varsa siler (-1), yoksa güncel durumu döner. */
+export async function removeSupport(needId: string, clientHash: string): Promise<NeedEntity | null> {
+  const maxAttempts = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const row = await prisma.$transaction((tx) => removeSupportTx(tx, needId, clientHash));
       return row ? toEntity(row) : null;
     } catch (error) {
       if (attempt >= maxAttempts || !isRetryableConflict(error)) throw error;
@@ -152,11 +184,16 @@ export async function toggleSupport(needId: string, clientHash: string): Promise
 }
 
 /** Durum günceller. Varlık kontrolü service'tedir; kayıt yoksa Prisma P2025 fırlatır. */
-export async function updateStatus(id: string, status: NeedStatus): Promise<NeedEntity> {
+export async function updateStatus(
+  id: string,
+  status: NeedStatus,
+  clientHash?: string,
+): Promise<NeedEntity> {
+  const include = supportInclude(clientHash);
   const row = await prisma.need.update({
     where: { id },
     data: { status, updatedAtMillis: BigInt(Date.now()) },
-    include: needInclude,
+    ...(include ? { include } : {}),
   });
   return toEntity(row);
 }
@@ -169,6 +206,10 @@ export async function ping(): Promise<void> {
 /** Testler için tüm tabloları temizler. */
 export async function resetDatabase(): Promise<void> {
   await prisma.$transaction([
+    prisma.eventAttendance.deleteMany(),
+    prisma.event.deleteMany(),
+    prisma.clubLink.deleteMany(),
+    prisma.club.deleteMany(),
     prisma.needReport.deleteMany(),
     prisma.needSupport.deleteMany(),
     prisma.need.deleteMany(),
@@ -180,7 +221,8 @@ export const needRepository = {
   findById,
   countByStatus,
   create,
-  toggleSupport,
+  addSupport,
+  removeSupport,
   updateStatus,
   resetDatabase,
   ping,
