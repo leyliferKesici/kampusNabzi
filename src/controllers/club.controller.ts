@@ -1,6 +1,11 @@
 import type { Request, RequestHandler, Response } from "express";
 import { AppError, ErrorCodes } from "../errors/AppError";
-import type { ClubIdParams, CreateClubBody, ListClubsQuery } from "../schemas/club.schema";
+import type {
+  ClubIdParams,
+  CreateClubBody,
+  ListClubsQuery,
+  UpdateClubBody,
+} from "../schemas/club.schema";
 import * as clubService from "../services/club.service";
 
 function requireHash(req: Request): string {
@@ -26,4 +31,16 @@ export const getClub: RequestHandler = async (req: Request, res: Response) => {
 export const createClub: RequestHandler = async (req: Request, res: Response) => {
   const club = await clubService.createClub(req.body as CreateClubBody, requireHash(req));
   res.status(201).json(club);
+};
+
+export const updateClub: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as ClubIdParams;
+  const club = await clubService.updateClub(id, req.body as UpdateClubBody, requireHash(req));
+  res.status(200).json(club);
+};
+
+export const deleteClub: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as ClubIdParams;
+  await clubService.deleteClub(id, requireHash(req));
+  res.status(204).send();
 };

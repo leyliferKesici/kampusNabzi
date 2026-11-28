@@ -72,12 +72,14 @@ export const createClubBody = z.object({
     .min(CLUB_DESCRIPTION_MIN, `Kulüp açıklaması en az ${CLUB_DESCRIPTION_MIN} karakter olmalıdır.`)
     .max(CLUB_DESCRIPTION_MAX, `Kulüp açıklaması en fazla ${CLUB_DESCRIPTION_MAX} karakter olabilir.`),
   category: ClubCategorySchema,
+  /** Opsiyonel; gönderilmezse veya `null` ise "bilinmiyor" (Kotlin `Club.memberCount: Int?`). */
   memberCount: z
     .number({ invalid_type_error: "Üye sayısı tam sayı olmalıdır." })
     .int("Üye sayısı tam sayı olmalıdır.")
     .min(1, "Üye sayısı en az 1 olmalıdır.")
     .max(CLUB_MEMBER_COUNT_MAX, `Üye sayısı en fazla ${CLUB_MEMBER_COUNT_MAX} olabilir.`)
-    .default(1),
+    .nullable()
+    .optional(),
   links: z
     .array(clubLinkInputSchema, {
       required_error: "En az 1 bağlantı gereklidir.",
@@ -88,6 +90,14 @@ export const createClubBody = z.object({
 });
 
 export type CreateClubBody = z.infer<typeof createClubBody>;
+
+/**
+ * PATCH /api/v1/clubs/:id — Kotlin `ClubRepository.updateClub(id, draft: ClubDraft)`.
+ * Tam taslak gönderilir (kısmi güncelleme yok); linkler komple değiştirilir, `isVerified=false` olur.
+ */
+export const updateClubBody = createClubBody;
+
+export type UpdateClubBody = z.infer<typeof updateClubBody>;
 
 export const listClubsQuery = z.object({
   category: ClubCategorySchema.optional(),

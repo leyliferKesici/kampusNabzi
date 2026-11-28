@@ -1,10 +1,16 @@
 /**
  * Kulüp sosyal medya / iletişim bağlantısı doğrulaması.
- * Android tarafındaki kurallarla birebir uyumludur:
- * - Yalnızca `https:` protokolü kabul edilir, kullanıcı adı/parola bilgisi içeremez.
- * - `INSTAGRAM`: `instagram.com/<kullanıcıadı>` (veya `www.instagram.com`).
- * - `WHATSAPP`: yalnızca `chat.whatsapp.com/<davetKodu>` (grup) ve `whatsapp.com/channel/<kanalId>` (kanal).
- *   `wa.me` ve `api.whatsapp.com` linkleri kişisel telefon numarası içerdiği için reddedilir.
+ *
+ * Android `ClubLinkType.accepts(url)` (data/model/Club.kt) ile BİREBİR aynıdır:
+ * girdi `trim()` edilir ve aşağıdaki düzenli ifadelerle TAM eşleşme aranır
+ * (Kotlin `Regex.matches` = baştan sona eşleşme → burada `^...$`).
+ *
+ * - `INSTAGRAM`: `https://(www\.)?instagram\.com/[A-Za-z0-9._]{1,30}/?(\?\S*)?`
+ * - `WHATSAPP`:  `https://(chat\.whatsapp\.com/[A-Za-z0-9]{10,40}|(www\.)?whatsapp\.com/channel/[A-Za-z0-9]{10,40})/?(\?\S*)?`
+ *
+ * `wa.me` ve `api.whatsapp.com` linkleri kişisel telefon numarası içerdiği için açık bir
+ * hata mesajıyla reddedilir. Kabul edilen adres değiştirilmeden (yalnızca trim) saklanır;
+ * böylece Android'in gönderdiği ve geri okuduğu değer aynıdır.
  */
 
 export type ClubLinkType = "INSTAGRAM" | "WHATSAPP";
@@ -13,79 +19,65 @@ export type LinkValidationResult =
   | { ok: true; normalizedUrl: string }
   | { ok: false; message: string };
 
-const INSTAGRAM_PATH_PATTERN = /^\/[A-Za-z0-9](?:[A-Za-z0-9._]{0,28}[A-Za-z0-9])?\/?$/;
-const WHATSAPP_GROUP_PATH_PATTERN = /^\/[A-Za-z0-9_-]{4,64}\/?$/;
-const WHATSAPP_CHANNEL_PATH_PATTERN = /^\/channel\/[A-Za-z0-9_-]{4,64}\/?$/;
+/** Android `ClubLinkType.INSTAGRAM` deseni (tam eşleşme). */
+export const INSTAGRAM_LINK_PATTERN =
+  /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]{1,30}\/?(\?\S*)?$/;
+
+/** Android `ClubLinkType.WHATSAPP` deseni (tam eşleşme). */
+export const WHATSAPP_LINK_PATTERN =
+  /^https:\/\/(chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}|(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]{10,40})\/?(\?\S*)?$/;
+
+/** Savunma amaçlı üst sınır (Android desenleri zaten bundan çok kısa adres üretir). */
+export const CLUB_LINK_URL_MAX = 2048;
+
+/** Kişisel telefon numarası taşıyan WhatsApp adresleri (wa.me, api.whatsapp.com). */
+const PHONE_WHATSAPP_PATTERN = /^(https?:\/\/)?(www\.)?(wa\.me|api\.whatsapp\.com)(\/|\?|$)/i;
+
+export const LINK_MESSAGES = {
+  empty: "Bağlantı adresi boş olamaz.",
+  tooLong: `Bağlantı adresi en fazla ${CLUB_LINK_URL_MAX} karakter olabilir.`,
+  phone: "Kişisel telefon numarası içerdiği için wa.me / api.whatsapp.com bağlantıları kabul edilmez. Grup (chat.whatsapp.com/...) veya kanal (whatsapp.com/channel/...) linki kullan.",
+  instagram:
+    "Instagram bağlantısı https://instagram.com/<kullanıcıadı> biçiminde olmalıdır.",
+  whatsapp:
+    "WhatsApp bağlantısı https://chat.whatsapp.com/<davetKodu> veya https://whatsapp.com/channel/<kanalId> biçiminde olmalıdır.",
+} as const;
+
+/** Android `ClubLinkType.accepts(url)` karşılığı. */
+export function acceptsClubLink(type: ClubLinkType, rawUrl: string): boolean {
+  const url = rawUrl.trim();
+  if (url.length === 0 || url.length > CLUB_LINK_URL_MAX) return false;
+  return type === "INSTAGRAM" ? INSTAGRAM_LINK_PATTERN.test(url) : WHATSAPP_LINK_PATTERN.test(url);
+}
+
+/**
+ * Zero-PII: Android regex'i `?...` sorgu kısmına izin verir; bu kısım serbest metin (ör. telefon)
+ * taşıyabileceği için kabul edilir ama veritabanına sorgu kısmı atılarak yazılır.
+ */
+function stripQuery(url: string): string {
+  const i = url.indexOf("?");
+  return i === -1 ? url : url.slice(0, i);
+}
 
 export function validateClubLink(type: ClubLinkType, rawUrl: string): LinkValidationResult {
-  const trimmed = rawUrl.trim();
-  if (trimmed.length === 0) {
-    return { ok: false, message: "Bağlantı adresi boş olamaz." };
+  const url = rawUrl.trim();
+  if (url.length === 0) {
+    return { ok: false, message: LINK_MESSAGES.empty };
   }
-
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    return { ok: false, message: "Geçerli bir URL giriniz." };
+  if (url.length > CLUB_LINK_URL_MAX) {
+    return { ok: false, message: LINK_MESSAGES.tooLong };
   }
-
-  if (parsed.protocol !== "https:") {
-    return { ok: false, message: "Bağlantı yalnızca https:// ile başlamalıdır." };
-  }
-
-  if (parsed.username || parsed.password) {
-    return { ok: false, message: "Bağlantı kimlik bilgisi içeremez." };
-  }
-
-  const host = parsed.hostname.toLowerCase();
 
   if (type === "INSTAGRAM") {
-    if (host !== "instagram.com" && host !== "www.instagram.com") {
-      return { ok: false, message: "Instagram bağlantısı instagram.com alan adını kullanmalıdır." };
-    }
-    if (!INSTAGRAM_PATH_PATTERN.test(parsed.pathname) || parsed.pathname.includes("..")) {
-      return {
-        ok: false,
-        message: "Instagram bağlantısı instagram.com/<kullanıcıadı> biçiminde olmalıdır.",
-      };
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    return { ok: true, normalizedUrl: `https://www.instagram.com${cleanPath}` };
+    return INSTAGRAM_LINK_PATTERN.test(url)
+      ? { ok: true, normalizedUrl: stripQuery(url) }
+      : { ok: false, message: LINK_MESSAGES.instagram };
   }
 
-  if (host === "wa.me" || host === "www.wa.me" || host === "api.whatsapp.com") {
-    return {
-      ok: false,
-      message: "Kişisel telefon numarası içerdiği için wa.me bağlantıları kabul edilmez.",
-    };
+  if (PHONE_WHATSAPP_PATTERN.test(url)) {
+    return { ok: false, message: LINK_MESSAGES.phone };
   }
-
-  if (host === "chat.whatsapp.com") {
-    if (!WHATSAPP_GROUP_PATH_PATTERN.test(parsed.pathname)) {
-      return {
-        ok: false,
-        message: "WhatsApp grup bağlantısı chat.whatsapp.com/<davetKodu> biçiminde olmalıdır.",
-      };
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    return { ok: true, normalizedUrl: `https://chat.whatsapp.com${cleanPath}` };
-  }
-
-  if (host === "whatsapp.com" || host === "www.whatsapp.com") {
-    if (!WHATSAPP_CHANNEL_PATH_PATTERN.test(parsed.pathname)) {
-      return {
-        ok: false,
-        message: "WhatsApp kanal bağlantısı whatsapp.com/channel/<kanalId> biçiminde olmalıdır.",
-      };
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    return { ok: true, normalizedUrl: `https://whatsapp.com${cleanPath}` };
-  }
-
-  return {
-    ok: false,
-    message:
-      "WhatsApp bağlantısı yalnızca chat.whatsapp.com/... veya whatsapp.com/channel/... olabilir.",
-  };
+  return WHATSAPP_LINK_PATTERN.test(url)
+    ? { ok: true, normalizedUrl: stripQuery(url) }
+    : { ok: false, message: LINK_MESSAGES.whatsapp };
 }

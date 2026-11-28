@@ -11,7 +11,10 @@ import { z } from "zod";
 const PLACEHOLDER_PEPPER = "change-me-to-a-long-random-secret-at-least-32-chars";
 const PLACEHOLDER_ADMIN_KEY = "change-me-to-a-long-random-admin-secret-at-least-32-chars";
 
-const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+const emptyToUndefined = (value: unknown): unknown =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const positiveInt =(fallback: number) => z.coerce.number().int().positive().default(fallback);
 
 export const EnvSchema = z
   .object({
@@ -21,8 +24,17 @@ export const EnvSchema = z
     DATABASE_URL: z.string().min(1, "DATABASE_URL zorunludur."),
     /** X-Client-Token HMAC-SHA256 gizli tuzu. */
     SERVER_PEPPER: z.string().min(32, "SERVER_PEPPER en az 32 karakter olmalıdır."),
-    /** Yönetici doğrulama uç noktaları için X-Admin-Key anahtarı. */
-    ADMIN_API_KEY: z.string().min(32, "ADMIN_API_KEY en az 32 karakter olmalıdır.").optional(),
+    /** Yönetici doğrulama uç noktaları için X-Admin-Key anahtarı. Boş değer = tanımsız. */
+    ADMIN_KEY: z.preprocess(emptyToUndefined, z.string().min(32, "ADMIN_KEY en az 32 karakter olmalıdır.").optional()),
+    /** Geriye uyum: ADMIN_KEY yoksa bu okunur. Çıktıda `ADMIN_KEY` altında birleşir. */
+    ADMIN_API_KEY: z.preprocess(
+      emptyToUndefined,
+      z.string().min(32, "ADMIN_API_KEY en az 32 karakter olmalıdır.").optional(),
+    ),
+    /** Yönetici girişi başarısız deneme penceresi (ms). Varsayılan 15 dk. */
+    ADMIN_RATE_LIMIT_WINDOW_MS: positiveInt(900_000),
+    /** Pencere başına IP başına izin verilen BAŞARISIZ yönetici girişi sayısı. */
+    ADMIN_RATE_LIMIT_MAX: positiveInt(5),
     /** "*" veya virgülle ayrılmış origin listesi. */
     CORS_ORIGIN: z.string().min(1).default("*"),
     RATE_LIMIT_WINDOW_MS: positiveInt(60_000),
@@ -49,14 +61,20 @@ export const EnvSchema = z
         message: "Üretimde .env.example içindeki örnek SERVER_PEPPER kullanılamaz.",
       });
     }
-    if (value.NODE_ENV === "production" && value.ADMIN_API_KEY === PLACEHOLDER_ADMIN_KEY) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["ADMIN_API_KEY"],
-        message: "Üretimde .env.example içindeki örnek ADMIN_API_KEY kullanılamaz.",
-      });
+    if (value.NODE_ENV === "production") {
+      for (const field of ["ADMIN_KEY", "ADMIN_API_KEY"] as const) {
+        if (value[field] === PLACEHOLDER_ADMIN_KEY) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [field],
+            message: `Üretimde .env.example içindeki örnek ${field} kullanılamaz.`,
+          });
+        }
+      }
     }
-  });
+  })
+  // ADMIN_KEY öncelikli; yoksa eski ADMIN_API_KEY'e düş. Uygulama yalnızca `env.ADMIN_KEY` okur.
+  .transform((value) => ({ ...value, ADMIN_KEY: value.ADMIN_KEY ?? value.ADMIN_API_KEY }));
 
 export type Env = z.infer<typeof EnvSchema>;
 

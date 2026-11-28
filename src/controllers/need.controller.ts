@@ -33,6 +33,13 @@ export const createNeed: RequestHandler = async (req: Request, res: Response) =>
   res.status(201).json(need);
 };
 
+/** POST /needs/:id/support = aç/kapa (toggle). */
+export const toggleSupport: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as NeedIdParams;
+  const need = await needService.toggleSupport(id, requireHash(req));
+  res.status(200).json(need);
+};
+
 export const addSupport: RequestHandler = async (req: Request, res: Response) => {
   const { id } = req.params as unknown as NeedIdParams;
   const need = await needService.addSupport(id, requireHash(req));

@@ -47,3 +47,20 @@ export const readLimiter = rateLimit({ ...common, limit: env.RATE_LIMIT_MAX });
 
 /** POST/PATCH/DELETE yazma uç noktaları için daha sıkı sınır (RATE_LIMIT_WRITE_MAX / pencere). */
 export const writeLimiter = rateLimit({ ...common, limit: env.RATE_LIMIT_WRITE_MAX });
+
+/**
+ * Yönetici uçları için kaba kuvvet koruması: yalnızca IP bazlı (istemci özeti yok) ve
+ * yalnızca BAŞARISIZ (status >= 400) denemeleri sayar; başarılı istekler kotayı tüketmez.
+ * Zincirde `requireAdminAuth`'tan ÖNCE konmalıdır. NODE_ENV=test iken devre dışıdır.
+ * Aşımda standart 429 RATE_LIMITED zarfı döner; anahtar/başlık hiçbir yerde loglanmaz.
+ */
+export const adminLimiter = rateLimit({
+  windowMs: env.ADMIN_RATE_LIMIT_WINDOW_MS,
+  limit: env.ADMIN_RATE_LIMIT_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: isTest,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req: Request): string => req.ip || "unknown",
+  handler: rateLimited,
+});

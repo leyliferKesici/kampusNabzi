@@ -54,3 +54,59 @@ export async function createNeed(token: string, body: Record<string, unknown> = 
   }
   return res.body as NeedDto;
 }
+
+/** Test yönetici anahtarı (vitest.config.ts → ADMIN_KEY). */
+export const ADMIN_KEY =
+  process.env["ADMIN_KEY"] ?? process.env["ADMIN_API_KEY"] ?? "test-admin-key-0123456789-abcdefghijklmnopqrstuvwxyz";
+
+/** Android `ClubDraft` uyumlu geçerli kulüp taslağı. */
+export const validClubDraft = {
+  name: "BŞEÜ Yazılım Topluluğu",
+  description: "Kampüste yazılım geliştirme, açık kaynak ve hackathon etkinlikleri düzenleyen kulüp.",
+  category: "TECHNOLOGY",
+  memberCount: 42,
+  links: [
+    { type: "INSTAGRAM", url: "https://instagram.com/bseu_yazilim" },
+    { type: "WHATSAPP", url: "https://chat.whatsapp.com/AbCdEf123456GhIj" },
+  ],
+};
+
+export function futureMillis(offsetHours = 24): number {
+  return Date.now() + offsetHours * 60 * 60 * 1000;
+}
+
+export async function createClubAs(
+  token: string,
+  override: Record<string, unknown> = {},
+): Promise<Record<string, unknown> & { id: string }> {
+  const res = await request(app())
+    .post("/api/v1/clubs")
+    .set("X-Client-Token", token)
+    .send({ ...validClubDraft, ...override });
+  if (res.status !== 201) {
+    throw new Error(`createClubAs beklenmeyen durum: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+  return res.body as Record<string, unknown> & { id: string };
+}
+
+export async function createEventAs(
+  token: string,
+  clubId: string,
+  override: Record<string, unknown> = {},
+): Promise<Record<string, unknown> & { id: string }> {
+  const res = await request(app())
+    .post("/api/v1/events")
+    .set("X-Client-Token", token)
+    .send({
+      clubId,
+      title: "Kotlin Atölyesi",
+      description: "Android uygulama geliştirme temelleri ve Jetpack Compose atölyesi.",
+      location: "Mühendislik Konferans Salonu",
+      startsAtMillis: futureMillis(24),
+      ...override,
+    });
+  if (res.status !== 201) {
+    throw new Error(`createEventAs beklenmeyen durum: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+  return res.body as Record<string, unknown> & { id: string };
+}

@@ -1,3 +1,7 @@
+/**
+ * Kotlin `data class ClubEvent`. `clubName`, `isMine`, `createdAtMillis` ek alanlardır
+ * (Android `ignoreUnknownKeys` ile yok sayar). `clientHash`/`ownerHash` ASLA dönmez.
+ */
 export interface EventDto {
   id: string;
   clubId: string;

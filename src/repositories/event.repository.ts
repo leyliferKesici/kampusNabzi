@@ -6,7 +6,8 @@ export interface EventEntity {
   id: string;
   clubId: string;
   clubName: string;
-  clubOwnerHash: string;
+  /** Kulüp sahibinin özeti; seed (sahipsiz) kulüplerde `null`. */
+  clubOwnerHash: string | null;
   title: string;
   description: string;
   location: string;
@@ -18,7 +19,7 @@ export interface EventEntity {
 }
 
 type EventRow = Event & {
-  club: { name: string; ownerHash: string };
+  club: { name: string; ownerHash: string | null };
   _count: { attendances: number };
   attendances?: { clientHash: string }[];
 };
@@ -52,10 +53,13 @@ function toEntity(row: EventRow): EventEntity {
   };
 }
 
+/**
+ * Yaklaşan etkinlikler (startsAtMillis >= now), startsAtMillis ASC; opsiyonel `clubId` filtresi.
+ */
 export async function findUpcoming(
   filter: { clubId?: string; limit?: number; offset?: number } = {},
-  nowMillis: number = Date.now(),
   clientHash?: string,
+  nowMillis: number = Date.now(),
 ): Promise<EventEntity[]> {
   const where: Prisma.EventWhereInput = {
     startsAtMillis: { gte: BigInt(nowMillis) },
@@ -205,12 +209,94 @@ export async function setVerified(id: string, isVerified: boolean): Promise<Even
   }
 }
 
+/**
+ * Etkinliği günceller (clubId değişmez), `isVerified=false`. Yoksa `null`.
+ * Sahiplik ve "geçmiş tarih" kontrolleri service/şema katmanındadır.
+ */
+export async function update(
+  id: string,
+  input: { title: string; description: string; location: string; startsAtMillis: number },
+  clientHash?: string,
+): Promise<EventEntity | null> {
+  try {
+    const row = await prisma.event.update({
+      where: { id },
+      data: {
+        title: input.title,
+        description: input.description,
+        location: input.location,
+        startsAtMillis: BigInt(input.startsAtMillis),
+        isVerified: false,
+      },
+      include: eventInclude(clientHash),
+    });
+    return toEntity(row);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** Etkinliği siler (katılımlar Cascade ile gider). Yoksa `false`. */
+export async function remove(id: string): Promise<boolean> {
+  const result = await prisma.event.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
+async function toggleAttendanceTx(
+  tx: Tx,
+  eventId: string,
+  clientHash: string,
+): Promise<EventRow | null> {
+  const existingEvent = await tx.event.findUnique({ where: { id: eventId }, select: { id: true } });
+  if (!existingEvent) return null;
+
+  const removed = await tx.eventAttendance.deleteMany({ where: { eventId, clientHash } });
+  if (removed.count === 0) {
+    await tx.eventAttendance.create({
+      data: {
+        id: randomUUID(),
+        eventId,
+        clientHash,
+        createdAtMillis: BigInt(Date.now()),
+      },
+    });
+  }
+
+  return tx.event.findUnique({ where: { id: eventId }, include: eventInclude(clientHash) });
+}
+
+/**
+ * Katılım aç/kapa (Android uyumu): kayıt varsa siler, yoksa ekler — tek transaction.
+ * `@@unique([eventId, clientHash])` çift kaydı engeller; P2002/P2034'te yeniden denenir.
+ * attendeeCount satır sayımından gelir, bu yüzden negatife düşemez. Etkinlik yoksa `null`.
+ */
+export async function toggleAttendance(
+  eventId: string,
+  clientHash: string,
+): Promise<EventEntity | null> {
+  const maxAttempts = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const row = await prisma.$transaction((tx) => toggleAttendanceTx(tx, eventId, clientHash));
+      return row ? toEntity(row) : null;
+    } catch (error) {
+      if (attempt >= maxAttempts || !isRetryableConflict(error)) throw error;
+    }
+  }
+}
+
 export const eventRepository = {
   findUpcoming,
   findById,
   findUnverified,
   create,
+  update,
+  remove,
   addAttendance,
   removeAttendance,
+  toggleAttendance,
   setVerified,
 };

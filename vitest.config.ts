@@ -15,7 +15,7 @@ export default defineConfig({
       NODE_ENV: "test",
       DATABASE_URL: "file:./test.db",
       SERVER_PEPPER: "test-pepper-0123456789-abcdefghijklmnopqrstuvwxyz",
-      ADMIN_API_KEY: "test-admin-key-0123456789-abcdefghijklmnopqrstuvwxyz",
+      ADMIN_KEY: "test-admin-key-0123456789-abcdefghijklmnopqrstuvwxyz",
       CORS_ORIGIN: "*",
     },
     testTimeout: 20000,

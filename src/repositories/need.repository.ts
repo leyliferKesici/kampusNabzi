@@ -183,6 +183,50 @@ export async function removeSupport(needId: string, clientHash: string): Promise
   }
 }
 
+async function toggleSupportTx(tx: Tx, needId: string, clientHash: string): Promise<NeedRow | null> {
+  const need = await tx.need.findUnique({ where: { id: needId }, select: { id: true } });
+  if (!need) return null;
+
+  const removed = await tx.needSupport.deleteMany({ where: { needId, clientHash } });
+  if (removed.count > 0) {
+    // supportCount asla negatife düşmez.
+    await tx.need.updateMany({
+      where: { id: needId, supportCount: { gt: 0 } },
+      data: { supportCount: { decrement: 1 } },
+    });
+  } else {
+    await tx.needSupport.create({
+      data: { needId, clientHash, createdAtMillis: BigInt(Date.now()) },
+    });
+    await tx.need.update({ where: { id: needId }, data: { supportCount: { increment: 1 } } });
+  }
+
+  return tx.need.findUnique({ where: { id: needId }, include: supportInclude(clientHash) });
+}
+
+/**
+ * Destek aç/kapa (Iron Rule 3, Android `POST /needs/:id/support`): kayıt varsa siler (-1),
+ * yoksa ekler (+1) — tek transaction. `@@unique([needId, clientHash])` + P2002/P2034
+ * yeniden deneme ile eşzamanlı isteklerde sayaç tutarlı kalır. İhtiyaç yoksa `null`.
+ */
+export async function toggleSupport(needId: string, clientHash: string): Promise<NeedEntity | null> {
+  const maxAttempts = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const row = await prisma.$transaction((tx) => toggleSupportTx(tx, needId, clientHash));
+      return row ? toEntity(row) : null;
+    } catch (error) {
+      if (attempt >= maxAttempts || !isRetryableConflict(error)) throw error;
+    }
+  }
+}
+
+/** İhtiyacı siler (destek/bildirim kayıtları Cascade ile gider). Yoksa `false`. */
+export async function remove(id: string): Promise<boolean> {
+  const result = await prisma.need.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
 /** Durum günceller. Varlık kontrolü service'tedir; kayıt yoksa Prisma P2025 fırlatır. */
 export async function updateStatus(
   id: string,
@@ -223,6 +267,8 @@ export const needRepository = {
   create,
   addSupport,
   removeSupport,
+  toggleSupport,
+  remove,
   updateStatus,
   resetDatabase,
   ping,

@@ -1,6 +1,11 @@
 import type { Request, RequestHandler, Response } from "express";
 import { AppError, ErrorCodes } from "../errors/AppError";
-import type { CreateEventBody, EventIdParams, ListEventsQuery } from "../schemas/event.schema";
+import type {
+  CreateEventBody,
+  EventIdParams,
+  ListEventsQuery,
+  UpdateEventBody,
+} from "../schemas/event.schema";
 import * as eventService from "../services/event.service";
 
 function requireHash(req: Request): string {
@@ -38,4 +43,22 @@ export const cancelAttendance: RequestHandler = async (req: Request, res: Respon
   const { id } = req.params as unknown as EventIdParams;
   const event = await eventService.cancelAttendance(id, requireHash(req));
   res.status(200).json(event);
+};
+
+export const toggleAttendance: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as EventIdParams;
+  const event = await eventService.toggleAttendance(id, requireHash(req));
+  res.status(200).json(event);
+};
+
+export const updateEvent: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as EventIdParams;
+  const event = await eventService.updateEvent(id, req.body as UpdateEventBody, requireHash(req));
+  res.status(200).json(event);
+};
+
+export const deleteEvent: RequestHandler = async (req: Request, res: Response) => {
+  const { id } = req.params as unknown as EventIdParams;
+  await eventService.deleteEvent(id, requireHash(req));
+  res.status(204).send();
 };

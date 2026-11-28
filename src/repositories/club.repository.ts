@@ -12,6 +12,10 @@ export type ClubLinkEntity = Omit<ClubLink, "type"> & {
   type: ClubLinkType;
 };
 
+/**
+ * Kulüp varlığı. `ownerHash`, `memberCount`, `foundedTerm` nullable'dır:
+ * seed (resmî) kulüplerin sahibi yoktur (`ownerHash = null`), üye sayısı bilinmez.
+ */
 export type ClubEntity = Omit<Club, "category"> & {
   category: ClubCategory;
   links: ClubLinkEntity[];
@@ -78,7 +82,7 @@ export async function create(input: {
   name: string;
   description: string;
   category: ClubCategory;
-  memberCount: number;
+  memberCount?: number | null;
   ownerHash: string;
   links: { type: ClubLinkType; url: string }[];
 }): Promise<ClubEntity> {
@@ -89,7 +93,8 @@ export async function create(input: {
       name: input.name,
       description: input.description,
       category: input.category,
-      memberCount: input.memberCount,
+      memberCount: input.memberCount ?? null,
+      foundedTerm: null,
       isVerified: false,
       ownerHash: input.ownerHash,
       createdAtMillis: now,
@@ -122,10 +127,77 @@ export async function setVerified(id: string, isVerified: boolean): Promise<Club
   }
 }
 
+function isRetryableConflict(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    (error.code === "P2002" || error.code === "P2034")
+  );
+}
+
+/**
+ * Kulübü tam taslakla günceller (tek transaction): alanlar yazılır, linkler komple silinip
+ * yeniden oluşturulur, `isVerified=false` olur. Kulüp yoksa `null`.
+ * `memberCount` verilmezse (undefined) mevcut değer korunur; `null` verilirse temizlenir.
+ * Sahiplik kontrolü service katmanındadır.
+ */
+export async function update(
+  id: string,
+  input: {
+    name: string;
+    description: string;
+    category: ClubCategory;
+    links: { type: ClubLinkType; url: string }[];
+    memberCount?: number | null;
+  },
+): Promise<ClubEntity | null> {
+  const maxAttempts = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const row = await prisma.$transaction(async (tx) => {
+        const existing = await tx.club.findUnique({ where: { id }, select: { id: true } });
+        if (!existing) return null;
+        await tx.clubLink.deleteMany({ where: { clubId: id } });
+        return tx.club.update({
+          where: { id },
+          data: {
+            name: input.name,
+            description: input.description,
+            category: input.category,
+            ...(input.memberCount !== undefined ? { memberCount: input.memberCount } : {}),
+            isVerified: false,
+            links: {
+              create: input.links.map((link) => ({
+                id: randomUUID(),
+                type: link.type,
+                url: link.url,
+              })),
+            },
+          },
+          include: clubInclude,
+        });
+      });
+      return row ? toEntity(row) : null;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        return null;
+      }
+      if (attempt >= maxAttempts || !isRetryableConflict(error)) throw error;
+    }
+  }
+}
+
+/** Kulübü siler (linkler ve etkinlikler onDelete: Cascade ile gider). Yoksa `false`. */
+export async function remove(id: string): Promise<boolean> {
+  const result = await prisma.club.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
 export const clubRepository = {
   findAll,
   findById,
   findUnverified,
   create,
+  update,
+  remove,
   setVerified,
 };

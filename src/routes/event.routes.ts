@@ -4,7 +4,12 @@ import { optionalClientIdentity, requireClientIdentity } from "../middlewares/cl
 import { piiGuard } from "../middlewares/piiGuard";
 import { readLimiter, writeLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
-import { createEventBody, eventIdParams, listEventsQuery } from "../schemas/event.schema";
+import {
+  createEventBody,
+  eventIdParams,
+  listEventsQuery,
+  updateEventBody,
+} from "../schemas/event.schema";
 
 export const eventRouter = Router();
 
@@ -33,12 +38,30 @@ eventRouter.post(
   eventController.createEvent,
 );
 
+eventRouter.patch(
+  "/:id",
+  writeLimiter,
+  requireClientIdentity,
+  validate({ params: eventIdParams, body: updateEventBody }),
+  piiGuard,
+  eventController.updateEvent,
+);
+
+eventRouter.delete(
+  "/:id",
+  writeLimiter,
+  requireClientIdentity,
+  validate({ params: eventIdParams }),
+  eventController.deleteEvent,
+);
+
+// POST = aç/kapa (toggle); DELETE = idempotent geri al.
 eventRouter.post(
   "/:id/attendance",
   writeLimiter,
   requireClientIdentity,
   validate({ params: eventIdParams }),
-  eventController.attendEvent,
+  eventController.toggleAttendance,
 );
 
 eventRouter.delete(

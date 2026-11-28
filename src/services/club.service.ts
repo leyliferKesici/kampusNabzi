@@ -1,7 +1,8 @@
 import * as clubRepository from "../repositories/club.repository";
 import type { ClubEntity } from "../repositories/club.repository";
 import { AppError, ErrorCodes } from "../errors/AppError";
-import type { ClubCategory, CreateClubBody } from "../schemas/club.schema";
+import { assertOwner } from "../utils/ownership";
+import type { ClubCategory, CreateClubBody, UpdateClubBody } from "../schemas/club.schema";
 import type { ClubDto, ClubListResponse } from "../types/club.dto";
 
 export function toClubDto(entity: ClubEntity, clientHash?: string): ClubDto {
@@ -10,7 +11,8 @@ export function toClubDto(entity: ClubEntity, clientHash?: string): ClubDto {
     name: entity.name,
     description: entity.description,
     category: entity.category,
-    memberCount: entity.memberCount,
+    memberCount: entity.memberCount ?? null,
+    foundedTerm: entity.foundedTerm ?? null,
     isVerified: entity.isVerified,
     isMine: Boolean(clientHash && entity.ownerHash === clientHash),
     createdAtMillis: Number(entity.createdAtMillis),
@@ -53,4 +55,47 @@ export async function createClub(body: CreateClubBody, clientHash: string): Prom
     links: body.links,
   });
   return toClubDto(entity, clientHash);
+}
+
+/**
+ * Sahiplik denetimi (null-güvenli). `ownerHash` null (seed kulübü) → hiç kimse sahip değildir → 403.
+ */
+export function assertOwnerOrNull(
+  ownerHash: string | null | undefined,
+  clientHash: string | undefined,
+  message?: string,
+): void {
+  if (!ownerHash) throw AppError.of(ErrorCodes.FORBIDDEN_NOT_OWNER, message);
+  assertOwner({ ownerHash }, clientHash, message);
+}
+
+/** Sahip kulübü tam taslakla günceller; düzenleme sonrası isVerified=false (repository sorumlu). */
+export async function updateClub(
+  id: string,
+  body: UpdateClubBody,
+  clientHash: string,
+): Promise<ClubDto> {
+  const existing = await clubRepository.findById(id);
+  if (!existing) throw AppError.of(ErrorCodes.CLUB_NOT_FOUND);
+  assertOwnerOrNull(existing.ownerHash, clientHash, "Yalnızca kulübün sahibi kulübü düzenleyebilir.");
+
+  const updated = await clubRepository.update(id, {
+    name: body.name.trim(),
+    description: body.description.trim(),
+    category: body.category,
+    memberCount: body.memberCount,
+    links: body.links,
+  });
+  if (!updated) throw AppError.of(ErrorCodes.CLUB_NOT_FOUND);
+  return toClubDto(updated, clientHash);
+}
+
+/** Sahip kulübü siler (etkinlikleri cascade ile silinir). */
+export async function deleteClub(id: string, clientHash: string): Promise<void> {
+  const existing = await clubRepository.findById(id);
+  if (!existing) throw AppError.of(ErrorCodes.CLUB_NOT_FOUND);
+  assertOwnerOrNull(existing.ownerHash, clientHash, "Yalnızca kulübün sahibi kulübü silebilir.");
+
+  const removed = await clubRepository.remove(id);
+  if (!removed) throw AppError.of(ErrorCodes.CLUB_NOT_FOUND);
 }

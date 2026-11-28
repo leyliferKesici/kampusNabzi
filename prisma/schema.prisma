@@ -73,10 +73,14 @@ model Club {
   description     String
   /// TECHNOLOGY | SCIENCE | ARTS | CULTURE | SPORTS | SOCIAL
   category        String
-  memberCount     Int        @default(1)
+  /// Opsiyonel üye sayısı (seed kulüplerinde bilinmiyor → null)
+  memberCount     Int?
+  /// Kuruluş dönemi, ör. "2024-2025 Güz" (kullanıcı kulüplerinde null)
+  foundedTerm     String?
   isVerified      Boolean    @default(false)
-  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token) — ham token ASLA yazılmaz
-  ownerHash       String
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token) — ham token ASLA yazılmaz.
+  /// null = sahipsiz (seed/resmî kulüp); hiçbir istemci düzenleyemez/silemez.
+  ownerHash       String?
   createdAtMillis BigInt
 
   links           ClubLink[]

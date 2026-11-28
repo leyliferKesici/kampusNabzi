@@ -44,7 +44,7 @@ needRouter.post(
   writeLimiter,
   requireClientIdentity,
   validate({ params: needIdParams }),
-  needController.addSupport,
+  needController.toggleSupport,
 );
 
 needRouter.delete(

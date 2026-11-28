@@ -87,6 +87,13 @@ export async function createNeed(body: CreateNeedBody, clientHash: string): Prom
   return toNeedResponse(entity, clientHash);
 }
 
+/** Destek aç/kapa (Android uyumu; atomik, repository sorumlu). Kayıt yoksa 404. */
+export async function toggleSupport(id: string, clientHash: string): Promise<NeedDto> {
+  const entity = await needRepository.toggleSupport(id, clientHash);
+  if (!entity) throw needNotFound();
+  return toNeedResponse(entity, clientHash);
+}
+
 /** Idempotent destek ekleme (atomik; repository sorumlu). Kayıt yoksa 404. */
 export async function addSupport(id: string, clientHash: string): Promise<NeedDto> {
   const entity = await needRepository.addSupport(id, clientHash);

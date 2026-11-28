@@ -4,7 +4,12 @@ import { optionalClientIdentity, requireClientIdentity } from "../middlewares/cl
 import { piiGuard } from "../middlewares/piiGuard";
 import { readLimiter, writeLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
-import { clubIdParams, createClubBody, listClubsQuery } from "../schemas/club.schema";
+import {
+  clubIdParams,
+  createClubBody,
+  listClubsQuery,
+  updateClubBody,
+} from "../schemas/club.schema";
 
 export const clubRouter = Router();
 
@@ -31,4 +36,21 @@ clubRouter.post(
   validate({ body: createClubBody }),
   piiGuard,
   clubController.createClub,
+);
+
+clubRouter.patch(
+  "/:id",
+  writeLimiter,
+  requireClientIdentity,
+  validate({ params: clubIdParams, body: updateClubBody }),
+  piiGuard,
+  clubController.updateClub,
+);
+
+clubRouter.delete(
+  "/:id",
+  writeLimiter,
+  requireClientIdentity,
+  validate({ params: clubIdParams }),
+  clubController.deleteClub,
 );

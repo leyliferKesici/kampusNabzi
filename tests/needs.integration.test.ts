@@ -297,20 +297,31 @@ describe("PII filtresi → 422 PII_DETECTED (PiiGuard paritesi)", () => {
   });
 });
 
-describe("POST & DELETE /api/v1/needs/:id/support (idempotent)", () => {
-  it("POST idempotent destek ekler, DELETE idempotent geri alır", async () => {
+describe("POST /api/v1/needs/:id/support TOGGLE & DELETE idempotent geri al", () => {
+  it("POST ekler (+1), ikinci POST geri alır (-1); DELETE idempotent (NeedDetailViewModelTest.toggleSupport)", async () => {
     const before = (await request(app()).get(`${NEEDS}/kutuphane-24-saat`).set("X-Client-Token", TOKEN_A))
       .body as NeedDto;
     expect(before.isSupportedByMe).toBe(false);
 
     const firstPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
     expect(firstPost.status).toBe(200);
+    expect(Object.keys(firstPost.body).sort()).toEqual(NEED_DTO_KEYS);
     expect(firstPost.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
 
-    // Tekrarlı POST sayacı artırmaz (bağlantı kopması tekrar denemesi güvenli)
-    const repeatPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
-    expect(repeatPost.status).toBe(200);
-    expect(repeatPost.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
+    // İkinci POST toggle: geri alır
+    const secondPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
+    expect(secondPost.status).toBe(200);
+    expect(secondPost.body).toMatchObject({ supportCount: before.supportCount, isSupportedByMe: false });
+
+    // Desteklenmemişken DELETE sayacı azaltmaz
+    const noopDelete = await request(app())
+      .delete(`${NEEDS}/kutuphane-24-saat/support`)
+      .set("X-Client-Token", TOKEN_A);
+    expect(noopDelete.status).toBe(200);
+    expect(noopDelete.body).toMatchObject({ supportCount: before.supportCount, isSupportedByMe: false });
+
+    const thirdPost = await request(app()).post(`${NEEDS}/kutuphane-24-saat/support`).set("X-Client-Token", TOKEN_A);
+    expect(thirdPost.body).toMatchObject({ supportCount: before.supportCount + 1, isSupportedByMe: true });
 
     const firstDelete = await request(app())
       .delete(`${NEEDS}/kutuphane-24-saat/support`)
@@ -351,13 +362,37 @@ describe("POST & DELETE /api/v1/needs/:id/support (idempotent)", () => {
     expect(redo.body).toMatchObject({ supportCount: 1, isSupportedByMe: true });
   });
 
-  it("eşzamanlı aynı istemci POST ve DELETE istekleri tutarlı sonuç verir", async () => {
+  it("yeni ihtiyaçta sahibin POST'u toggle ile desteği geri alır; supportCount 0'ın altına inmez", async () => {
+    const created = await createNeed(TOKEN_A);
+    const off = await request(app()).post(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
+    expect(off.body).toMatchObject({ supportCount: 0, isSupportedByMe: false, isMine: true });
+    const del = await request(app()).delete(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
+    expect(del.body).toMatchObject({ supportCount: 0, isSupportedByMe: false });
+    const on = await request(app()).post(`${NEEDS}/${created.id}/support`).set("X-Client-Token", TOKEN_A);
+    expect(on.body).toMatchObject({ supportCount: 1, isSupportedByMe: true });
+  });
+
+  it("farklı istemcilerden eşzamanlı POST'lar her biri +1 ekler", async () => {
     const base = (await request(app()).get(`${NEEDS}/ev-arkadasi`)).body.supportCount as number;
-    await Promise.all(
-      Array.from({ length: 4 }, () =>
+    const tokens = Array.from({ length: 6 }, (_, i) => `concurrent-support-token-${i}-xxxxxxxx`);
+    const many = await Promise.all(
+      tokens.map((t) => request(app()).post(`${NEEDS}/ev-arkadasi/support`).set("X-Client-Token", t)),
+    );
+    for (const r of many) expect(r.status).toBe(200);
+    const final = (await request(app()).get(`${NEEDS}/ev-arkadasi`)).body as NeedDto;
+    expect(final.supportCount).toBe(base + tokens.length);
+    expect(await prisma.needSupport.count({ where: { needId: "ev-arkadasi" } })).toBe(tokens.length);
+  });
+
+  it("eşzamanlı aynı istemci toggle (5×POST) ve DELETE (4×) istekleri tutarlı sonuç verir", async () => {
+    const base = (await request(app()).get(`${NEEDS}/ev-arkadasi`)).body.supportCount as number;
+    const toggles = await Promise.all(
+      Array.from({ length: 5 }, () =>
         request(app()).post(`${NEEDS}/ev-arkadasi/support`).set("X-Client-Token", TOKEN_A),
       ),
     );
+    // 5 tek sayı → net sonuç: destekli
+    for (const r of toggles) expect(r.status).toBe(200);
     const afterAdd = (await request(app()).get(`${NEEDS}/ev-arkadasi`).set("X-Client-Token", TOKEN_A))
       .body as NeedDto;
     const rowsAfterAdd = await prisma.needSupport.count({

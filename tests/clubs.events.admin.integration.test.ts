@@ -12,7 +12,8 @@ import { TOKEN_A, TOKEN_B, app } from "./helpers";
 const CLUBS = "/api/v1/clubs";
 const EVENTS = "/api/v1/events";
 const ADMIN = "/api/v1/admin";
-const ADMIN_KEY = process.env["ADMIN_API_KEY"] ?? "test-admin-key-0123456789-abcdefghijklmnopqrstuvwxyz";
+const ADMIN_KEY =
+  process.env["ADMIN_KEY"] ?? process.env["ADMIN_API_KEY"] ?? "test-admin-key-0123456789-abcdefghijklmnopqrstuvwxyz";
 
 const validClub = {
   name: "BŞEÜ Yazılım Topluluğu",
@@ -58,7 +59,7 @@ describe("Kulüpler (/api/v1/clubs)", () => {
       isMine: true,
     });
     expect(club.links).toHaveLength(2);
-    expect(club.links[0]!.url).toBe("https://www.instagram.com/bseu_yazilim");
+    expect(club.links[0]!.url).toBe("https://instagram.com/bseu_yazilim");
     expect((club as unknown as Record<string, unknown>)["ownerHash"]).toBeUndefined();
 
     const row = await prisma.club.findUnique({ where: { id: club.id } });
@@ -76,7 +77,8 @@ describe("Kulüpler (/api/v1/clubs)", () => {
       },
       { links: [{ type: "INSTAGRAM", url: "http://instagram.com/bseu" }] },
       { links: [{ type: "WHATSAPP", url: "https://wa.me/905321234567" }] },
-      { links: [{ type: "WHATSAPP", url: "https://whatsapp.com/channel/ok" }] }, // kısa kod (<4)
+      { links: [{ type: "WHATSAPP", url: "https://whatsapp.com/channel/ok" }] }, // kısa kod (<10)
+      { links: [{ type: "WHATSAPP", url: "https://chat.whatsapp.com/AbCd_123456" }] }, // _ kabul edilmez
     ];
 
     for (const override of badInputs) {
@@ -112,12 +114,17 @@ describe("Kulüpler (/api/v1/clubs)", () => {
     const listA = await request(app()).get(CLUBS).set("X-Client-Token", TOKEN_A);
     expect(listA.status).toBe(200);
     const items = (listA.body as ClubListResponse).items;
-    expect(items).toHaveLength(2);
+    // 106 seed kulübü + 2 kullanıcı kulübü; yeni eklenenler en üstte (createdAtMillis DESC)
+    expect(items).toHaveLength(108);
+    expect(items.slice(0, 2).map((c) => c.id).sort()).toEqual([c1.id, c2.id].sort());
     expect(items.find((c) => c.id === c1.id)?.isMine).toBe(true);
     expect(items.find((c) => c.id === c2.id)?.isMine).toBe(false);
 
     const filtered = await request(app()).get(CLUBS).query({ category: "SPORTS" });
-    expect((filtered.body as ClubListResponse).items.map((c) => c.id)).toEqual([c2.id]);
+    const sports = (filtered.body as ClubListResponse).items;
+    expect(sports.map((c) => c.id)).toContain(c2.id);
+    expect(sports.map((c) => c.id)).not.toContain(c1.id);
+    expect(sports.every((c) => c.category === "SPORTS")).toBe(true);
 
     const paged = await request(app()).get(CLUBS).query({ limit: 1, offset: 1 });
     expect((paged.body as ClubListResponse).items).toHaveLength(1);
@@ -236,7 +243,7 @@ describe("Etkinlikler (/api/v1/events) ve Katılım", () => {
     expect(items.map((e) => e.title)).toEqual(["Yakın Etkinlik", "Sonraki Etkinlik"]);
   });
 
-  it("POST ve DELETE /events/:id/attendance idempotent çalışır", async () => {
+  it("POST /events/:id/attendance toggle, DELETE idempotent çalışır", async () => {
     const club = await createClub(TOKEN_A);
     const evRes = await request(app())
       .post(EVENTS)
@@ -256,10 +263,15 @@ describe("Etkinlikler (/api/v1/events) ve Katılım", () => {
     expect(join1.status).toBe(200);
     expect(join1.body).toMatchObject({ attendeeCount: 1, isAttending: true });
 
-    const joinRepeat = await request(app())
+    // İkinci POST toggle → geri alır; tekrar POST → yeniden katılır
+    const toggleOff = await request(app())
       .post(`${EVENTS}/${event.id}/attendance`)
       .set("X-Client-Token", TOKEN_B);
-    expect(joinRepeat.body).toMatchObject({ attendeeCount: 1, isAttending: true });
+    expect(toggleOff.body).toMatchObject({ attendeeCount: 0, isAttending: false });
+    const rejoin = await request(app())
+      .post(`${EVENTS}/${event.id}/attendance`)
+      .set("X-Client-Token", TOKEN_B);
+    expect(rejoin.body).toMatchObject({ attendeeCount: 1, isAttending: true });
 
     const leave = await request(app())
       .delete(`${EVENTS}/${event.id}/attendance`)

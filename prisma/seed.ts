@@ -10,6 +10,13 @@
  * `seedDatabase(prisma, { now })` ile başka bir referans verilebilir.
  *
  * Kişiye özel alanlar (`isSupportedByMe`, `isMine`) istemciye göre hesaplanır, saklanmaz.
+ * Kulüpler (v2): `prisma/data/kulupler.json` (frontend `docs/kulupler.json` kopyası) içindeki
+ * 106 resmî kulüp `SEED_CLUBS` olarak dışa verilir ve id aynen korunarak upsert edilir:
+ * `isVerified=true`, `ownerHash=null` (sahipsiz → isMine=false, PATCH/DELETE 403),
+ * `memberCount=null`, `foundedTerm` dosyadan. Danışman/başkan gibi kişisel alanlar YOKTUR ve
+ * eklenmez (Zero-PII). Açıklamalar 500 karakteri aşabilir (yalnızca API girdisi doğrulanır).
+ * Kullanıcıların oluşturduğu kulüplere dokunulmaz.
+ *
  * Seed kayıtlarının sahibi sabit `SEED_OWNER_HASH`'tir; bu değer hex olmayan karakter
  * içerdiği için hiçbir gerçek HMAC-SHA256 çıktısıyla çakışamaz (hiçbir istemci seed
  * kayıtlarının sahibi olamaz). Seed için NeedSupport satırı oluşturulmaz; `supportCount`
@@ -18,6 +25,8 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import type { NeedCategory, NeedStatus } from "../src/schemas/need.schema";
+import { CLUB_CATEGORIES, type ClubCategory } from "../src/schemas/club.schema";
+import kuluplerJson from "./data/kulupler.json";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -141,6 +150,40 @@ export const SAMPLE_NEEDS: readonly SampleNeed[] = [
   },
 ];
 
+export interface SeedClub {
+  id: string;
+  name: string;
+  description: string;
+  category: ClubCategory;
+  foundedTerm: string;
+}
+
+function toSeedClubs(raw: unknown): SeedClub[] {
+  if (!Array.isArray(raw)) throw new Error("kulupler.json bir dizi olmalı.");
+  const ids = new Set<string>();
+  return raw.map((item: unknown, index): SeedClub => {
+    const c = item as Record<string, unknown>;
+    const { id, name, description, category, foundedTerm } = c;
+    if (
+      typeof id !== "string" ||
+      typeof name !== "string" ||
+      typeof description !== "string" ||
+      typeof foundedTerm !== "string" ||
+      typeof category !== "string" ||
+      !(CLUB_CATEGORIES as readonly string[]).includes(category)
+    ) {
+      throw new Error(`kulupler.json geçersiz kayıt (index ${index}).`);
+    }
+    if (ids.has(id)) throw new Error(`kulupler.json yinelenen id: ${id}`);
+    ids.add(id);
+    // Yalnızca beyaz listedeki alanlar alınır; dosyaya ileride kişisel alan eklense bile DB'ye girmez.
+    return { id, name, description, category: category as ClubCategory, foundedTerm };
+  });
+}
+
+/** Frontend `docs/kulupler.json` ile birebir 106 resmî kulüp. */
+export const SEED_CLUBS: readonly SeedClub[] = toSeedClubs(kuluplerJson);
+
 /**
  * 9 örnek ihtiyacı yükler/sıfırlar. Mevcut seed kayıtları SampleNeeds.kt değerlerine geri
  * döndürülür ve bunlara ait destek kayıtları silinir (sayaç/satır tutarlılığı). Seed dışı
@@ -148,10 +191,11 @@ export const SAMPLE_NEEDS: readonly SampleNeed[] = [
  */
 export async function seedDatabase(
   prisma: PrismaClient,
-  options: { now?: number } = {},
+  options: { now?: number; includeClubs?: boolean } = {},
 ): Promise<number> {
   const now = options.now ?? SEED_REFERENCE_MILLIS;
   const ids = SAMPLE_NEEDS.map((n) => n.id);
+  const includeClubs = options.includeClubs ?? true;
 
   await prisma.$transaction([
     prisma.needSupport.deleteMany({ where: { needId: { in: ids } } }),
@@ -175,7 +219,38 @@ export async function seedDatabase(
     }),
   ]);
 
+  if (includeClubs) {
+    await seedClubs(prisma, now);
+  }
+
   return SAMPLE_NEEDS.length;
+}
+
+/**
+ * 106 resmî kulübü upsert eder (id aynen). Kayıt sırası dosya sırasıyla korunur:
+ * `createdAtMillis = now - index` (liste createdAtMillis DESC sıralandığında dosya sırası).
+ */
+export async function seedClubs(prisma: PrismaClient, now: number = SEED_REFERENCE_MILLIS): Promise<number> {
+  await prisma.$transaction(
+    SEED_CLUBS.map((c, index) => {
+      const data = {
+        name: c.name,
+        description: c.description,
+        category: c.category,
+        memberCount: null,
+        foundedTerm: c.foundedTerm,
+        isVerified: true,
+        ownerHash: null,
+        createdAtMillis: BigInt(now - index),
+      };
+      return prisma.club.upsert({
+        where: { id: c.id },
+        create: { id: c.id, ...data },
+        update: data,
+      });
+    }),
+  );
+  return SEED_CLUBS.length;
 }
 
 async function main(): Promise<void> {
@@ -184,7 +259,11 @@ async function main(): Promise<void> {
     const count = await seedDatabase(prisma);
     const byStatus = await prisma.need.groupBy({ by: ["status"], _count: { _all: true } });
     const summary = byStatus.map((g) => `${g.status}=${g._count._all}`).join(", ");
-    console.info(`Seed tamamlandı: ${count} örnek ihtiyaç yüklendi (${summary}).`);
+    const verifiedClubs = await prisma.club.count({ where: { isVerified: true, ownerHash: null } });
+    console.info(
+      `Seed tamamlandı: ${count} örnek ihtiyaç (${summary}), ${SEED_CLUBS.length} resmî kulüp ` +
+        `(DB'de sahipsiz+onaylı: ${verifiedClubs}).`,
+    );
   } finally {
     await prisma.$disconnect();
   }
