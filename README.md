@@ -77,7 +77,8 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 |---|---|
 | **💬 İhtiyaçlar** | İhtiyaç paylaşma (başlık, açıklama, kategori). Destek verme / geri alma. Çözüm süreci takibi. Kategori filtresi. Açık, süren ve çözülen ihtiyaçları gösteren "Kampüsün nabzı" özet kartı. "Ekip arıyorum" ilanlarında "Destek ver" yerine **"Katıl"** yazar. |
 | **🎭 Kulüpler** | Üniversitenin 106 aktif kulübü (ad, kuruluş amacı, kuruluş dönemi). Yaklaşan etkinlikler **Liste** veya aylık **Takvim** görünümünde. Etkinliğe katılım. Kulüp ekleme (ad, amaç, kategori, Instagram/WhatsApp linkleri) ve etkinlik ekleme (ad, tarih-saat, açıklama, yer). Kendi eklediğin kulüp ve etkinlikleri düzenleme ve silme. |
-| **🔐 Yönetici paneli** | Gizli girişle açılır. Onay bekleyen kulüp ve etkinlikleri **onaylama** veya **kaldırma**. Uygunsuz ihtiyaç paylaşımlarını kaldırma. |
+| **🚩 Bildir** | Başkasının ihtiyacını, kulübünü veya etkinliğini **neden + açıklama** ile bildirme. Ana ekrandaki menüden **uygulama hatası** bildirme. Bildirim anonimdir. |
+| **🔐 Yönetici paneli** | Gizli girişle açılır. Kullanıcı **bildirimlerini** inceleme (paylaşan ve bildiren anonim takma kodla), içeriği kaldırma veya yok sayma. Onay bekleyen kulüp ve etkinlikleri **onaylama** veya **kaldırma**. Uygunsuz ihtiyaç paylaşımlarını kaldırma. |
 | **🗺️ Harita** | Kampüsteki önemli yerlerin listesi. Bir yere dokununca telefondaki harita uygulamasında açılır. |
 
 **Tasarım:** Üniversitenin resmi logosundan alınan kurumsal bordo (`#A70E13`) ve beyaz kullanılır. Her kategorinin kendi rengi vardır. Uygulama ikonunda nabız çizgisi ve "BŞEÜ" yazısı bulunur.
@@ -148,6 +149,7 @@ sequenceDiagram
 | **Kişisel veri filtresi** | Paylaşılan metinde telefon numarası, e-posta veya kimlik/öğrenci numarası varsa sunucu paylaşımı reddeder (`422`) ve uygulama uyarı gösterir. |
 | **Güvenli linkler** | Kulüp linklerinde yalnızca `https` Instagram profilleri ile WhatsApp grup ve kanal linkleri kabul edilir. Kişisel telefon numarası içeren `wa.me` linkleri reddedilir. |
 | **Kötüye kullanım sınırı** | Sunucu, aynı kaynaktan gelen aşırı istekleri sınırlar. Yönetici anahtarına art arda yanlış denemeler geçici olarak engellenir. |
+| **Bildirim ve takma kod** | Öğrenciler uygunsuz içeriği bildirir. Yönetici, paylaşanı ve bildireni gerçek kimlikle değil, anonim anahtardan türetilen sabit bir takma kodla görür (ör. `#A7F3K2`). Kimlik öğrenilemez ama "bu kişinin içerikleri kaç kez bildirildi" veya "bu kişi kaç bildirim yaptı" görülebilir. Kendi içeriğini ve aynı içeriği ikinci kez bildirmek engellenir. |
 
 ### Yönetici
 
@@ -269,6 +271,11 @@ adb reverse tcp:3000 tcp:3000
    - Etkinlik: kulüp (yalnızca senin eklediğin kulüpler), etkinlik adı, tarih ve saat, açıklama, yer.
 5. Eklediğin kulüp ve etkinlikleri kulüp detayındaki **⋮** menüsünden veya etkinlik kartındaki **Düzenle / Sil** butonlarıyla yönet. Eklediklerin yönetici onaylayana kadar "Doğrulanmamış" etiketiyle görünür.
 
+**Bildir**
+1. Başkasının ihtiyacında sağ üstteki **Bildir**'e, kulüpte **⋮ → Bildir**'e veya etkinlik kartındaki **Bildir**'e dokun.
+2. Bir neden seç (Uygunsuz / hakaret, Kişisel bilgi içeriyor, Yanıltıcı / sahte, Spam / tekrar, Diğer) ve kısa bir açıklama yaz (10–300 karakter).
+3. **Gönder**'e bas. Uygulamada bir hata görürsen ana ekranın sağ üstündeki **⋮ → Hata bildir**'i kullan.
+
 **Harita**
 - **🗺️ Harita** sekmesinde bir yere dokun. Telefondaki harita uygulaması o yeri gösterir.
 
@@ -278,7 +285,8 @@ adb reverse tcp:3000 tcp:3000
 2. Yönetici anahtarını gir ve **Giriş yap**'a bas.
    - Backend'e bağlıyken: `.env` dosyasındaki `ADMIN_KEY`.
    - Örnek verilerle çalışırken deneme anahtarı: `demo-admin`.
-3. Panelde üç bölüm var:
+3. Panelde dört bölüm var:
+   - **Bildirimler:** Neden, açıklama, bildirilen içerik; paylaşan ve bildiren takma koduyla. **İçeriği kaldır** veya **Yok say** (uygulama hatasında **Çözüldü**).
    - **Onay bekleyen kulüpler:** Onayla / Kaldır.
    - **Onay bekleyen etkinlikler:** Onayla / Kaldır.
    - **İhtiyaç paylaşımları:** Uygunsuz olanı kaldır.
@@ -288,19 +296,52 @@ adb reverse tcp:3000 tcp:3000
 
 ## Testler
 
-| Bölüm | Çalıştırma | Kapsam |
-|---|---|---|
-| **Android** | `./gradlew testDebugUnitTest` | 63 birim testi: ViewModel'ler, örnek ve backend repository'leri, form doğrulamaları, sahiplik kuralları, yönetici işlemleri, takvim, sözleşmedeki örnek JSON'ların okunması |
-| **Backend** | `npm test` | 125 test: uç noktalar, doğrulama, kişisel veri filtresi, sahiplik, yönetici yetkisi, istek sınırları |
+Projede toplam **200 otomatik test** var: Android'de 75, backend'de 125. Hepsi geçiyor.
 
-Ayrıca gerçek backend'e karşı **çok kullanıcılı uçtan uca test** yapıldı (35/35 kontrol geçti). Bu testte üç anonim öğrenci ve bir yönetici taklit edildi ve şunlar doğrulandı:
-- Görünürlük ve sahiplik engeli
-- Katılım sayılarının tutarlılığı
-- Kişisel veri ve link filtreleri
-- Yönetici onayı ve kaldırma
-- Kaba kuvvet koruması
+### Android (75 test)
 
-Sunucuya ulaşılamadığında uygulamanın çökmeden hata ekranı ve "Tekrar dene" gösterdiği de denendi.
+Çalıştırma: `./gradlew testDebugUnitTest`. Testler telefon veya emülatör gerektirmez, bilgisayarda çalışır.
+
+| Test sınıfı | Test | Neyi kontrol eder? |
+|---|:-:|---|
+| `HomeViewModelTest` | 2 | İhtiyaç listesinin sıralanması, kategori filtresi, özet karttaki sayılar |
+| `CreateNeedViewModelTest` | 4 | İhtiyaç formunun doğrulanması, uzunluk sınırları, gönderim, sunucu hatasının gösterilmesi |
+| `NeedDetailViewModelTest` | 3 | Destek ver / geri al, başkasının ihtiyacının durumunu değiştirme engeli, bulunamayan kayıt |
+| `FakeNeedRepositoryTest` | 4 | Örnek verilerle destek, oluşturma ve sahiplik kuralları |
+| `ClubsViewModelTest` | 3 | Yalnızca yaklaşan etkinliklerin tarih sırasıyla gösterilmesi, etkinliğin kulüple eşleşmesi, katılım |
+| `CreateClubViewModelTest` | 4 | Link kontrolü (`wa.me` ve `http` reddi), form doğrulaması, en fazla 5 link, yeni kulübün "Doğrulanmamış" olması |
+| `CreateEventViewModelTest` | 5 | Yalnızca kendi kulübüne etkinlik ekleme, geçmiş tarih engeli, etkinlik oluşturma, kampüs yeri önerileri |
+| `EditDeleteClubTest` | 5 | Düzenleme formunun dolu açılması, kulüp silinince etkinliklerinin de silinmesi, başkasının kulübünü düzenleme / silme engeli |
+| `MonthCalendarTest` | 3 | Takvimde günlerin doğru haftanın gününe düşmesi, ay başı ve sonu boşlukları |
+| `AdminViewModelTest` | 8 | Yanlış anahtarla giriş engeli, doğru anahtarla giriş, onay bekleyenlerin listelenmesi, onaylama ve kaldırma, girişsiz işlem engeli, çıkış |
+| `ReportTest` | 10 | Bildirim nedenleri ve form doğrulaması, bildirimin yöneticide takma kodlar ve sayılarla görünmesi, tekrar bildirme ve kendi içeriğini bildirme engeli, Yok say ve İçeriği kaldır, backend isteği |
+| `RemoteNeedRepositoryTest` | 9 | Backend'den gelen ihtiyaç yanıtlarının işlenmesi, kişisel bilgi hatası (`422`), bulunamayan kayıt, sözleşmedeki örnek JSON'un okunması, anonim anahtar uzunluğu |
+| `RemoteClubRepositoryTest` | 8 | Backend kulüp ve etkinlik yanıtları, başkasının kulübünde `403`'ün doğru hataya çevrilmesi, silinen kulübün etkinliklerinin de gitmesi, katılım, sözleşmedeki örnek JSON'lar |
+| `RemoteAdminRepositoryTest` | 7 | Backend yönetici girişi (yanlış anahtar `401`, çok fazla deneme `429`), onay ve kaldırmadan sonra listelerin güncellenmesi, bildirimlerin yüklenmesi ve kapatılması |
+
+### Backend (125 test)
+
+Çalıştırma: `npm test` (Vitest). Testler geçici bir test veritabanı üzerinde çalışır.
+
+| Test dosyası | Neyi kontrol eder? |
+|---|---|
+| `needs.integration.test.ts` | İhtiyaç uç noktaları: listeleme, filtreleme, sıralama, oluşturma, destek aç / kapa, durum güncelleme, sahiplik, hata biçimi, istek sınırı |
+| `clubs.events.admin.integration.test.ts` | Kulüp, etkinlik ve yönetici uç noktalarının temel akışları |
+| `v2.clubs.events.admin.integration.test.ts` | 106 resmi kulübün yüklenmesi, kulüp ve etkinlikte sahiplik, katılım aç / kapa, yönetici girişi ve silme, yanıtlarda hiçbir zaman gizli özet (`ownerHash` / `clientHash`) dönmemesi |
+| `piiGuard.test.ts` | Metinlerde telefon numarası, e-posta ve kimlik / öğrenci numarası tespiti |
+| `linkValidator.test.ts` | Instagram ve WhatsApp link kuralları, `wa.me` reddi, Android ile aynı örnekler |
+| `crypto.test.ts` | Anonim anahtarın tek yönlü özeti (HMAC-SHA256), ham anahtarın hiçbir yerde görünmemesi |
+| `env.test.ts` | Ortam değişkenleri: yönetici anahtarının en az 32 karakter olması, hata mesajlarında gizli değer sızmaması |
+
+### Uçtan uca testler
+
+Android ve backend birlikte, gerçek sunucuyla denendi:
+
+| Test | Sonuç |
+|---|---|
+| **Çok kullanıcılı test:** Üç anonim öğrenci ve bir yönetici taklit edildi. Görünürlük, sahiplik engeli, katılım sayılarının tutarlılığı, kişisel veri ve link filtreleri, yönetici onayı ve kaldırma, kaba kuvvet koruması kontrol edildi | ✅ 35/35 kontrol |
+| **Sunucuya ulaşılamayınca:** Uygulama çökmeden "Bir şeyler ters gitti" ekranı ve "Tekrar dene" gösteriyor; sunucu geri gelince veriler yükleniyor | ✅ |
+| **Emülatörde elle deneme:** İhtiyaç, kulüp, etkinlik, yönetici paneli ve Bildir akışları | ✅ |
 
 ---
 
@@ -324,12 +365,13 @@ Sunucuya ulaşılamadığında uygulamanın çökmeden hata ekranı ve "Tekrar d
 - [x] Etkinlik takvimi ve katılım
 - [x] "Ekip arıyorum" için "Katıl" akışı
 - [x] Yönetici paneli: kulüp ve etkinlik onayı, içerik kaldırma
+- [x] "Bildir" butonu ve yöneticide bildirimler (anonim takma kodla)
 - [x] İhtiyaçların, kulüplerin, etkinliklerin ve yönetici işlemlerinin backend'e bağlanması
 - [x] Kurumsal bordo tasarım ve uygulama ikonu
-- [x] Android ve backend otomatik testleri
+- [x] Android (75) ve backend (125) otomatik testleri, çok kullanıcılı uçtan uca test
 
 **Sırada**
-- [ ] Uygunsuz içerik için **"Bildir"** butonu. Backend'de bildirim uç noktası gerekiyor.
+- [ ] Bildirimlerin backend'e bağlanması. Android tarafı hazır; backend'de bildirim uç noktaları bekleniyor.
 - [ ] Backend'in internette (HTTPS) yayınlanması ve yayın sürümü APK.
 - [ ] Kampüs yer listesinin gerçek bina bilgileriyle doğrulanması.
 - [ ] Kimlik saklamadan, okul e-postasıyla bir kerelik **öğrenci doğrulaması**.
