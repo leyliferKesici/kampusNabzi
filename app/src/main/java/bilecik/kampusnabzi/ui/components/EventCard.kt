@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import bilecik.kampusnabzi.R
-import bilecik.kampusnabzi.data.fake.SampleClubs
+import bilecik.kampusnabzi.data.model.ClubCategory
 import bilecik.kampusnabzi.data.model.ClubEvent
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
 import java.time.Instant
@@ -182,19 +182,31 @@ private fun AttendButton(
 @Preview(showBackground = true)
 @Composable
 private fun EventCardPreview() {
-    val events = SampleClubs.createEvents()
+    // Yalnızca ön izleme için; uygulamada örnek etkinlik yok.
+    val start = System.currentTimeMillis() + 2 * 24 * 60 * 60 * 1000L
+    val event = ClubEvent(
+        id = "onizleme",
+        clubId = "onizleme",
+        title = "Kulüp tanışma toplantısı",
+        description = "Yeni üyelerle tanışma.",
+        location = "Merkez Kütüphane",
+        startsAtMillis = start,
+        attendeeCount = 12,
+        isAttending = false,
+        isVerified = false,
+    )
     KampusNabziTheme {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             EventCard(
-                event = events[0],
-                clubLabel = "💻 Bilişim Kulübü",
-                accentColor = SampleClubs.clubs[0].category.color,
+                event = event,
+                clubLabel = "💻 Bilgisayar ve Teknoloji Kulübü",
+                accentColor = ClubCategory.TECHNOLOGY.color,
                 onToggleAttendance = {},
             )
-            EventCard(event = events[1], onToggleAttendance = {})
+            EventCard(event = event.copy(isAttending = true, attendeeCount = 13), onToggleAttendance = {})
         }
     }
 }

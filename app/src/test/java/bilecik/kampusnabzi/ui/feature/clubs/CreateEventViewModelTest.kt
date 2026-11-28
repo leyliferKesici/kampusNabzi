@@ -105,7 +105,7 @@ class CreateEventViewModelTest {
         try {
             repository.createEvent(
                 EventDraft(
-                    clubId = "bilisim", // örnek veri, bu cihazdan eklenmedi
+                    clubId = "bilgisayar-ve-teknoloji", // örnek veri, bu cihazdan eklenmedi
                     title = "Sahte etkinlik",
                     startsAtMillis = now + 86_400_000,
                     description = "Başkasının kulübü adına.",

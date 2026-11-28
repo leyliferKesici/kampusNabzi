@@ -5,7 +5,10 @@ data class Club(
     val name: String,
     val description: String,
     val category: ClubCategory,
-    val memberCount: Int,
+    /** Bilinmiyorsa `null`; uydurma sayı gösterilmez. */
+    val memberCount: Int?,
+    /** Kuruluş dönemi, ör. "2024-2025 Güz". */
+    val foundedTerm: String? = null,
     val links: List<ClubLink> = emptyList(),
     /** Uygulamadan sonradan eklenen kulüpler yönetici onayına kadar doğrulanmamış sayılır. */
     val isVerified: Boolean = true,

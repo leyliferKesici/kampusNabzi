@@ -55,6 +55,7 @@ import bilecik.kampusnabzi.ui.components.KampusTopBar
 import bilecik.kampusnabzi.ui.components.LoadingState
 import bilecik.kampusnabzi.ui.components.MessageState
 import bilecik.kampusnabzi.ui.components.UnverifiedBadge
+import bilecik.kampusnabzi.ui.components.clubSummary
 import bilecik.kampusnabzi.ui.components.color
 import bilecik.kampusnabzi.ui.components.emoji
 import bilecik.kampusnabzi.ui.components.labelRes
@@ -302,11 +303,17 @@ private fun ClubHeader(club: Club) {
         Text(club.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         if (!club.isVerified) UnverifiedBadge()
         Text(
-            text = stringResource(club.category.labelRes) + " · " +
-                pluralStringResource(R.plurals.club_member_count, club.memberCount, club.memberCount),
+            text = clubSummary(club),
             style = MaterialTheme.typography.labelLarge,
             color = club.category.color.readableOnSurface(),
         )
+        club.foundedTerm?.let {
+            Text(
+                text = stringResource(R.string.club_founded, it),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             text = club.description,
             style = MaterialTheme.typography.bodyLarge,

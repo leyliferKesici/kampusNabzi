@@ -50,6 +50,14 @@ fun ClubAvatar(
     }
 }
 
+/** "Teknoloji · 214 üye" gibi özet; üye sayısı bilinmiyorsa yalnızca kategori. */
+@Composable
+fun clubSummary(club: Club): String {
+    val category = stringResource(club.category.labelRes)
+    val members = club.memberCount?.let { pluralStringResource(R.plurals.club_member_count, it, it) }
+    return if (members != null) "$category · $members" else category
+}
+
 /** Kulüpler listesindeki kart. */
 @Composable
 fun ClubCard(
@@ -67,8 +75,7 @@ fun ClubCard(
                 Text(club.name, style = MaterialTheme.typography.titleMedium)
                 if (!club.isVerified) UnverifiedBadge()
                 Text(
-                    text = stringResource(club.category.labelRes) + " · " +
-                        pluralStringResource(R.plurals.club_member_count, club.memberCount, club.memberCount),
+                    text = clubSummary(club),
                     style = MaterialTheme.typography.labelMedium,
                     color = club.category.color.readableOnSurface(),
                 )

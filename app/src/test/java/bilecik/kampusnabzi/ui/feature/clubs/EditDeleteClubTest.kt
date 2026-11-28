@@ -120,15 +120,15 @@ class EditDeleteClubTest {
     fun someoneElsesClub_cannotBeEditedOrDeleted() = runTest {
         val draft = ClubDraft("Sahte ad", "Başkasının kulübünü değiştirme denemesi.", ClubCategory.ARTS, emptyList())
         try {
-            repository.updateClub("bilisim", draft)
+            repository.updateClub("bilgisayar-ve-teknoloji", draft)
             fail("Başkasının kulübü düzenlenmemeli")
         } catch (expected: IllegalStateException) {
         }
         try {
-            repository.deleteClub("bilisim")
+            repository.deleteClub("bilgisayar-ve-teknoloji")
             fail("Başkasının kulübü silinmemeli")
         } catch (expected: IllegalStateException) {
         }
-        assertEquals("Bilişim Kulübü", repository.observeClub("bilisim").first()?.name)
+        assertEquals("Bilgisayar ve Teknoloji Kulübü", repository.observeClub("bilgisayar-ve-teknoloji").first()?.name)
     }
 }

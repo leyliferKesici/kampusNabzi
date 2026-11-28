@@ -35,9 +35,9 @@ class ClubsViewModelTest {
 
     private val repository = FakeClubRepository(
         initialEvents = listOf(
-            event("gecmis", "bilisim", now - 1),
-            event("sonra", "tiyatro", now + 2_000),
-            event("once", "bilisim", now + 1_000),
+            event("gecmis", "bilgisayar-ve-teknoloji", now - 1),
+            event("sonra", "tiyatro-ve-sahne-sanatlari", now + 2_000),
+            event("once", "bilgisayar-ve-teknoloji", now + 1_000),
             event("kulubu-yok", "olmayan-kulup", now + 500),
         ),
         latencyMillis = 0,
@@ -51,7 +51,7 @@ class ClubsViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertEquals(listOf("once", "sonra"), state.upcomingEvents.map { it.event.id })
-        assertEquals("Bilişim Kulübü", state.upcomingEvents.first().club.name)
+        assertEquals("Bilgisayar ve Teknoloji Kulübü", state.upcomingEvents.first().club.name)
         assertEquals(SampleClubs.clubs.size, state.clubs.size)
     }
 
@@ -73,11 +73,11 @@ class ClubsViewModelTest {
 
     @Test
     fun clubDetail_showsOnlyThatClubsUpcomingEvents() = runTest {
-        val viewModel = ClubDetailViewModel("bilisim", repository, clock = { now })
+        val viewModel = ClubDetailViewModel("bilgisayar-ve-teknoloji", repository, clock = { now })
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         val state = viewModel.uiState.value
-        assertEquals("Bilişim Kulübü", state.club?.name)
+        assertEquals("Bilgisayar ve Teknoloji Kulübü", state.club?.name)
         assertEquals(listOf("once"), state.events.map { it.id })
     }
 }
