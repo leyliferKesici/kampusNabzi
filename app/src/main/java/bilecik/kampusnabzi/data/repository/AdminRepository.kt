@@ -1,10 +1,11 @@
 package bilecik.kampusnabzi.data.repository
 
+import bilecik.kampusnabzi.data.model.Report
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Yönetici (moderasyon) işlemleri: uygulamadan eklenen kulüp ve etkinlikleri onaylamak,
- * uygunsuz içeriği kaldırmak.
+ * uygunsuz içeriği kaldırmak ve kullanıcı bildirimlerini incelemek.
  *
  * Yönetici anahtarı uygulamanın içine yazılmaz; yönetici girer, yalnızca bellekte tutulur
  * ve doğrulamayı kaynak (backend) yapar. Oturum açılmadan yapılan işlemler
@@ -31,4 +32,13 @@ interface AdminRepository {
 
     /** Uygunsuz ihtiyaç paylaşımını kaldırır. */
     suspend fun removeNeed(id: String)
+
+    /** Açık (henüz ele alınmamış) bildirimler, en yeni önce. [refreshReports] ile doldurulur. */
+    val reports: StateFlow<List<Report>>
+
+    /** Bildirimleri kaynaktan yeniden çeker. */
+    suspend fun refreshReports()
+
+    /** Bildirimi kapatır ("Yok say" veya hata giderildi). İçerik kaldırılınca o içeriğin bildirimleri kendiliğinden kapanır. */
+    suspend fun resolveReport(id: String)
 }

@@ -70,6 +70,9 @@ fun ClubDetailScreen(
     onAddEvent: () -> Unit,
     onEditClub: () -> Unit,
     onEditEvent: (eventId: String) -> Unit,
+    /** Başkasının kulübünü bildirme ekranını açar; kulübün adını alır. */
+    onReportClub: (name: String) -> Unit = {},
+    onReportEvent: (eventId: String, title: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.isDeleted) {
@@ -87,6 +90,8 @@ fun ClubDetailScreen(
         onEditEvent = onEditEvent,
         onDeleteEvent = viewModel::deleteEvent,
         onErrorShown = viewModel::errorShown,
+        onReportClub = { state.club?.let { onReportClub(it.name) } },
+        onReportEvent = onReportEvent,
     )
 }
 
@@ -111,6 +116,8 @@ fun ClubDetailContent(
     onEditEvent: (eventId: String) -> Unit,
     onDeleteEvent: (eventId: String) -> Unit,
     onErrorShown: () -> Unit,
+    onReportClub: () -> Unit = {},
+    onReportEvent: (eventId: String, title: String) -> Unit = { _, _ -> },
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var confirmClubDelete by rememberSaveable { mutableStateOf(false) }
@@ -130,26 +137,36 @@ fun ClubDetailContent(
                 title = state.club?.name ?: stringResource(R.string.club_detail_title),
                 onBack = onBack,
                 actions = {
-                    // Düzenleme ve silme yalnızca kulübü ekleyen kişiye açık.
-                    if (state.club?.isMine == true) {
+                    // Düzenleme ve silme yalnızca kulübü ekleyen kişiye, bildirme diğer herkese açık.
+                    if (state.club != null) {
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.club_edit_title)) },
-                                onClick = {
-                                    menuOpen = false
-                                    onEditClub()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.club_delete), color = MaterialTheme.colorScheme.error) },
-                                onClick = {
-                                    menuOpen = false
-                                    confirmClubDelete = true
-                                },
-                            )
+                            if (state.club.isMine) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.club_edit_title)) },
+                                    onClick = {
+                                        menuOpen = false
+                                        onEditClub()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.club_delete), color = MaterialTheme.colorScheme.error) },
+                                    onClick = {
+                                        menuOpen = false
+                                        confirmClubDelete = true
+                                    },
+                                )
+                            } else {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_report)) },
+                                    onClick = {
+                                        menuOpen = false
+                                        onReportClub()
+                                    },
+                                )
+                            }
                         }
                     }
                 },
@@ -214,6 +231,7 @@ fun ClubDetailContent(
                             modifier = Modifier.fillMaxWidth(),
                             onEdit = if (club.isMine) ({ onEditEvent(event.id) }) else null,
                             onDelete = if (club.isMine) ({ eventToDelete = event.id }) else null,
+                            onReport = if (!club.isMine) ({ onReportEvent(event.id, event.title) }) else null,
                         )
                     }
                 }

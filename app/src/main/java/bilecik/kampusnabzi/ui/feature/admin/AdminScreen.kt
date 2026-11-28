@@ -45,6 +45,9 @@ import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.data.fake.SampleClubs
 import bilecik.kampusnabzi.data.fake.SampleEvents
 import bilecik.kampusnabzi.data.fake.SampleNeeds
+import bilecik.kampusnabzi.data.fake.SampleReports
+import bilecik.kampusnabzi.data.model.Report
+import bilecik.kampusnabzi.data.model.ReportTargetType
 import bilecik.kampusnabzi.ui.components.KampusTopBar
 import bilecik.kampusnabzi.ui.components.clubSummary
 import bilecik.kampusnabzi.ui.components.emoji
@@ -77,6 +80,8 @@ fun AdminScreen(
         onRemoveEvent = viewModel::removeEvent,
         onRemoveNeed = viewModel::removeNeed,
         onErrorShown = viewModel::errorShown,
+        onResolveReport = viewModel::resolveReport,
+        onRemoveReportedContent = viewModel::removeReportedContent,
     )
 }
 
@@ -96,6 +101,8 @@ fun AdminContent(
     onRemoveEvent: (id: String) -> Unit,
     onRemoveNeed: (id: String) -> Unit,
     onErrorShown: () -> Unit,
+    onResolveReport: (id: String) -> Unit = {},
+    onRemoveReportedContent: (Report) -> Unit = {},
 ) {
     var removeRequest by remember { mutableStateOf<RemoveRequest?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -138,6 +145,35 @@ fun AdminContent(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                section(
+                    key = "reports",
+                    title = R.string.admin_reports,
+                    count = state.reports.size,
+                    emptyText = R.string.admin_no_reports,
+                )
+                if (state.reports.isNotEmpty()) {
+                    item(key = "reports-note") {
+                        Text(
+                            text = stringResource(R.string.admin_report_codes_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                items(state.reports, key = { "report-${it.id}" }) { report ->
+                    ReportCard(
+                        report = report,
+                        enabled = report.id !in state.busyIds,
+                        onRemoveContent = {
+                            removeRequest = RemoveRequest(
+                                title = report.targetTitle.orEmpty(),
+                                isClub = report.targetType == ReportTargetType.CLUB,
+                            ) { onRemoveReportedContent(report) }
+                        },
+                        onResolve = { onResolveReport(report.id) },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
                 section(
                     key = "clubs",
                     title = R.string.admin_pending_clubs,
@@ -288,6 +324,73 @@ private fun SignInForm(
     }
 }
 
+/**
+ * Kullanıcı bildirimi. Paylaşan ve bildiren takma kodla gösterilir. İçerik hâlâ duruyorsa
+ * "İçeriği kaldır" çıkar; uygulama hatasında yalnızca "Çözüldü" vardır.
+ */
+@Composable
+private fun ReportCard(
+    report: Report,
+    enabled: Boolean,
+    onRemoveContent: () -> Unit,
+    onResolve: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isApp = report.targetType == ReportTargetType.APP
+    val contentExists = !isApp && report.targetTitle != null
+    val targetLine = when {
+        isApp -> stringResource(ReportTargetType.APP.labelRes)
+        contentExists -> "${stringResource(report.targetType.labelRes)} · ${report.targetTitle}"
+        else -> "${stringResource(report.targetType.labelRes)} · ${stringResource(R.string.admin_report_target_removed)}"
+    }
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "${report.reason.emoji} ${stringResource(report.reason.labelRes)}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = "$targetLine · ${rememberRelativeTime(report.createdAtMillis)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(text = report.description, style = MaterialTheme.typography.bodyMedium)
+            if (!isApp) {
+                Text(
+                    text = report.authorCode?.let { stringResource(R.string.admin_report_author, it, report.authorReportedCount) }
+                        ?: stringResource(R.string.admin_report_author_official),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.admin_report_reporter, report.reporterCode, report.reporterReportCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onResolve, enabled = enabled) {
+                    Text(stringResource(if (isApp) R.string.admin_report_close else R.string.admin_report_dismiss))
+                }
+                if (contentExists) {
+                    FilledTonalButton(onClick = onRemoveContent, enabled = enabled) {
+                        Text(stringResource(R.string.admin_report_remove_content), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Yönetici listesindeki tek içerik. [onApprove] verilmezse yalnızca Kaldır butonu görünür. */
 @Composable
 private fun ModerationCard(
@@ -357,6 +460,7 @@ private fun AdminPanelPreview() {
         AdminContent(
             state = AdminUiState(
                 isSignedIn = true,
+                reports = SampleReports.create(System.currentTimeMillis()),
                 pendingEvents = SampleEvents.create().filterNot { it.isVerified }.map { PendingEvent(it, clubNames[it.clubId]) },
                 needs = SampleNeeds.create().take(2),
             ),

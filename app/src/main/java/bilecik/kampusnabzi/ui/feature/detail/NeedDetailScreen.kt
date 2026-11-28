@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,11 +48,14 @@ import bilecik.kampusnabzi.ui.components.labelRes
 import bilecik.kampusnabzi.ui.components.rememberRelativeTime
 import bilecik.kampusnabzi.ui.components.usesJoinWording
 import bilecik.kampusnabzi.ui.theme.KampusNabziTheme
+import bilecik.kampusnabzi.ui.theme.KampusTheme
 
 @Composable
 fun NeedDetailScreen(
     viewModel: NeedDetailViewModel,
     onBack: () -> Unit,
+    /** Başkasının ihtiyacını bildirme ekranını açar; ihtiyacın başlığını alır. */
+    onReport: (title: String) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     NeedDetailContent(
@@ -60,6 +64,7 @@ fun NeedDetailScreen(
         onToggleSupport = viewModel::toggleSupport,
         onStatusChange = viewModel::updateStatus,
         onErrorShown = viewModel::errorShown,
+        onReport = { state.need?.let { onReport(it.title) } },
     )
 }
 
@@ -70,6 +75,7 @@ fun NeedDetailContent(
     onToggleSupport: () -> Unit,
     onStatusChange: (NeedStatus) -> Unit,
     onErrorShown: () -> Unit,
+    onReport: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val errorMessage = stringResource(R.string.detail_error)
@@ -81,7 +87,20 @@ fun NeedDetailContent(
     }
 
     Scaffold(
-        topBar = { KampusTopBar(title = stringResource(R.string.detail_title), onBack = onBack) },
+        topBar = {
+            KampusTopBar(
+                title = stringResource(R.string.detail_title),
+                onBack = onBack,
+                actions = {
+                    // Kendi paylaşımını bildirmek anlamsız; buton yalnızca başkalarının ihtiyacında görünür.
+                    if (state.need?.isMine == false) {
+                        TextButton(onClick = onReport) {
+                            Text(stringResource(R.string.action_report), color = KampusTheme.topBarColors.content)
+                        }
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             state.need?.let { need ->

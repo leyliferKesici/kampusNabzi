@@ -1,9 +1,13 @@
 package bilecik.kampusnabzi.data.remote
 
+import bilecik.kampusnabzi.data.model.Report
+import bilecik.kampusnabzi.data.model.ReportTargetType
+import bilecik.kampusnabzi.data.remote.dto.ReportDto
 import bilecik.kampusnabzi.data.repository.AdminRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 
 /**
@@ -44,6 +48,7 @@ class RemoteAdminRepository(
     override fun signOut() {
         key = null
         signedIn.value = false
+        reportList.value = emptyList()
     }
 
     override suspend fun verifyClub(id: String) {
@@ -53,6 +58,7 @@ class RemoteAdminRepository(
     override suspend fun removeClub(id: String) {
         asAdmin { api.removeClub(it, id) }
         clubs.onClubRemoved(id)
+        dropReportsOf(ReportTargetType.CLUB, id)
     }
 
     override suspend fun verifyEvent(id: String) {
@@ -62,11 +68,30 @@ class RemoteAdminRepository(
     override suspend fun removeEvent(id: String) {
         asAdmin { api.removeEvent(it, id) }
         clubs.onEventRemoved(id)
+        dropReportsOf(ReportTargetType.EVENT, id)
     }
 
     override suspend fun removeNeed(id: String) {
         asAdmin { api.removeNeed(it, id) }
         needs.onNeedRemoved(id)
+        dropReportsOf(ReportTargetType.NEED, id)
+    }
+
+    private val reportList = MutableStateFlow<List<Report>>(emptyList())
+    override val reports: StateFlow<List<Report>> = reportList.asStateFlow()
+
+    override suspend fun refreshReports() {
+        reportList.value = asAdmin { api.listReports(it) }.items.map(ReportDto::toDomain)
+    }
+
+    override suspend fun resolveReport(id: String) {
+        asAdmin { api.resolveReport(it, id) }
+        reportList.update { list -> list.filterNot { it.id == id } }
+    }
+
+    /** Sunucu, kaldırılan içeriğin bildirimlerini kendisi kapatır; ekranda da hemen düşürülür. */
+    private fun dropReportsOf(type: ReportTargetType, id: String) {
+        reportList.update { list -> list.filterNot { it.targetType == type && it.targetId == id } }
     }
 
     /**

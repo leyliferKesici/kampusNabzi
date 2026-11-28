@@ -6,7 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import bilecik.kampusnabzi.data.model.ReportTargetType
 import bilecik.kampusnabzi.di.AppContainer
+import bilecik.kampusnabzi.ui.feature.report.ReportScreen
+import bilecik.kampusnabzi.ui.feature.report.ReportViewModel
 import bilecik.kampusnabzi.ui.feature.admin.AdminScreen
 import bilecik.kampusnabzi.ui.feature.admin.AdminViewModel
 import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailScreen
@@ -36,7 +39,10 @@ fun AppNavHost(container: AppContainer) {
             // ViewModel'ler sekme sayfalarının dışında oluşturulur ki sekme değişince sıfırlanmasın.
             val homeViewModel = viewModel { HomeViewModel(container.needRepository) }
             val clubsViewModel = viewModel { ClubsViewModel(container.clubRepository) }
-            MainTabsScreen(onTitleLongPress = { navController.navigate(AdminRoute) }) { tab, modifier ->
+            MainTabsScreen(
+                onTitleLongPress = { navController.navigate(AdminRoute) },
+                onReportBug = { navController.navigate(ReportRoute(ReportTargetType.APP.name)) },
+            ) { tab, modifier ->
                 when (tab) {
                     MainTab.NEEDS -> HomeScreen(
                         viewModel = homeViewModel,
@@ -50,6 +56,9 @@ fun AppNavHost(container: AppContainer) {
                         onAddClub = { navController.navigate(ClubFormRoute()) },
                         onAddEvent = { navController.navigate(EventFormRoute()) },
                         modifier = modifier,
+                        onReportEvent = { eventId, title ->
+                            navController.navigate(ReportRoute(ReportTargetType.EVENT.name, eventId, title))
+                        },
                     )
                     MainTab.MAP -> CampusMapScreen(modifier = modifier)
                 }
@@ -60,6 +69,15 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel {
                     AdminViewModel(container.adminRepository, container.clubRepository, container.needRepository)
                 },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<ReportRoute> { entry ->
+            val route = entry.toRoute<ReportRoute>()
+            val type = ReportTargetType.valueOf(route.targetType)
+            ReportScreen(
+                viewModel = viewModel { ReportViewModel(container.reportRepository, type, route.targetId) },
+                targetTitle = route.targetTitle,
                 onBack = { navController.popBackStack() },
             )
         }
@@ -80,6 +98,7 @@ fun AppNavHost(container: AppContainer) {
             NeedDetailScreen(
                 viewModel = viewModel { NeedDetailViewModel(needId, container.needRepository) },
                 onBack = { navController.popBackStack() },
+                onReport = { title -> navController.navigate(ReportRoute(ReportTargetType.NEED.name, needId, title)) },
             )
         }
         composable<ClubDetailRoute> { entry ->
@@ -90,6 +109,10 @@ fun AppNavHost(container: AppContainer) {
                 onAddEvent = { navController.navigate(EventFormRoute(clubId = clubId)) },
                 onEditClub = { navController.navigate(ClubFormRoute(clubId)) },
                 onEditEvent = { eventId -> navController.navigate(EventFormRoute(clubId = clubId, eventId = eventId)) },
+                onReportClub = { name -> navController.navigate(ReportRoute(ReportTargetType.CLUB.name, clubId, name)) },
+                onReportEvent = { eventId, title ->
+                    navController.navigate(ReportRoute(ReportTargetType.EVENT.name, eventId, title))
+                },
             )
         }
         composable<ClubFormRoute> { entry ->

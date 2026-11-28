@@ -3,7 +3,9 @@ package bilecik.kampusnabzi.data.remote
 import bilecik.kampusnabzi.data.remote.dto.AdminSessionResponse
 import bilecik.kampusnabzi.data.remote.dto.ClubDto
 import bilecik.kampusnabzi.data.remote.dto.EventDto
+import bilecik.kampusnabzi.data.remote.dto.ReportListResponse
 import retrofit2.http.DELETE
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -35,6 +37,14 @@ interface AdminApi {
 
     @DELETE("api/v1/admin/needs/{id}")
     suspend fun removeNeed(@Header(ADMIN_KEY_HEADER) key: String, @Path("id") id: String)
+
+    /** Açık bildirimler, en yeni önce (önerilen sözleşme). */
+    @GET("api/v1/admin/reports")
+    suspend fun listReports(@Header(ADMIN_KEY_HEADER) key: String): ReportListResponse
+
+    /** Bildirimi kapatır; 204, yoksa 404 REPORT_NOT_FOUND (önerilen sözleşme). */
+    @PATCH("api/v1/admin/reports/{id}/resolve")
+    suspend fun resolveReport(@Header(ADMIN_KEY_HEADER) key: String, @Path("id") id: String)
 
     companion object {
         const val ADMIN_KEY_HEADER = "X-Admin-Key"

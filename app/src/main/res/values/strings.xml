@@ -212,4 +212,42 @@
     <string name="admin_remove_confirm_message">\"%1$s\" kaldırılacak. Bu işlem geri alınamaz.</string>
     <string name="admin_remove_club_confirm_message">\"%1$s\" ve tüm etkinlikleri kaldırılacak. Bu işlem geri alınamaz.</string>
     <string name="admin_error">İşlem tamamlanamadı. Tekrar dene.</string>
+
+    <!-- Bildir -->
+    <string name="action_report">Bildir</string>
+    <string name="report_app_menu">Hata bildir</string>
+    <string name="report_title_content">İçeriği bildir</string>
+    <string name="report_title_app">Hata bildir</string>
+    <string name="report_target">Bildirilen: %1$s</string>
+    <string name="report_reason_title">Neden bildiriyorsun?</string>
+    <string name="report_reason_inappropriate">Uygunsuz / hakaret</string>
+    <string name="report_reason_personal_info">Kişisel bilgi içeriyor</string>
+    <string name="report_reason_misleading">Yanıltıcı / sahte</string>
+    <string name="report_reason_spam">Spam / tekrar</string>
+    <string name="report_reason_bug">Uygulama hatası</string>
+    <string name="report_reason_other">Diğer</string>
+    <string name="report_field_description">Açıklama</string>
+    <string name="report_field_description_hint_content">Ne gördüğünü kısaca anlat.</string>
+    <string name="report_field_description_hint_app">Hangi ekranda ne oldu? Ne olmasını bekliyordun?</string>
+    <string name="report_privacy_title">Bildirimin anonim</string>
+    <string name="report_privacy_message">Yönetici seni yalnızca takma bir kodla görür. Açıklamaya ad, numara veya e-posta yazma.</string>
+    <string name="report_submit">Gönder</string>
+    <string name="report_sent">Bildirimin iletildi. Teşekkürler!</string>
+    <string name="report_error">Bildirim gönderilemedi. Tekrar dene.</string>
+    <string name="report_target_need">İhtiyaç</string>
+    <string name="report_target_club">Kulüp</string>
+    <string name="report_target_event">Etkinlik</string>
+    <string name="report_target_app">Uygulama hatası</string>
+
+    <!-- Yönetici: bildirimler -->
+    <string name="admin_reports">Bildirimler</string>
+    <string name="admin_no_reports">Açık bildirim yok.</string>
+    <string name="admin_report_target_removed">içerik artık yok</string>
+    <string name="admin_report_author">Paylaşan: Kullanıcı %1$s · içerikleri toplam %2$d kez bildirildi</string>
+    <string name="admin_report_author_official">Paylaşan: Resmi içerik (sahibi yok)</string>
+    <string name="admin_report_reporter">Bildiren: Kullanıcı %1$s · toplam %2$d bildirim yaptı</string>
+    <string name="admin_report_remove_content">İçeriği kaldır</string>
+    <string name="admin_report_dismiss">Yok say</string>
+    <string name="admin_report_close">Çözüldü</string>
+    <string name="admin_report_codes_note">Kişiler gerçek kimlikle değil, anonim takma kodla gösterilir. Aynı kod aynı kişidir.</string>
 </resources>

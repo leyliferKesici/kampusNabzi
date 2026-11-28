@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubEvent
 import bilecik.kampusnabzi.data.model.Need
+import bilecik.kampusnabzi.data.model.Report
+import bilecik.kampusnabzi.data.model.ReportTargetType
 import bilecik.kampusnabzi.data.remote.ApiException
 import bilecik.kampusnabzi.data.repository.AdminRepository
 import bilecik.kampusnabzi.data.repository.ClubRepository
@@ -26,6 +28,8 @@ data class AdminUiState(
     val key: String = "",
     val isSigningIn: Boolean = false,
     val isWrongKey: Boolean = false,
+    /** Açık kullanıcı bildirimleri, en yeni önce. */
+    val reports: List<Report> = emptyList(),
     val pendingClubs: List<Club> = emptyList(),
     val pendingEvents: List<PendingEvent> = emptyList(),
     /** Tüm ihtiyaç paylaşımları, en yeni önce. */
@@ -57,16 +61,20 @@ class AdminViewModel(
 
     private val form = MutableStateFlow(FormState())
 
+    private val session = combine(admin.isSignedIn, admin.reports, form) { signedIn, reports, form ->
+        Triple(signedIn, if (signedIn) reports else emptyList(), form)
+    }
+
     val uiState: StateFlow<AdminUiState> = combine(
-        admin.isSignedIn,
+        session,
         clubs.observeClubs(),
         clubs.observeEvents(),
         needs.observeNeeds(),
-        form,
-    ) { signedIn, clubList, events, needList, form ->
+    ) { (signedIn, reports, form), clubList, events, needList ->
         val clubNames = clubList.associate { it.id to it.name }
         AdminUiState(
             isSignedIn = signedIn,
+            reports = reports,
             key = form.key,
             isSigningIn = form.isSigningIn,
             isWrongKey = form.isWrongKey,
@@ -96,6 +104,7 @@ class AdminViewModel(
                 val valid = admin.signIn(key)
                 // Anahtar doğruysa ekranda tutulmaz.
                 form.update { it.copy(isSigningIn = false, isWrongKey = !valid, key = if (valid) "" else it.key) }
+                if (valid) admin.refreshReports()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -117,6 +126,20 @@ class AdminViewModel(
     fun removeEvent(id: String) = runAction(id) { admin.removeEvent(id) }
 
     fun removeNeed(id: String) = runAction(id) { admin.removeNeed(id) }
+
+    /** "Yok say" / "Çözüldü": bildirimi kapatır, içeriğe dokunmaz. */
+    fun resolveReport(id: String) = runAction(id) { admin.resolveReport(id) }
+
+    /** Bildirilen içeriği kaldırır; o içeriğin açık bildirimleri de kapanır. */
+    fun removeReportedContent(report: Report) = runAction(report.id) {
+        val targetId = report.targetId
+        when {
+            targetId == null || report.targetType == ReportTargetType.APP -> admin.resolveReport(report.id)
+            report.targetType == ReportTargetType.NEED -> admin.removeNeed(targetId)
+            report.targetType == ReportTargetType.CLUB -> admin.removeClub(targetId)
+            report.targetType == ReportTargetType.EVENT -> admin.removeEvent(targetId)
+        }
+    }
 
     fun errorShown() {
         form.update { it.copy(hasError = false, errorMessage = null) }

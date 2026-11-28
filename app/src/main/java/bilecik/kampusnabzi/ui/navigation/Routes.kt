@@ -28,3 +28,10 @@ data class EventFormRoute(val clubId: String? = null, val eventId: String? = nul
 /** Yönetici paneli; ana ekrandaki uygulama adına uzun basınca açılır. */
 @Serializable
 data object AdminRoute
+
+/**
+ * Bildirim formu. [targetType] `ReportTargetType` adıdır (NEED, CLUB, EVENT, APP);
+ * uygulama hatasında [targetId] ve [targetTitle] `null` olur.
+ */
+@Serializable
+data class ReportRoute(val targetType: String, val targetId: String? = null, val targetTitle: String? = null)

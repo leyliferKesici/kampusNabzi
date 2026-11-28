@@ -60,6 +60,8 @@ fun ClubsScreen(
     onAddClub: () -> Unit,
     onAddEvent: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Başkasının etkinliğini bildirme ekranını açar. */
+    onReportEvent: (eventId: String, title: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     ClubsContent(
@@ -71,6 +73,7 @@ fun ClubsScreen(
         onAddClub = onAddClub,
         onAddEvent = onAddEvent,
         modifier = modifier,
+        onReportEvent = onReportEvent,
     )
 }
 
@@ -84,6 +87,7 @@ fun ClubsContent(
     onAddClub: () -> Unit,
     onAddEvent: () -> Unit,
     modifier: Modifier = Modifier,
+    onReportEvent: (eventId: String, title: String) -> Unit = { _, _ -> },
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -122,6 +126,7 @@ fun ClubsContent(
             onToggleAttendance = onToggleAttendance,
             onRefresh = onRefresh,
             onRetry = onRetry,
+            onReportEvent = onReportEvent,
             modifier = Modifier.padding(innerPadding),
         )
     }
@@ -135,6 +140,7 @@ private fun ClubsBody(
     onToggleAttendance: (eventId: String) -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
+    onReportEvent: (eventId: String, title: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showCalendar by rememberSaveable { mutableStateOf(false) }
@@ -219,6 +225,7 @@ private fun ClubsBody(
                                 clubLabel = "${item.club.category.emoji} ${item.club.name}",
                                 accentColor = item.club.category.color,
                                 onToggleAttendance = { onToggleAttendance(item.event.id) },
+                                onReport = if (!item.club.isMine) ({ onReportEvent(item.event.id, item.event.title) }) else null,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp),
@@ -244,6 +251,7 @@ private fun ClubsBody(
                                     clubLabel = "${item.club.category.emoji} ${item.club.name}",
                                     accentColor = item.club.category.color,
                                     onToggleAttendance = { onToggleAttendance(item.event.id) },
+                                    onReport = if (!item.club.isMine) ({ onReportEvent(item.event.id, item.event.title) }) else null,
                                     modifier = Modifier.width(300.dp),
                                 )
                             }

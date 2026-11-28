@@ -12,7 +12,7 @@ Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` d
 
 ## 30 saniyede proje
 
-> Kampüsün Nabzı, öğrencilerin ihtiyaçlarını paylaşıp birbirine destek olduğu ve kulüp etkinliklerini takip ettiği bir uygulama. Android tarafında MVVM mimarisi kullandık: ekran yalnızca çiziyor, ViewModel işi yönetiyor, repository de verinin nereden geldiğini gizliyor. Bu sayede uygulama tek satır değişiklikle örnek veriden gerçek sunucuya geçebiliyor. En önemli ilkemiz gizlilik: hiçbir kişisel veri almıyoruz, kullanıcıyı yalnızca rastgele bir anonim anahtarla tanıyoruz ve kişisel bilgi içeren paylaşımları sunucu tarafında engelliyoruz. Renklerimiz üniversitenin kurumsal bordosundan geliyor ve 63 otomatik testle uygulamanın doğru çalıştığını sürekli kontrol ediyoruz.
+> Kampüsün Nabzı, öğrencilerin ihtiyaçlarını paylaşıp birbirine destek olduğu ve kulüp etkinliklerini takip ettiği bir uygulama. Android tarafında MVVM mimarisi kullandık: ekran yalnızca çiziyor, ViewModel işi yönetiyor, repository de verinin nereden geldiğini gizliyor. Bu sayede uygulama tek satır değişiklikle örnek veriden gerçek sunucuya geçebiliyor. En önemli ilkemiz gizlilik: hiçbir kişisel veri almıyoruz, kullanıcıyı yalnızca rastgele bir anonim anahtarla tanıyoruz ve kişisel bilgi içeren paylaşımları sunucu tarafında engelliyoruz. Renklerimiz üniversitenin kurumsal bordosundan geliyor ve 75 otomatik testle uygulamanın doğru çalıştığını sürekli kontrol ediyoruz.
 
 ## İçindekiler
 - [30 saniyede proje](#30-saniyede-proje)
@@ -64,9 +64,15 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 ### Yönetici paneli
 - **Giriş:** Ana ekranın üstündeki **"Kampüsün Nabzı"** yazısına uzun basılınca açılır; öğrenciler bu girişi görmez.
 - **Anahtar:** Yönetici anahtarı uygulamaya yazılmaz, yönetici girer. Cihaza kaydedilmez; uygulama kapanınca oturum kapanır. Backend'e bağlıyken anahtarı sunucu doğrular (`X-Admin-Key`); art arda yanlış denemeler sunucu tarafından geçici olarak engellenir. Örnek verilerle çalışırken deneme anahtarı `demo-admin`.
+- **Bildirimler:** Kullanıcı bildirimleri neden, açıklama ve bildirilen içerikle listelenir. Paylaşan ve bildiren kişi gerçek kimlikle değil, anonim takma kodla gösterilir (ör. `Kullanıcı #A7F3K2 · içerikleri toplam 3 kez bildirildi`); aynı kod aynı kişidir. **İçeriği kaldır** veya **Yok say** (uygulama hatasında **Çözüldü**).
 - **Onay bekleyen kulüpler ve etkinlikler:** Onayla / Kaldır. Onaylanan içerikte "Doğrulanmamış" etiketi kalkar.
 - **İhtiyaç paylaşımları:** Uygunsuz paylaşım kaldırılabilir.
 - Kaldırmadan önce onay sorulur; kulüp kaldırılınca etkinlikleri de silinir.
+
+### Bildir
+- **Nerede:** İhtiyaç detayında sağ üstte **Bildir**, kulüp detayında **⋮ → Bildir**, etkinlik kartlarında **Bildir**. Uygulama hataları ana ekrandaki **⋮ → Hata bildir** ile bildirilir.
+- **Form:** Neden (Uygunsuz / hakaret, Kişisel bilgi içeriyor, Yanıltıcı / sahte, Spam / tekrar, Diğer; uygulama hatasında Uygulama hatası / Diğer) ve 10–300 karakter açıklama.
+- **Kurallar:** Kendi paylaşımın bildirilemez; aynı içerik ikinci kez bildirilemez. Bildirim anonimdir; yönetici bildireni yalnızca takma kodla görür.
 
 ### Harita
 - "Kampüsü haritada aç" butonu ve önemli yerlerin listesi: kütüphane, yemekhane, fakülteler, rektörlük, spor salonu, sağlık merkezi, otobüs durağı.
@@ -217,6 +223,7 @@ Endpoint ve JSON biçimlerinin asıl kaynağı `backend` dalındaki **`docs/api-
 | ✅ Bağlı | Kulüpler: listeleme, detay, ekleme, düzenleme, silme (`RemoteClubRepository`) |
 | ✅ Bağlı | Etkinlikler: listeleme, ekleme, düzenleme, silme, katılım aç / kapa |
 | ✅ Bağlı | Yönetici: anahtar doğrulama, kulüp / etkinlik onayı, kulüp / etkinlik / ihtiyaç kaldırma (`RemoteAdminRepository`, `X-Admin-Key`) |
+| ⏳ Backend bekleniyor | Bildirimler: `POST /api/v1/reports`, `GET /api/v1/admin/reports`, `PATCH /api/v1/admin/reports/:id/resolve`. Android tarafı (`RemoteReportRepository`, `ReportDtos.kt`) önerilen sözleşmeye göre hazır; backend eklenene kadar bildirimler yalnızca örnek verilerle çalışır |
 
 - Başkasının kulübünü düzenleme gibi yetkisiz işlemlerde sunucunun `403` yanıtı, repository arayüzünün beklediği hataya çevrilir (sözleşme §5.3).
 - Yönetici girişinde yanlış anahtar "Anahtar geçersiz", çok fazla deneme (`429`) ise sunucunun mesajıyla gösterilir.
@@ -280,9 +287,10 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 | `MonthCalendarTest` | Takvim ızgarası: günlerin doğru haftanın gününe düşmesi, ay başı ve sonu boşlukları |
 | `RemoteClubRepositoryTest` | Kulüp ve etkinlik yanıtlarının işlenmesi, gönderilen taslağın kırpılması, başkasının kulübünde `403`'ün hataya çevrilmesi, silinen kulübün etkinliklerinin de gitmesi, katılım aç / kapa, sözleşmedeki örnek JSON'ların okunması |
 | `RemoteAdminRepositoryTest` | Yanlış anahtar (`401`), doğru anahtar, çok fazla deneme (`429`) mesajı, onay ve kaldırmadan sonra listelerin güncellenmesi, girişsiz işlem engeli |
+| `ReportTest` | Uygulama hatası ve içerik için neden seçenekleri, form doğrulaması, bildirimin yönetici panelinde takma kodlar ve sayılarla görünmesi, tekrar bildirme ve kendi içeriğini bildirme engeli, resmi kulüpte paylaşan olmaması, Yok say ve İçeriği kaldır, girişsiz panelde bildirimlerin gizli olması, backend isteği ve JSON okuma |
 | `AdminViewModelTest` | Yanlış anahtarla giriş engeli, doğru anahtarla giriş, onay bekleyenlerin listelenmesi, kulüp / etkinlik onaylama ve kaldırma, ihtiyaç kaldırma, girişsiz işlem engeli, çıkış |
 
-Toplam 63 test.
+Toplam 75 test.
 
 ## Gizlilik ilkeleri
 
@@ -334,7 +342,8 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Kulüp ve etkinliklerin backend'e bağlanması
 - [x] Yönetici işlemlerinin backend'e bağlanması
 - [ ] Kampüs yerlerini gerçek bilgilerle doğrulamak
-- [ ] Uygunsuz içerik için "Bildir" butonu
+- [x] "Bildir" butonu ve yöneticide bildirimler (Android tarafı)
+- [ ] Bildirimlerin backend'e bağlanması
 - [ ] Kampüs haritası ve kampüs içi yol tarifi
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu)
 
@@ -343,6 +352,6 @@ Depoda `main` dışında iki çalışma dalı vardır:
 | Madde | Neden | Ne gerekiyor |
 |---|---|---|
 | **Kampüs yerlerini doğrulamak** | Harita yer listesi tahminidir; yanlış bilgi öğrencileri yanlış yere götürebilir. | Bina adları ve konumları (kampüsü bilen birinden). |
-| **"Bildir" butonu** | Backend veritabanında bildirim tablosu (`NeedReport`) var ama endpoint'i yok. Arayüz yapılsa bile bildirim hiçbir yere gitmez. | Backend'de `POST /api/v1/needs/:id/report` ve bildirimleri inceleyecek kişi. |
+| **Bildirimlerin backend'e bağlanması** | Bildir özelliği Android'de hazır ama backend'de bildirim uç noktaları henüz yok; backend'e bağlıyken bildirim gönderilemez. | Backend'de `Report` modeli, anonim takma kod ve `POST /api/v1/reports`, `GET /api/v1/admin/reports`, `PATCH /api/v1/admin/reports/:id/resolve` uç noktaları. |
 | **Kampüs haritası ve yol tarifi** | Ekip kararıyla ertelendi. Ayrıca OpenStreetMap'te kampüs içi yaya yolu verisi çok eksik (yalnızca ~0,5 km kayıtlı) ve binaların çoğunun adı yok. | Harita teknolojisi seçimi (Google Maps için API anahtarı ve faturalandırma hesabı), bina adları ve eksik yürüyüş yollarının OpenStreetMap'e eklenmesi. |
 | **Pomodoro ve birlikte çalışan öğrenci sayısı** | Ekip kararıyla şimdilik yapılmadı. "Seninle X kişi çalışıyor" sayacı için ayrıca backend'de gerçek zamanlı bir altyapı gerekiyor. | Pomodoro için yerleşim kararı; canlı sayaç için backend desteği. |

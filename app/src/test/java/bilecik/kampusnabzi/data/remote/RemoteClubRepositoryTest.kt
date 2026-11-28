@@ -20,6 +20,10 @@ import bilecik.kampusnabzi.data.remote.dto.CreateNeedRequest
 import bilecik.kampusnabzi.data.remote.dto.UpdateStatusRequest
 import bilecik.kampusnabzi.data.model.NeedCategory
 import bilecik.kampusnabzi.data.model.NeedStatus
+import bilecik.kampusnabzi.data.model.ReportReason
+import bilecik.kampusnabzi.data.model.ReportTargetType
+import bilecik.kampusnabzi.data.remote.dto.ReportDto
+import bilecik.kampusnabzi.data.remote.dto.ReportListResponse
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
@@ -288,6 +292,30 @@ private class FakeAdminApi(private val clubApi: FakeClubApi) : AdminApi {
         check(key)
         removedNeeds += id
     }
+
+    val reports = mutableListOf(
+        ReportDto(
+            id = "r1", targetType = ReportTargetType.NEED, targetId = "a", targetTitle = "Başlık a",
+            reason = ReportReason.SPAM, description = "Aynı ilan tekrar tekrar paylaşılmış.",
+            reporterCode = "#K2P9QM", reporterReportCount = 1, authorCode = "#A7F3K2", authorReportedCount = 3,
+            createdAtMillis = 5L,
+        ),
+        ReportDto(
+            id = "r2", targetType = ReportTargetType.APP, reason = ReportReason.BUG,
+            description = "Takvimde ay değişince noktalar kayboluyor.", reporterCode = "#T7HW4R",
+            reporterReportCount = 2, createdAtMillis = 4L,
+        ),
+    )
+
+    override suspend fun listReports(key: String): ReportListResponse {
+        check(key)
+        return ReportListResponse(reports.toList())
+    }
+
+    override suspend fun resolveReport(key: String, id: String) {
+        check(key)
+        reports.removeAll { it.id == id }
+    }
 }
 
 private class SimpleNeedApi : NeedApi {
@@ -350,6 +378,33 @@ class RemoteAdminRepositoryTest {
         admin.removeNeed("a")
         assertEquals(listOf("a"), adminApi.removedNeeds)
         assertTrue(needs.observeNeeds().first().none { it.id == "a" })
+    }
+
+    @Test
+    fun reports_areLoaded_withPseudonymCodes_andRemovedWhenHandled() = runTest {
+        needs.refresh()
+        admin.signIn("dogru-anahtar")
+
+        admin.refreshReports()
+        val report = admin.reports.value.first { it.id == "r1" }
+        assertEquals("#A7F3K2", report.authorCode)
+        assertEquals(3, report.authorReportedCount)
+        assertEquals("#K2P9QM", report.reporterCode)
+        assertNull(admin.reports.value.first { it.id == "r2" }.authorCode)
+
+        admin.resolveReport("r2")
+        assertTrue(admin.reports.value.none { it.id == "r2" })
+
+        admin.removeNeed("a")
+        assertTrue("İçerik kaldırılınca bildirimi de düşer", admin.reports.value.none { it.targetId == "a" })
+    }
+
+    @Test
+    fun signOut_clearsReports() = runTest {
+        admin.signIn("dogru-anahtar")
+        admin.refreshReports()
+        admin.signOut()
+        assertTrue(admin.reports.value.isEmpty())
     }
 
     @Test

@@ -57,6 +57,8 @@ fun EventCard(
     /** Verilirse (etkinliğin kulübü benimse) kartta Düzenle / Sil butonları görünür. */
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    /** Verilirse (başkasının etkinliğiyse) kartta Bildir butonu görünür. */
+    onReport: (() -> Unit)? = null,
 ) {
     val start = remember(event.startsAtMillis) {
         Instant.ofEpochMilli(event.startsAtMillis).atZone(ZoneId.systemDefault())
@@ -124,12 +126,17 @@ fun EventCard(
                     onClick = onToggleAttendance,
                 )
             }
-            if (onEdit != null || onDelete != null) {
+            if (onEdit != null || onDelete != null || onReport != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     onEdit?.let { TextButton(onClick = it) { Text(stringResource(R.string.action_edit)) } }
                     onDelete?.let {
                         TextButton(onClick = it) {
                             Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    onReport?.let {
+                        TextButton(onClick = it) {
+                            Text(stringResource(R.string.action_report), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
