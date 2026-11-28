@@ -32,12 +32,12 @@ export async function verifyEvent(id: string, isVerified: boolean): Promise<Even
 }
 
 export async function deleteClub(id: string): Promise<void> {
-  const removed = await clubRepository.remove(id);
+  const removed = await clubRepository.removeAsAdmin(id);
   if (!removed) throw AppError.of(ErrorCodes.CLUB_NOT_FOUND);
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  const removed = await eventRepository.remove(id);
+  const removed = await eventRepository.removeAsAdmin(id);
   if (!removed) throw AppError.of(ErrorCodes.EVENT_NOT_FOUND);
 }
 

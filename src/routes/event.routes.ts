@@ -1,11 +1,9 @@
 import { Router } from "express";
 import * as eventController from "../controllers/event.controller";
-import * as reportController from "../controllers/report.controller";
 import { optionalClientIdentity, requireClientIdentity } from "../middlewares/clientIdentity";
 import { piiGuard } from "../middlewares/piiGuard";
 import { readLimiter, writeLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
-import { reportBody } from "../schemas/report.schema";
 import {
   createEventBody,
   eventIdParams,
@@ -72,13 +70,4 @@ eventRouter.delete(
   requireClientIdentity,
   validate({ params: eventIdParams }),
   eventController.cancelAttendance,
-);
-
-// "Bildir": sabit sebep kodu, serbest metin yok. 204; tekrar bildirim idempotent.
-eventRouter.post(
-  "/:id/report",
-  writeLimiter,
-  requireClientIdentity,
-  validate({ params: eventIdParams, body: reportBody }),
-  reportController.reportEvent,
 );

@@ -1,11 +1,9 @@
 import { Router } from "express";
 import * as clubController from "../controllers/club.controller";
-import * as reportController from "../controllers/report.controller";
 import { optionalClientIdentity, requireClientIdentity } from "../middlewares/clientIdentity";
 import { piiGuard } from "../middlewares/piiGuard";
 import { readLimiter, writeLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
-import { reportBody } from "../schemas/report.schema";
 import {
   clubIdParams,
   createClubBody,
@@ -55,13 +53,4 @@ clubRouter.delete(
   requireClientIdentity,
   validate({ params: clubIdParams }),
   clubController.deleteClub,
-);
-
-// "Bildir": sabit sebep kodu, serbest metin yok. 204; tekrar bildirim idempotent.
-clubRouter.post(
-  "/:id/report",
-  writeLimiter,
-  requireClientIdentity,
-  validate({ params: clubIdParams, body: reportBody }),
-  reportController.reportClub,
 );

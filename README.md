@@ -68,7 +68,9 @@ Tam liste ve açıklamalar [`.env.example`](.env.example) dosyasında.
 | `ADMIN_KEY` | sahte değer | En az 32 karakter; eski ad `ADMIN_API_KEY` de okunur |
 | `CORS_ORIGIN` | `*` | Virgülle ayrılmış origin listesi |
 | `RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX` / `RATE_LIMIT_WRITE_MAX` | `60000` / `300` / `60` | Genel istek sınırı |
-| `ADMIN_RATE_LIMIT_WINDOW_MS` / `ADMIN_RATE_LIMIT_MAX` | `900000` / `5` | Başarısız yönetici denemesi sınırı (IP başına) |
+| `ADMIN_RATE_LIMIT_WINDOW_MS` / `ADMIN_RATE_LIMIT_MAX` | `900000` / `5` | Başarısız yönetici denemesi sınırı (`ip + HMAC(X-Client-Token)` başına; token yoksa `ip:anon`) |
+| `ADMIN_IP_RATE_LIMIT_MAX` | `50` | Geniş emniyet katmanı: aynı pencerede IP başına başarısız yönetici denemesi (token döndürmeye karşı) |
+| `REPORT_RATE_LIMIT_WINDOW_MS` / `REPORT_RATE_LIMIT_MAX` | `3600000` / `10` | `POST /reports` sınırı: istemci başına saatte 10 bildirim (testte kapalı) |
 
 ## Klasör yapısı
 
@@ -104,13 +106,15 @@ docs/api-contract.md   Android ile ortak API sözleşmesi
 | İhtiyaçlar | `GET /needs`, `GET /needs/:id`, `POST /needs`, `POST`·`DELETE /needs/:id/support`, `PATCH /needs/:id/status` | Okuma: token opsiyonel · yazma: `X-Client-Token`; durum yalnızca sahip |
 | Kulüpler | `GET /clubs`, `GET /clubs/:id`, `POST /clubs`, `PATCH`·`DELETE /clubs/:id` | Düzenleme/silme yalnızca sahip |
 | Etkinlikler | `GET /events`, `GET /events/:id`, `POST /events`, `PATCH`·`DELETE /events/:id`, `POST`·`DELETE /events/:id/attendance` | Ekleme/düzenleme/silme yalnızca kulüp sahibi |
-| Bildir | `POST /needs/:id/report`, `POST /clubs/:id/report`, `POST /events/:id/report` | `X-Client-Token`; gövde yalnızca `{ "reason" }`, `204` |
-| Yönetici | `POST /admin/session`, `GET /admin/pending`, `PATCH /admin/clubs\|events/:id/verify`, `DELETE /admin/needs\|clubs\|events/:id`, `GET /admin/reports`, `DELETE /admin/reports/:targetType/:targetId` | `X-Admin-Key` |
+| Bildir | `POST /reports` | `X-Client-Token`; gövde `{ targetType, targetId?, reason, description }`, `201 { id, createdAtMillis }` |
+| Yönetici | `POST /admin/session`, `GET /admin/pending`, `PATCH /admin/clubs\|events/:id/verify`, `DELETE /admin/needs\|clubs\|events/:id`, `GET /admin/reports`, `PATCH /admin/reports/:id/resolve` | `X-Admin-Key` |
 | Sağlık | `GET /health` | — |
 
 - `POST .../support` ve `POST .../attendance` **toggle**'dır; kesin geri alma için `DELETE` (idempotent).
 - Uygulamadan eklenen veya düzenlenen kulüp/etkinlik yönetici onaylayana kadar `isVerified: false` döner.
-- Bildirim içeriği gizlemez; yönetici `GET /admin/reports` ile görür, ya bildirimleri reddeder ya da içeriği kaldırır.
+- Bildir: `targetType` = `NEED`/`CLUB`/`EVENT` (sebep `INAPPROPRIATE`, `PERSONAL_INFO`, `MISLEADING`, `SPAM`, `OTHER`) veya `APP` (sebep `BUG`, `OTHER`; `targetId` yok). `description` 10–300 karakter, PII taranır. Kendi içeriği → `403 CANNOT_REPORT_OWN`; aynı içerik için açık bildirim varken → `409 ALREADY_REPORTED`.
+- Bildirim içeriği gizlemez. Yönetici `GET /admin/reports` ile açık bildirimleri görür (bildiren/yazar yalnızca `#A7F3K2` gibi geri döndürülemez takma kodlarla); `PATCH /admin/reports/:id/resolve` ile çözer ya da içeriği kaldırır. Yönetici silmesi içeriğin açık bildirimlerini `RESOLVED` yapar; sahibin kendi silmesi bildirimlere dokunmaz. Bildirimler hiç silinmez.
+- Yönetici uçlarında iki katmanlı kaba kuvvet koruması vardır: `adminIpLimiter` (IP) → `adminLimiter` (IP + token özeti); yalnızca başarısız denemeler sayılır.
 
 ## Testler
 

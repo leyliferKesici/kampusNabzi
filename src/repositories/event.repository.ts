@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type Event } from "@prisma/client";
 import { prisma } from "../db/prisma";
-import { deleteForTarget } from "./report.repository";
+import { resolveOpenForTargets } from "./report.repository";
 
 export interface EventEntity {
   id: string;
@@ -195,19 +195,11 @@ export async function removeAttendance(
 }
 
 export async function setVerified(id: string, isVerified: boolean): Promise<EventEntity | null> {
-  try {
-    const row = await prisma.event.update({
-      where: { id },
-      data: { isVerified },
-      include: eventInclude(),
-    });
-    return toEntity(row);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-      return null;
-    }
-    throw error;
-  }
+  // updateMany: kayıt yoksa P2025 fırlatıp Prisma error log'una düşmek yerine count=0 döner.
+  const { count } = await prisma.event.updateMany({ where: { id }, data: { isVerified } });
+  if (count === 0) return null;
+  const row = await prisma.event.findUnique({ where: { id }, include: eventInclude() });
+  return row ? toEntity(row) : null;
 }
 
 /**
@@ -240,11 +232,20 @@ export async function update(
   }
 }
 
-/** Etkinliği siler (katılımlar Cascade ile gider; `Report` kayıtları aynı transaction'da temizlenir). Yoksa `false`. */
+/**
+ * Sahibin kendi silmesi: etkinlik silinir (katılımlar Cascade ile); `Report` kayıtlarına DOKUNULMAZ
+ * (açık kalır, admin `targetTitle=null` ile görür). Yoksa `false`.
+ */
 export async function remove(id: string): Promise<boolean> {
+  const result = await prisma.event.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
+/** Admin silmesi: etkinlik silinir; OPEN bildirimleri aynı transaction'da RESOLVED yapılır (silinmez). Yoksa `false`. */
+export async function removeAsAdmin(id: string): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     const result = await tx.event.deleteMany({ where: { id } });
-    await deleteForTarget("EVENT", id, tx);
+    await resolveOpenForTargets("EVENT", [id], tx);
     return result.count > 0;
   });
 }
@@ -299,6 +300,7 @@ export const eventRepository = {
   create,
   update,
   remove,
+  removeAsAdmin,
   addAttendance,
   removeAttendance,
   toggleAttendance,

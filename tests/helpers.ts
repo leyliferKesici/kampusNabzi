@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import request from "supertest";
 import type { Express } from "express";
 import { createApp } from "../src/app";
@@ -109,4 +110,30 @@ export async function createEventAs(
     throw new Error(`createEventAs beklenmeyen durum: ${res.status} ${JSON.stringify(res.body)}`);
   }
   return res.body as Record<string, unknown> & { id: string };
+}
+
+const RFC4648 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** Bağımsız RFC 4648 base32 kodlayıcı (padding yok) — pseudonym doğrulaması için. */
+export function base32(buf: Uint8Array): string {
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (const byte of buf) {
+    value = ((value << 8) | byte) & 0xffff;
+    bits += 8;
+    while (bits >= 5) {
+      out += RFC4648[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += RFC4648[(value << (5 - bits)) & 31];
+  return out;
+}
+
+/** Bildir v2 §1 takma kod formülünün bağımsız referans hesabı. */
+export function expectedPseudonym(hash: string): string {
+  const pepper = process.env["SERVER_PEPPER"] ?? "";
+  const mac = createHmac("sha256", pepper).update(`pseudonym:${hash}`).digest();
+  return `#${base32(mac).slice(0, 6).toUpperCase()}`;
 }

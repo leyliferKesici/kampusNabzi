@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type Club, type ClubLink } from "@prisma/client";
 import { prisma } from "../db/prisma";
-import { deleteForTarget, deleteForTargets } from "./report.repository";
+import { resolveOpenForTargets } from "./report.repository";
 import {
   CLUB_CATEGORIES,
   CLUB_LINK_TYPES,
@@ -113,19 +113,11 @@ export async function create(input: {
 }
 
 export async function setVerified(id: string, isVerified: boolean): Promise<ClubEntity | null> {
-  try {
-    const row = await prisma.club.update({
-      where: { id },
-      data: { isVerified },
-      include: clubInclude,
-    });
-    return toEntity(row);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-      return null;
-    }
-    throw error;
-  }
+  // updateMany: kayıt yoksa P2025 fırlatıp Prisma error log'una düşmek yerine count=0 döner.
+  const { count } = await prisma.club.updateMany({ where: { id }, data: { isVerified } });
+  if (count === 0) return null;
+  const row = await prisma.club.findUnique({ where: { id }, include: clubInclude });
+  return row ? toEntity(row) : null;
 }
 
 function isRetryableConflict(error: unknown): boolean {
@@ -187,18 +179,34 @@ export async function update(
   }
 }
 
-/**
- * Kulübü siler (linkler ve etkinlikler onDelete: Cascade ile gider). Kulübün ve etkinliklerinin
- * polimorfik `Report` kayıtları aynı transaction'da temizlenir. Yoksa `false`.
- */
-export async function remove(id: string): Promise<boolean> {
+async function removeClub(id: string, resolveReports: boolean): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
-    const events = await tx.event.findMany({ where: { clubId: id }, select: { id: true } });
+    const events = resolveReports
+      ? await tx.event.findMany({ where: { clubId: id }, select: { id: true } })
+      : [];
     const result = await tx.club.deleteMany({ where: { id } });
-    await deleteForTarget("CLUB", id, tx);
-    await deleteForTargets("EVENT", events.map((e) => e.id), tx);
+    if (resolveReports) {
+      await resolveOpenForTargets("CLUB", [id], tx);
+      await resolveOpenForTargets("EVENT", events.map((e) => e.id), tx);
+    }
     return result.count > 0;
   });
+}
+
+/**
+ * Sahibin kendi silmesi: kulüp (linkler/etkinlikler Cascade ile) silinir; `Report` kayıtlarına
+ * DOKUNULMAZ (açık kalır, admin `targetTitle=null` ile görür). Yoksa `false`.
+ */
+export async function remove(id: string): Promise<boolean> {
+  return removeClub(id, false);
+}
+
+/**
+ * Admin silmesi: kulüp silinir; kulübün VE etkinliklerinin OPEN bildirimleri aynı transaction'da
+ * RESOLVED yapılır (silinmez). Yoksa `false`.
+ */
+export async function removeAsAdmin(id: string): Promise<boolean> {
+  return removeClub(id, true);
 }
 
 export const clubRepository = {
@@ -208,5 +216,6 @@ export const clubRepository = {
   create,
   update,
   remove,
+  removeAsAdmin,
   setVerified,
 };

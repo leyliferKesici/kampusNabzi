@@ -1,18 +1,35 @@
 import type { ReportReason, ReportTargetType } from "../schemas/report.schema";
 
-/** Yönetici bildirim özeti: hedef başına tek satır. Öğrenci yanıtlarında ASLA yer almaz. */
-export interface ReportSummaryDto {
-  targetType: ReportTargetType;
-  targetId: string;
-  /** NEED → title, CLUB → name, EVENT → title */
-  title: string;
-  reportCount: number;
-  /** Sebep başına adet; yalnızca en az 1 bildirimi olan sebepler yer alır. */
-  reasons: Partial<Record<ReportReason, number>>;
-  lastReportedAtMillis: number;
+/** POST /api/v1/reports yanıtı (201). */
+export interface CreateReportResponse {
+  id: string;
+  createdAtMillis: number;
 }
 
-/** GET /api/v1/admin/reports */
+/**
+ * Yönetici bildirim satırı. Ham clientHash/ownerHash HİÇBİR alanda yer almaz;
+ * kişiler yalnızca takma kodla (`#A7F3K2`) görünür. Öğrenci yanıtlarında ASLA yer almaz.
+ */
+export interface ReportDto {
+  id: string;
+  targetType: ReportTargetType;
+  /** APP bildirimlerinde null. */
+  targetId: string | null;
+  /** NEED → title, CLUB → name, EVENT → title; içerik silindiyse veya APP ise null. */
+  targetTitle: string | null;
+  reason: ReportReason;
+  description: string;
+  reporterCode: string;
+  /** Bu reporterHash'in TOPLAM bildirim sayısı (tüm durumlar). */
+  reporterReportCount: number;
+  /** Resmi/sahipsiz içerik ve APP'de null. */
+  authorCode: string | null;
+  /** Bu authorHash hakkındaki TOPLAM bildirim sayısı (tüm durumlar); authorHash null ise 0. */
+  authorReportedCount: number;
+  createdAtMillis: number;
+}
+
+/** GET /api/v1/admin/reports (yalnızca OPEN, createdAtMillis DESC). */
 export interface AdminReportListResponse {
-  items: ReportSummaryDto[];
+  items: ReportDto[];
 }

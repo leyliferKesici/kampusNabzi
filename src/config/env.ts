@@ -33,8 +33,14 @@ export const EnvSchema = z
     ),
     /** Yönetici girişi başarısız deneme penceresi (ms). Varsayılan 15 dk. */
     ADMIN_RATE_LIMIT_WINDOW_MS: positiveInt(900_000),
-    /** Pencere başına IP başına izin verilen BAŞARISIZ yönetici girişi sayısı. */
+    /** Pencere başına `ip:istemciÖzeti` başına izin verilen BAŞARISIZ yönetici girişi sayısı. */
     ADMIN_RATE_LIMIT_MAX: positiveInt(5),
+    /** IP bazlı geniş emniyet: pencere başına IP başına izin verilen BAŞARISIZ yönetici denemesi (token döndürerek kaba kuvveti engeller). */
+    ADMIN_IP_RATE_LIMIT_MAX: positiveInt(50),
+    /** Bildirim ("Bildir") sınırı penceresi (ms). Varsayılan 1 saat. */
+    REPORT_RATE_LIMIT_WINDOW_MS: positiveInt(3_600_000),
+    /** Pencere başına istemci başına izin verilen bildirim sayısı. */
+    REPORT_RATE_LIMIT_MAX: positiveInt(10),
     /** "*" veya virgülle ayrılmış origin listesi. */
     CORS_ORIGIN: z.string().min(1).default("*"),
     RATE_LIMIT_WINDOW_MS: positiveInt(60_000),
