@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubEvent
 import bilecik.kampusnabzi.data.model.Need
+import bilecik.kampusnabzi.data.remote.ApiException
 import bilecik.kampusnabzi.data.repository.AdminRepository
 import bilecik.kampusnabzi.data.repository.ClubRepository
 import bilecik.kampusnabzi.data.repository.NeedRepository
@@ -32,6 +33,8 @@ data class AdminUiState(
     /** İşlemi süren içerikler; butonları kapatmak için. */
     val busyIds: Set<String> = emptySet(),
     val hasError: Boolean = false,
+    /** Sunucunun mesajı (ör. çok fazla başarısız deneme); yoksa genel hata mesajı gösterilir. */
+    val errorMessage: String? = null,
 ) {
     val canSignIn: Boolean get() = key.isNotBlank() && !isSigningIn
 }
@@ -43,6 +46,7 @@ private data class FormState(
     val isWrongKey: Boolean = false,
     val busyIds: Set<String> = emptySet(),
     val hasError: Boolean = false,
+    val errorMessage: String? = null,
 )
 
 class AdminViewModel(
@@ -71,6 +75,7 @@ class AdminViewModel(
             needs = needList.sortedByDescending { it.createdAtMillis },
             busyIds = form.busyIds,
             hasError = form.hasError,
+            errorMessage = form.errorMessage,
         )
     }.stateIn(
         viewModelScope,
@@ -94,7 +99,9 @@ class AdminViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                form.update { it.copy(isSigningIn = false, hasError = true) }
+                form.update {
+                    it.copy(isSigningIn = false, hasError = true, errorMessage = (e as? ApiException)?.message)
+                }
             }
         }
     }
@@ -112,7 +119,7 @@ class AdminViewModel(
     fun removeNeed(id: String) = runAction(id) { admin.removeNeed(id) }
 
     fun errorShown() {
-        form.update { it.copy(hasError = false) }
+        form.update { it.copy(hasError = false, errorMessage = null) }
     }
 
     private fun runAction(id: String, action: suspend () -> Unit) {

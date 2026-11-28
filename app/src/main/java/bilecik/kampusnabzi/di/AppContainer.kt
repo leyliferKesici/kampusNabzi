@@ -5,8 +5,13 @@ import bilecik.kampusnabzi.BuildConfig
 import bilecik.kampusnabzi.data.fake.FakeAdminRepository
 import bilecik.kampusnabzi.data.fake.FakeClubRepository
 import bilecik.kampusnabzi.data.fake.FakeNeedRepository
+import bilecik.kampusnabzi.data.remote.AdminApi
 import bilecik.kampusnabzi.data.remote.ApiFactory
 import bilecik.kampusnabzi.data.remote.ClientTokenProvider
+import bilecik.kampusnabzi.data.remote.ClubApi
+import bilecik.kampusnabzi.data.remote.NeedApi
+import bilecik.kampusnabzi.data.remote.RemoteAdminRepository
+import bilecik.kampusnabzi.data.remote.RemoteClubRepository
 import bilecik.kampusnabzi.data.remote.RemoteNeedRepository
 import bilecik.kampusnabzi.data.repository.AdminRepository
 import bilecik.kampusnabzi.data.repository.ClubRepository
@@ -15,23 +20,30 @@ import bilecik.kampusnabzi.data.repository.NeedRepository
 /**
  * Uygulama genelinde paylaşılan nesneler.
  *
- * `local.properties` içinde `api.baseUrl` tanımlıysa ihtiyaçlar backend'den gelir,
- * tanımlı değilse örnek verilerle çalışılır. Kulüplerin ve yönetici işlemlerinin
- * backend karşılığı henüz yok.
+ * `local.properties` içinde `api.baseUrl` tanımlıysa ihtiyaçlar, kulüpler, etkinlikler ve
+ * yönetici işlemleri backend'den gelir; tanımlı değilse hepsi örnek verilerle cihazda çalışır.
  */
 class AppContainer(context: Context) {
 
-    private val fakeNeedRepository: FakeNeedRepository? =
-        if (BuildConfig.API_BASE_URL.isBlank()) FakeNeedRepository() else null
+    val needRepository: NeedRepository
+    val clubRepository: ClubRepository
+    val adminRepository: AdminRepository
 
-    val needRepository: NeedRepository = fakeNeedRepository ?: run {
-        val prefs = context.getSharedPreferences("kampus_nabzi", Context.MODE_PRIVATE)
-        RemoteNeedRepository(ApiFactory.needApi(BuildConfig.API_BASE_URL, ClientTokenProvider(prefs)))
+    init {
+        if (BuildConfig.API_BASE_URL.isBlank()) {
+            val needs = FakeNeedRepository()
+            val clubs = FakeClubRepository()
+            needRepository = needs
+            clubRepository = clubs
+            adminRepository = FakeAdminRepository(clubs, needs)
+        } else {
+            val prefs = context.getSharedPreferences("kampus_nabzi", Context.MODE_PRIVATE)
+            val retrofit = ApiFactory.retrofit(BuildConfig.API_BASE_URL, ClientTokenProvider(prefs))
+            val needs = RemoteNeedRepository(retrofit.create(NeedApi::class.java))
+            val clubs = RemoteClubRepository(retrofit.create(ClubApi::class.java))
+            needRepository = needs
+            clubRepository = clubs
+            adminRepository = RemoteAdminRepository(retrofit.create(AdminApi::class.java), clubs, needs)
+        }
     }
-
-    private val fakeClubRepository = FakeClubRepository()
-
-    val clubRepository: ClubRepository = fakeClubRepository
-
-    val adminRepository: AdminRepository = FakeAdminRepository(fakeClubRepository, fakeNeedRepository)
 }

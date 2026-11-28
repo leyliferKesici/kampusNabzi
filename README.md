@@ -12,7 +12,7 @@ Android uygulaması `frontend` dalında, backend (Node.js + Express) `backend` d
 
 ## 30 saniyede proje
 
-> Kampüsün Nabzı, öğrencilerin ihtiyaçlarını paylaşıp birbirine destek olduğu ve kulüp etkinliklerini takip ettiği bir uygulama. Android tarafında MVVM mimarisi kullandık: ekran yalnızca çiziyor, ViewModel işi yönetiyor, repository de verinin nereden geldiğini gizliyor. Bu sayede uygulama tek satır değişiklikle örnek veriden gerçek sunucuya geçebiliyor. En önemli ilkemiz gizlilik: hiçbir kişisel veri almıyoruz, kullanıcıyı yalnızca rastgele bir anonim anahtarla tanıyoruz ve kişisel bilgi içeren paylaşımları sunucu tarafında engelliyoruz. Renklerimiz üniversitenin kurumsal bordosundan geliyor ve 50 otomatik testle uygulamanın doğru çalıştığını sürekli kontrol ediyoruz.
+> Kampüsün Nabzı, öğrencilerin ihtiyaçlarını paylaşıp birbirine destek olduğu ve kulüp etkinliklerini takip ettiği bir uygulama. Android tarafında MVVM mimarisi kullandık: ekran yalnızca çiziyor, ViewModel işi yönetiyor, repository de verinin nereden geldiğini gizliyor. Bu sayede uygulama tek satır değişiklikle örnek veriden gerçek sunucuya geçebiliyor. En önemli ilkemiz gizlilik: hiçbir kişisel veri almıyoruz, kullanıcıyı yalnızca rastgele bir anonim anahtarla tanıyoruz ve kişisel bilgi içeren paylaşımları sunucu tarafında engelliyoruz. Renklerimiz üniversitenin kurumsal bordosundan geliyor ve 63 otomatik testle uygulamanın doğru çalıştığını sürekli kontrol ediyoruz.
 
 ## İçindekiler
 - [30 saniyede proje](#30-saniyede-proje)
@@ -63,7 +63,7 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 
 ### Yönetici paneli
 - **Giriş:** Ana ekranın üstündeki **"Kampüsün Nabzı"** yazısına uzun basılınca açılır; öğrenciler bu girişi görmez.
-- **Anahtar:** Yönetici anahtarı uygulamaya yazılmaz, yönetici girer. Cihaza kaydedilmez; uygulama kapanınca oturum kapanır. Örnek verilerle çalışırken deneme anahtarı `demo-admin`.
+- **Anahtar:** Yönetici anahtarı uygulamaya yazılmaz, yönetici girer. Cihaza kaydedilmez; uygulama kapanınca oturum kapanır. Backend'e bağlıyken anahtarı sunucu doğrular (`X-Admin-Key`); art arda yanlış denemeler sunucu tarafından geçici olarak engellenir. Örnek verilerle çalışırken deneme anahtarı `demo-admin`.
 - **Onay bekleyen kulüpler ve etkinlikler:** Onayla / Kaldır. Onaylanan içerikte "Doğrulanmamış" etiketi kalkar.
 - **İhtiyaç paylaşımları:** Uygunsuz paylaşım kaldırılabilir.
 - Kaldırmadan önce onay sorulur; kulüp kaldırılınca etkinlikleri de silinir.
@@ -73,9 +73,9 @@ Ana ekranın üstünde üç sekme vardır: **💬 İhtiyaçlar · 🎭 Kulüpler
 - Bir yere dokununca telefondaki harita uygulaması o yeri arar. Harita uygulaması yoksa tarayıcıda Google Haritalar açılır.
 - Uygulamaya harita kütüphanesi eklenmedi.
 
-> **İhtiyaçlar** backend'e bağlanabilir (bkz. [Backend'e bağlanma](#backende-bağlanma)). Backend adresi ayarlanmamışsa uygulama **örnek verilerle** çalışır; bu veriler bellekte tutulur ve uygulama kapanınca sıfırlanır. **Kulüpler ve etkinlikler** backend'de henüz olmadığı için şimdilik her zaman cihazda çalışır; uygulamadan eklenen kulüp ve etkinlikler uygulama kapanınca silinir.
+> **İhtiyaçlar, kulüpler, etkinlikler ve yönetici işlemleri** backend'e bağlıdır (bkz. [Backend'e bağlanma](#backende-bağlanma)). Backend adresi ayarlanmamışsa uygulama hepsinde **örnek verilerle** çalışır; bu veriler bellekte tutulur ve uygulama kapanınca sıfırlanır.
 >
-> Kampüs yer listesi şimdilik örnektir; gerçek bilgilerle doğrulanmalıdır. Yönetici işlemleri de backend'e eklenene kadar cihazda çalışır.
+> Kampüs yer listesi şimdilik örnektir; gerçek bilgilerle doğrulanmalıdır.
 
 ## Tasarım
 
@@ -147,7 +147,7 @@ app/src/main/java/bilecik/kampusnabzi/
 │  ├─ model/                  Need, NeedCategory, NeedStatus, Club, ClubEvent, CampusPlace
 │  ├─ repository/             NeedRepository, ClubRepository (arayüzler)
 │  ├─ fake/                   FakeNeedRepository, FakeClubRepository, FakeAdminRepository ve örnek veriler (SampleClubs, SampleEvents, SampleNeeds)
-│  ├─ remote/                 Backend bağlantısı: NeedApi, DTO'lar, RemoteNeedRepository, anonim istemci anahtarı
+│  ├─ remote/                 Backend bağlantısı: NeedApi, ClubApi, AdminApi, DTO'lar, Remote...Repository'ler, anonim istemci anahtarı
 │  └─ campus/                 CampusPlaces (harita yer listesi)
 └─ ui/
    ├─ theme/                  Bordo palet, tipografi, şekiller, durum ve üst şerit renkleri
@@ -197,7 +197,7 @@ Her bileşenin bir `@Preview`'ı vardır. Android Studio'da dosyayı açıp **Sp
 ```
 Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository / ClubRepository / AdminRepository (arayüzler)
                                                         ├─ Fake...Repository    (örnek veriler)
-                                                        └─ RemoteNeedRepository (backend, Retrofit)
+                                                        └─ Remote...Repository  (backend, Retrofit)
 ```
 
 - **Ekranlar ikiye ayrılır.** `XxxScreen` ViewModel'e bağlanır, `XxxContent` yalnızca durum (state) alır. Ön izlemeler `XxxContent` üzerinden çalışır.
@@ -209,22 +209,28 @@ Compose ekranı  →  ViewModel (StateFlow<UiState>)  →  NeedRepository / Club
 
 ## Backend entegrasyonu
 
-Endpoint ve JSON biçimlerinin asıl kaynağı `backend` dalındaki **`docs/api-contract.md`** dosyasıdır. Android tarafındaki DTO'lar (`data/remote/dto/NeedDtos.kt`) bu sözleşmeyle birebir aynı tutulur.
+Endpoint ve JSON biçimlerinin asıl kaynağı `backend` dalındaki **`docs/api-contract.md`** dosyasıdır. Android tarafındaki DTO'lar (`data/remote/dto/NeedDtos.kt`, `ClubDtos.kt`) bu sözleşmeyle birebir aynı tutulur.
 
 | Durum | Bölüm |
 |---|---|
 | ✅ Bağlı | İhtiyaçlar: listeleme, detay, oluşturma, destek ver / geri al, durum güncelleme |
-| ⏳ Backend'de yok | Kulüpler ve etkinlikler (şimdilik `FakeClubRepository`), yönetici işlemleri (şimdilik `FakeAdminRepository`) |
+| ✅ Bağlı | Kulüpler: listeleme, detay, ekleme, düzenleme, silme (`RemoteClubRepository`) |
+| ✅ Bağlı | Etkinlikler: listeleme, ekleme, düzenleme, silme, katılım aç / kapa |
+| ✅ Bağlı | Yönetici: anahtar doğrulama, kulüp / etkinlik onayı, kulüp / etkinlik / ihtiyaç kaldırma (`RemoteAdminRepository`, `X-Admin-Key`) |
+
+- Başkasının kulübünü düzenleme gibi yetkisiz işlemlerde sunucunun `403` yanıtı, repository arayüzünün beklediği hataya çevrilir (sözleşme §5.3).
+- Yönetici girişinde yanlış anahtar "Anahtar geçersiz", çok fazla deneme (`429`) ise sunucunun mesajıyla gösterilir.
 
 ### Backend'e bağlanma
 
 1. Backend'i çalıştır (`backend` dalındaki README'de anlatılıyor; varsayılan port 3000).
 2. Proje kökündeki `local.properties` dosyasına backend adresini ekle:
    ```properties
-   api.baseUrl=http://10.0.2.2:3000/
+   api.baseUrl=http://localhost:3000/
    ```
-   - **Emülatör** bilgisayardaki sunucuya `10.0.2.2` adresinden ulaşır.
-   - **Gerçek telefon** için bilgisayarın yerel IP adresini yaz (ör. `http://192.168.1.20:3000/`) ve bu adresi `app/src/debug/res/xml/network_security_config.xml` dosyasına ekle.
+   - **Emülatör:** `adb reverse tcp:3000 tcp:3000` komutunu çalıştır; emülatör bilgisayardaki sunucuya `localhost` üzerinden ulaşır.
+   - **Neden `10.0.2.2` değil?** Android 17 (API 37), uygulamaların izinsiz olarak yerel ağ adreslerine (`10.x`, `192.168.x`) bağlanmasını engeller; `10.0.2.2` ile istekler zaman aşımına uğrar. `adb reverse` ile `localhost` bu kurala takılmaz. İnternetteki (HTTPS) bir sunucu bu kuraldan etkilenmez.
+   - **Gerçek telefon:** Telefonu USB ile bağlayıp aynı `adb reverse` komutunu kullan. Wi-Fi üzerinden yerel IP ile bağlanmak Android 17'de yukarıdaki kural nedeniyle çalışmaz.
    - Satır yoksa veya boşsa uygulama örnek verilerle çalışır.
 3. Uygulamayı yeniden derle (`local.properties` derleme sırasında okunur).
 
@@ -272,9 +278,11 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 | `CreateEventViewModelTest` | Yalnızca kendi kulüplerinin seçilebilmesi, geçmiş tarih engeli, etkinlik oluşturma, yer önerileri, başkasının kulübüne ekleme engeli |
 | `EditDeleteClubTest` | Düzenleme formlarının dolu açılması ve kaydetme, kulüp silinince etkinliklerin de silinmesi, etkinlik silme, başkasının kulübünü düzenleme/silme engeli |
 | `MonthCalendarTest` | Takvim ızgarası: günlerin doğru haftanın gününe düşmesi, ay başı ve sonu boşlukları |
+| `RemoteClubRepositoryTest` | Kulüp ve etkinlik yanıtlarının işlenmesi, gönderilen taslağın kırpılması, başkasının kulübünde `403`'ün hataya çevrilmesi, silinen kulübün etkinliklerinin de gitmesi, katılım aç / kapa, sözleşmedeki örnek JSON'ların okunması |
+| `RemoteAdminRepositoryTest` | Yanlış anahtar (`401`), doğru anahtar, çok fazla deneme (`429`) mesajı, onay ve kaldırmadan sonra listelerin güncellenmesi, girişsiz işlem engeli |
 | `AdminViewModelTest` | Yanlış anahtarla giriş engeli, doğru anahtarla giriş, onay bekleyenlerin listelenmesi, kulüp / etkinlik onaylama ve kaldırma, ihtiyaç kaldırma, girişsiz işlem engeli, çıkış |
 
-Toplam 50 test.
+Toplam 63 test.
 
 ## Gizlilik ilkeleri
 
@@ -323,8 +331,8 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Üniversitenin gerçek kulüp listesi (106 aktif kulüp)
 - [x] Yönetici paneli: kulüp / etkinlik onayı, içerik kaldırma (Android tarafı)
 - [x] Örnek etkinlikler
-- [ ] Kulüp ve etkinliklerin backend'e bağlanması
-- [ ] Yönetici işlemlerinin backend'e bağlanması
+- [x] Kulüp ve etkinliklerin backend'e bağlanması
+- [x] Yönetici işlemlerinin backend'e bağlanması
 - [ ] Kampüs yerlerini gerçek bilgilerle doğrulamak
 - [ ] Uygunsuz içerik için "Bildir" butonu
 - [ ] Kampüs haritası ve kampüs içi yol tarifi
@@ -334,8 +342,6 @@ Depoda `main` dışında iki çalışma dalı vardır:
 
 | Madde | Neden | Ne gerekiyor |
 |---|---|---|
-| **Kulüp ve etkinliklerin backend'e bağlanması** | Backend'de kulüp ve etkinlik endpoint'leri henüz yok. Android tarafı hazır: `ClubRepository` arayüzü tamam, şimdilik `FakeClubRepository` kullanılıyor. | Backend'e `Club`, `ClubLink`, `Event`, `EventAttendance` modelleri ve endpoint'leri eklenince `RemoteClubRepository` yazılacak. |
-| **Yönetici işlemlerinin backend'e bağlanması** | Yönetici paneli Android'de hazır ama onay sunucuda yapılmalı; telefonda yapılan onay yalnızca o cihazda geçerli ve güvenilir değil. Şimdilik `FakeAdminRepository` ve deneme anahtarı kullanılıyor. | Backend'de `ADMIN_KEY` ile korunan anahtar doğrulama, onay ve kaldırma endpoint'leri; ardından `RemoteAdminRepository`. Yöneticinin kim olacağına ekipçe karar verilmeli. |
 | **Kampüs yerlerini doğrulamak** | Harita yer listesi tahminidir; yanlış bilgi öğrencileri yanlış yere götürebilir. | Bina adları ve konumları (kampüsü bilen birinden). |
 | **"Bildir" butonu** | Backend veritabanında bildirim tablosu (`NeedReport`) var ama endpoint'i yok. Arayüz yapılsa bile bildirim hiçbir yere gitmez. | Backend'de `POST /api/v1/needs/:id/report` ve bildirimleri inceleyecek kişi. |
 | **Kampüs haritası ve yol tarifi** | Ekip kararıyla ertelendi. Ayrıca OpenStreetMap'te kampüs içi yaya yolu verisi çok eksik (yalnızca ~0,5 km kayıtlı) ve binaların çoğunun adı yok. | Harita teknolojisi seçimi (Google Maps için API anahtarı ve faturalandırma hesabı), bina adları ve eksik yürüyüş yollarının OpenStreetMap'e eklenmesi. |

@@ -71,6 +71,11 @@ class RemoteNeedRepository(
         }
     }
 
+    /** Yönetici ihtiyacı kaldırdıktan sonra önbellekten çıkarır (RemoteAdminRepository çağırır). */
+    internal fun onNeedRemoved(id: String) {
+        needs.update { list -> list.filterNot { it.id == id } }
+    }
+
     private fun upsert(need: Need) {
         needs.update { list ->
             if (list.any { it.id == need.id }) {

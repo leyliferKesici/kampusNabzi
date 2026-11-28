@@ -99,10 +99,10 @@ fun AdminContent(
 ) {
     var removeRequest by remember { mutableStateOf<RemoveRequest?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val errorMessage = stringResource(R.string.admin_error)
+    val defaultError = stringResource(R.string.admin_error)
     LaunchedEffect(state.hasError) {
         if (state.hasError) {
-            snackbarHostState.showSnackbar(errorMessage)
+            snackbarHostState.showSnackbar(state.errorMessage ?: defaultError)
             onErrorShown()
         }
     }
