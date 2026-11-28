@@ -34,7 +34,6 @@ model Need {
   updatedAtMillis BigInt
 
   supports        NeedSupport[]
-  reports         NeedReport[]
 
   @@index([status, createdAtMillis(sort: Desc)])
   @@index([category, status, createdAtMillis(sort: Desc)])
@@ -54,17 +53,23 @@ model NeedSupport {
   @@index([clientHash])
 }
 
-// v2 yol haritası: uygunsuz içerik bildirimi (henüz uç noktası yok)
-model NeedReport {
+/// İçerik bildirimi ("Bildir"). Polimorfik hedef (NEED | CLUB | EVENT) olduğu için FK yoktur;
+/// hedef silinince bildirimlerin temizliği repository katmanında (aynı transaction) yapılır.
+/// Zero-PII: serbest metin yok, yalnızca sabit sebep kodu + clientHash.
+model Report {
   id              String @id @default(uuid())
-  needId          String
+  /// NEED | CLUB | EVENT
+  targetType      String
+  targetId        String
+  /// HMAC-SHA256(SERVER_PEPPER, X-Client-Token) — ham token ASLA yazılmaz
   clientHash      String
+  /// SPAM | OFFENSIVE | PERSONAL_INFO | MISLEADING | OTHER
   reason          String
   createdAtMillis BigInt
 
-  need Need @relation(fields: [needId], references: [id], onDelete: Cascade)
-
-  @@unique([needId, clientHash])
+  // Bir istemci aynı içeriği bir kez bildirebilir (tekrarında sebep güncellenir)
+  @@unique([targetType, targetId, clientHash])
+  @@index([targetType, targetId])
 }
 
 model Club {

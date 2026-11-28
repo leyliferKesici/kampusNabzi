@@ -10,6 +10,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type Need } from "@prisma/client";
 import { prisma } from "../db/prisma";
+import { deleteForTarget } from "./report.repository";
 import {
   NEED_CATEGORIES,
   NEED_STATUSES,
@@ -221,10 +222,16 @@ export async function toggleSupport(needId: string, clientHash: string): Promise
   }
 }
 
-/** İhtiyacı siler (destek/bildirim kayıtları Cascade ile gider). Yoksa `false`. */
+/**
+ * İhtiyacı siler (destekler Cascade ile gider; polimorfik `Report` kayıtları aynı transaction'da
+ * temizlenir). Yoksa `false`.
+ */
 export async function remove(id: string): Promise<boolean> {
-  const result = await prisma.need.deleteMany({ where: { id } });
-  return result.count > 0;
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.need.deleteMany({ where: { id } });
+    await deleteForTarget("NEED", id, tx);
+    return result.count > 0;
+  });
 }
 
 /** Durum günceller. Varlık kontrolü service'tedir; kayıt yoksa Prisma P2025 fırlatır. */
@@ -254,7 +261,7 @@ export async function resetDatabase(): Promise<void> {
     prisma.event.deleteMany(),
     prisma.clubLink.deleteMany(),
     prisma.club.deleteMany(),
-    prisma.needReport.deleteMany(),
+    prisma.report.deleteMany(),
     prisma.needSupport.deleteMany(),
     prisma.need.deleteMany(),
   ]);

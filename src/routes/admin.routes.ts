@@ -1,9 +1,11 @@
 import { Router } from "express";
 import * as adminController from "../controllers/admin.controller";
+import * as reportController from "../controllers/report.controller";
 import { requireAdminAuth } from "../middlewares/adminAuth";
 import { adminLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
 import { adminIdParams, verifyBody } from "../schemas/admin.schema";
+import { adminReportTargetParams } from "../schemas/report.schema";
 
 export const adminRouter = Router();
 
@@ -52,4 +54,15 @@ adminRouter.delete(
   requireAdminAuth,
   validate({ params: adminIdParams }),
   adminController.deleteNeed,
+);
+
+// Bildirim yönetimi: özet liste (reportCount DESC) ve bildirimleri reddet/temizle (içerik kalır).
+adminRouter.get("/reports", adminLimiter, requireAdminAuth, reportController.listReports);
+
+adminRouter.delete(
+  "/reports/:targetType/:targetId",
+  adminLimiter,
+  requireAdminAuth,
+  validate({ params: adminReportTargetParams }),
+  reportController.dismissReports,
 );

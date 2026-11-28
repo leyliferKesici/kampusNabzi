@@ -4,11 +4,13 @@
 // Doğrulama sırası (api-contract): token (401) → Zod (400) → PII (422).
 import { Router } from "express";
 import * as needController from "../controllers/need.controller";
+import * as reportController from "../controllers/report.controller";
 import { optionalClientIdentity, requireClientIdentity } from "../middlewares/clientIdentity";
 import { piiGuard } from "../middlewares/piiGuard";
 import { readLimiter, writeLimiter } from "../middlewares/rateLimit";
 import { validate } from "../middlewares/validate";
 import { createNeedBody, listNeedsQuery, needIdParams, updateStatusBody } from "../schemas/need.schema";
+import { reportBody } from "../schemas/report.schema";
 
 export const needRouter = Router();
 
@@ -61,4 +63,13 @@ needRouter.patch(
   requireClientIdentity,
   validate({ params: needIdParams, body: updateStatusBody }),
   needController.updateStatus,
+);
+
+// "Bildir": sabit sebep kodu, serbest metin yok. 204; tekrar bildirim idempotent.
+needRouter.post(
+  "/:id/report",
+  writeLimiter,
+  requireClientIdentity,
+  validate({ params: needIdParams, body: reportBody }),
+  reportController.reportNeed,
 );

@@ -40,13 +40,15 @@ Android referansları (`frontend` dalı): `data/model/Need.kt` (`Need`, `NeedDra
 | `NeedStatus` | `OPEN`, `IN_PROGRESS`, `RESOLVED` |
 | `ClubCategory` | `TECHNOLOGY`, `SCIENCE`, `ARTS`, `CULTURE`, `SPORTS`, `SOCIAL` |
 | `ClubLinkType` | `INSTAGRAM`, `WHATSAPP` |
+| `ReportReason` | `SPAM`, `OFFENSIVE`, `PERSONAL_INFO`, `MISLEADING`, `OTHER` |
+| `ReportTargetType` | `NEED`, `CLUB`, `EVENT` |
 
 Listede olmayan veya küçük harfli değer (`academic`) → `400 VALIDATION_ERROR`.
 
 ### 1.3. Kayıt Kimliği (`:id`)
 
 - Yeni kayıtlar UUID v4 alır (`"3f2c...-..."`).
-- Seed kayıtları Android kimliklerini korur: ihtiyaçlar `SampleNeeds.kt` slug'ları (`kutuphane-24-saat`, `aksam-servisi`, ...), kulüpler `docs/kulupler.json` `id`'leri.
+- Seed kayıtları Android kimliklerini korur: ihtiyaçlar `SampleNeeds.kt` slug'ları (`kutuphane-24-saat`, `aksam-servisi`, ...), kulüpler `prisma/data/kulupler.json` (frontend `docs/kulupler.json` kopyası) `id`'leri.
 - Kabul edilen biçim: `^[A-Za-z0-9_-]{1,64}$`. Biçim dışı → `400 VALIDATION_ERROR`; biçim geçerli ama kayıt yok → `404 *_NOT_FOUND`.
 
 ---
@@ -119,7 +121,7 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 
 | Alan | JSON tipi | Kotlin | Kural |
 | :--- | :--- | :--- | :--- |
-| `id` | string | `String` | UUID v4 veya seed kimliği (`docs/kulupler.json`) |
+| `id` | string | `String` | UUID v4 veya seed kimliği (`prisma/data/kulupler.json` (frontend `docs/kulupler.json` kopyası)) |
 | `name` | string | `String` | Trim edilmiş, 3–60 (yalnızca API girdisinde doğrulanır) |
 | `description` | string | `String` | Trim edilmiş, 20–500 (API girdisi). **Seed kulüplerinde 500'den uzun olabilir** — Android gösterirken sınır uygulamamalı. |
 | `category` | string (enum) | `ClubCategory` | 6 değerden biri |
@@ -180,7 +182,43 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 { "ok": true }
 ```
 
-### 2.7. `ErrorResponse`
+### 2.7. `ReportRequest`, `ReportSummaryDto` & `AdminReportListResponse`
+
+İstek gövdesi (öğrenci bildirimi):
+
+```json
+{ "reason": "SPAM" }
+```
+
+Yönetici listesi (`GET /api/v1/admin/reports`):
+
+```json
+{
+  "items": [
+    {
+      "targetType": "NEED",
+      "targetId": "aksam-servisi",
+      "title": "Akşam servis seferleri artırılsın",
+      "reportCount": 3,
+      "reasons": { "SPAM": 2, "OFFENSIVE": 1 },
+      "lastReportedAtMillis": 1764316800000
+    }
+  ]
+}
+```
+
+| Alan | JSON tipi | Kotlin | Kural |
+| :--- | :--- | :--- | :--- |
+| `targetType` | string (enum) | `ReportTargetType` | `NEED`, `CLUB`, `EVENT` |
+| `targetId` | string | `String` | Bildirilen içeriğin kimliği |
+| `title` | string | `String` | `NEED` → ihtiyacın `title`'ı, `CLUB` → kulübün `name`'i, `EVENT` → etkinliğin `title`'ı |
+| `reportCount` | integer | `Int` | Bu içeriği bildiren farklı istemci sayısı (`>= 1`) |
+| `reasons` | object | `Map<String, Int>` | Sebep → adet. Yalnızca en az bir kez seçilmiş sebepler bulunur; adetlerin toplamı `reportCount`'a eşittir. |
+| `lastReportedAtMillis` | integer | `Long` | En son bildirimin zamanı, Unix epoch ms |
+
+Bildirimler **hiçbir öğrenci yanıtında** (`NeedDto`, `ClubDto`, `EventDto`) görünmez; bildirim sayısı da dönmez. Yalnızca yönetici görür. Yanıtta **asla** `clientHash` bulunmaz.
+
+### 2.8. `ErrorResponse`
 
 ```json
 {
@@ -227,9 +265,14 @@ Kategori/durum filtresinden **bağımsız**, tüm ihtiyaçların durum dağılı
 | 23 | `DELETE` | `/api/v1/admin/clubs/:id` | `X-Admin-Key` | Kulübü ve etkinliklerini kaldır (`removeClub(id)`) | `204` |
 | 24 | `DELETE` | `/api/v1/admin/events/:id` | `X-Admin-Key` | Etkinliği kaldır (`removeEvent(id)`) | `204` |
 | 25 | `DELETE` | `/api/v1/admin/needs/:id` | `X-Admin-Key` | Uygunsuz ihtiyacı kaldır (`removeNeed(id)`) | `204` |
+| 26 | `POST` | `/api/v1/needs/:id/report` | Token zorunlu | İhtiyacı bildir (`reportNeed(id, reason)`), idempotent | `204` (gövde yok) |
+| 27 | `POST` | `/api/v1/clubs/:id/report` | Token zorunlu | Kulübü bildir (`reportClub(id, reason)`), idempotent | `204` (gövde yok) |
+| 28 | `POST` | `/api/v1/events/:id/report` | Token zorunlu | Etkinliği bildir (`reportEvent(id, reason)`), idempotent | `204` (gövde yok) |
+| 29 | `GET` | `/api/v1/admin/reports` | `X-Admin-Key` | Bildirilen içerikler, en çok bildirilen önce (`listReports()`) | `200` `AdminReportListResponse` |
+| 30 | `DELETE` | `/api/v1/admin/reports/:targetType/:targetId` | `X-Admin-Key` | Bildirimleri reddet, içerik kalır (`dismissReports(type, id)`) | `204` |
 | — | `GET` | `/api/v1/health` | — | Sağlık kontrolü | `200` `{ "status": "ok", "db": "up" }` |
 
-**Yazma uçlarında middleware sırası:** `writeLimiter → requireClientIdentity (401) → validate/Zod (400) → piiGuard (422) → servis (404 → 403)`.
+**Yazma uçlarında middleware sırası:** `writeLimiter → requireClientIdentity (401) → validate/Zod (400) → piiGuard (422) → servis (404 → 403)`. Bildir uçlarında serbest metin olmadığı için `piiGuard` ve sahiplik kontrolü yoktur: `writeLimiter → requireClientIdentity (401) → validate (400) → servis (404)`.
 **Admin uçlarında:** `adminLimiter (429) → requireAdminAuth (401) → validate (400) → servis (404)`.
 
 > **Toggle vs. geri al (özet):** `POST .../support` ve `POST .../attendance` **toggle**'dır — aynı istek iki kez gönderilirse durum eski haline döner. Ağ kesintisinde yeniden deneme yapacaksanız önce `GET` ile güncel `isSupportedByMe` / `isAttending` değerini kontrol edin ya da kesin "geri al" için `DELETE` kullanın; `DELETE` idempotenttir (kaç kez çağrılırsa çağrılsın sonuç "destek/katılım yok"tur).
@@ -400,7 +443,7 @@ Content-Type: application/json
 #### 3.6.1. `GET /api/v1/clubs`
 
 Sorgu (Zod: `listClubsQuery`): `category` (`ClubCategory`, opsiyonel), `limit` (1–100), `offset` (>= 0). Sıralama `createdAtMillis DESC`.
-Veritabanı 106 seed kulübüyle gelir (`docs/kulupler.json`, aynı `id`'ler): `isVerified: true`, `isMine: false`, `memberCount: null`, `foundedTerm` dolu, `links` boş olabilir.
+Veritabanı 106 seed kulübüyle gelir (`prisma/data/kulupler.json` (frontend `docs/kulupler.json` kopyası), aynı `id`'ler): `isVerified: true`, `isMine: false`, `memberCount: null`, `foundedTerm` dolu, `links` boş olabilir.
 
 `200 OK` → `{ "items": ClubDto[] }`. Hatalar: `400` (geçersiz kategori), `429`, `500`.
 
@@ -452,7 +495,7 @@ Kontrol sırası: `401` → `400` → `422` → `404 CLUB_NOT_FOUND` → `403 FO
 
 #### 3.6.5. `DELETE /api/v1/clubs/:id` — Kotlin `deleteClub(id)`
 
-Gövde yok. Kulüp ve **tüm etkinlikleri (ve katılım kayıtları)** silinir. `204 No Content` (gövde yok).
+Gövde yok. Kulüp ve **tüm etkinlikleri (ve katılım kayıtları)** silinir; kulübün ve etkinliklerinin bildirimleri de silinir (bkz. 3.9). `204 No Content` (gövde yok).
 Kontrol sırası: `401` → `400` → `404 CLUB_NOT_FOUND` → `403 FORBIDDEN_NOT_OWNER` (seed kulüpleri dahil).
 
 #### 3.6.6. Link doğrulaması (Kotlin `ClubLinkType.accepts`)
@@ -520,7 +563,7 @@ Kontrol sırası: `401` → `400` → `422` → `404 EVENT_NOT_FOUND` → `403 F
 
 #### 3.7.5. `DELETE /api/v1/events/:id` — Kotlin `deleteEvent(id)`
 
-`204 No Content`. Kontrol sırası: `401` → `400` → `404 EVENT_NOT_FOUND` → `403 FORBIDDEN_NOT_OWNER`.
+`204 No Content`. Etkinliğin bildirimleri de silinir. Kontrol sırası: `401` → `400` → `404 EVENT_NOT_FOUND` → `403 FORBIDDEN_NOT_OWNER`.
 
 #### 3.7.6. Katılım Toggle / Geri Al — `POST` ve `DELETE /api/v1/events/:id/attendance`
 
@@ -566,11 +609,131 @@ Android eşlemesi: `200` → `signIn` `true` döner; `401` → `false`; `429` �
 - **`GET /api/v1/admin/pending`**: `isVerified = false` olan kulüp ve etkinlikler → `{ clubs: ClubDto[], events: EventDto[] }`.
 - **`PATCH /api/v1/admin/clubs/:id/verify`** (`verifyClub`): Gövde `{ "isVerified": true }` (opsiyonel, varsayılan `true`). `200` `ClubDto`; `404 CLUB_NOT_FOUND`.
 - **`PATCH /api/v1/admin/events/:id/verify`** (`verifyEvent`): Aynı gövde. `200` `EventDto`; `404 EVENT_NOT_FOUND`.
-- **`DELETE /api/v1/admin/clubs/:id`** (`removeClub`): Kulüp + tüm etkinlikleri silinir (seed kulüpleri dahil). `204`; yoksa `404 CLUB_NOT_FOUND`.
-- **`DELETE /api/v1/admin/events/:id`** (`removeEvent`): `204`; yoksa `404 EVENT_NOT_FOUND`.
-- **`DELETE /api/v1/admin/needs/:id`** (`removeNeed`): İhtiyaç ve destek kayıtları silinir. `204`; yoksa `404 NEED_NOT_FOUND`.
+- **`DELETE /api/v1/admin/clubs/:id`** (`removeClub`): Kulüp + tüm etkinlikleri silinir (seed kulüpleri dahil); kulübün ve etkinliklerinin bildirimleri de silinir. `204`; yoksa `404 CLUB_NOT_FOUND`.
+- **`DELETE /api/v1/admin/events/:id`** (`removeEvent`): Etkinlik ve bildirimleri silinir. `204`; yoksa `404 EVENT_NOT_FOUND`.
+- **`DELETE /api/v1/admin/needs/:id`** (`removeNeed`): İhtiyaç, destek kayıtları ve bildirimleri silinir. `204`; yoksa `404 NEED_NOT_FOUND`.
+- Bildirim yönetimi (`GET /admin/reports`, `DELETE /admin/reports/:targetType/:targetId`) için bkz. 3.9.
 
 Biçimsiz `:id` → `400 VALIDATION_ERROR`.
+
+### 3.9. Bildir (içerik şikâyeti)
+
+Öğrenci uygunsuz bir ihtiyacı, kulübü veya etkinliği yöneticiye bildirir. Kurallar:
+
+- **Serbest metin yok (Zero-PII):** Bildirim yalnızca sabit bir sebep kodu (`ReportReason`) taşır. Açıklama alanı yoktur; gövdede başka alan (ör. `note`) gelirse sessizce yok sayılır ve **saklanmaz**.
+- **Bir istemci, bir içerik, bir bildirim:** Aynı istemci aynı içeriği tekrar bildirirse hata dönmez; kayıt sayısı artmaz, yalnızca sebep güncellenir (idempotent). Kendi içeriğini bildirmek serbesttir.
+- **Otomatik gizleme yok:** Bildirim içeriği gizlemez veya değiştirmez; kararı yönetici verir. Android başarıda "Bildirildi" diye teşekkür gösterir.
+- **Görünmezlik:** Bildirimler hiçbir öğrenci yanıtında görünmez (sayı da dönmez).
+- **Kimlik:** Sunucu yalnızca `HMAC-SHA256(SERVER_PEPPER, X-Client-Token)` özetini (`clientHash`) saklar; ham token asla yazılmaz.
+- **Temizlik:** İçerik silinince (kulüp/etkinlik sahibinin `DELETE`'i veya yöneticinin `DELETE /admin/needs|clubs|events/:id`'si; kulüp silinince etkinliklerininki dahil) o içeriğin bildirimleri de silinir.
+
+#### 3.9.1. Bildir — `POST /api/v1/needs/:id/report`, `/clubs/:id/report`, `/events/:id/report`
+
+Zincir: `writeLimiter → requireClientIdentity → validate(params + body) → controller`.
+
+**Gövde** (Zod: `reportBody`, Kotlin `ReportRequest`)
+
+| Alan | Zorunlu | Kural |
+| :--- | :-: | :--- |
+| `reason` | Evet | `ReportReason`: `SPAM`, `OFFENSIVE` (hakaret/uygunsuz), `PERSONAL_INFO` (kişisel bilgi), `MISLEADING` (yanıltıcı), `OTHER` |
+
+```http
+POST /api/v1/needs/aksam-servisi/report
+X-Client-Token: c1a8e329-87c2-4a55-b441-5dfa14b0df14-2b7d...
+Content-Type: application/json
+
+{ "reason": "SPAM" }
+```
+
+```http
+204 No Content
+```
+
+İlk bildirim de tekrar bildirim de `204` döner (gövde yok). Aynı istemci daha sonra `{ "reason": "OFFENSIVE" }` gönderirse kayıt sayısı değişmez, sebep `OFFENSIVE` olur.
+
+```json
+400 Bad Request
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Gönderilen bilgiler geçersiz.",
+    "details": [ { "field": "reason", "message": "..." } ]
+  }
+}
+```
+
+```json
+404 Not Found
+{ "error": { "code": "NEED_NOT_FOUND", "message": "Bu ihtiyaç bulunamadı. Kaldırılmış olabilir." } }
+```
+
+| Uç | Hedef yoksa |
+| :--- | :--- |
+| `POST /api/v1/needs/:id/report` | `404 NEED_NOT_FOUND` |
+| `POST /api/v1/clubs/:id/report` | `404 CLUB_NOT_FOUND` |
+| `POST /api/v1/events/:id/report` | `404 EVENT_NOT_FOUND` |
+
+**Hatalar:** `400 VALIDATION_ERROR` (eksik / geçersiz / küçük harfli `reason`, biçimsiz id), `401 CLIENT_TOKEN_REQUIRED`, `404 *_NOT_FOUND`, `429 RATE_LIMITED`, `500`. Kontrol sırası: `401` → `400` → `404`.
+
+#### 3.9.2. Bildirilen içerikler — `GET /api/v1/admin/reports`
+
+Zincir: `adminLimiter → requireAdminAuth → controller`. Gövde ve sorgu parametresi yok.
+
+```http
+GET /api/v1/admin/reports
+X-Admin-Key: <yönetici anahtarı>
+```
+
+```json
+200 OK
+{
+  "items": [
+    {
+      "targetType": "NEED",
+      "targetId": "aksam-servisi",
+      "title": "Akşam servis seferleri artırılsın",
+      "reportCount": 3,
+      "reasons": { "SPAM": 2, "OFFENSIVE": 1 },
+      "lastReportedAtMillis": 1764316800000
+    },
+    {
+      "targetType": "CLUB",
+      "targetId": "9f2a1c40-6d3e-4b1a-9c2f-1a2b3c4d5e6f",
+      "title": "BŞEÜ Yazılım Topluluğu",
+      "reportCount": 1,
+      "reasons": { "MISLEADING": 1 },
+      "lastReportedAtMillis": 1764310000000
+    }
+  ]
+}
+```
+
+- İçerik başına tek satır (`ReportSummaryDto`, bkz. 2.7).
+- **Sıralama:** `reportCount DESC`; eşitlikte `lastReportedAtMillis DESC`.
+- Hedefi artık olmayan (yetim) bildirimler listelenmez. Bildirim yoksa `{ "items": [] }`.
+
+**Hatalar:** `401 ADMIN_AUTH_REQUIRED`, `429 RATE_LIMITED`, `500`.
+
+#### 3.9.3. Bildirimleri reddet — `DELETE /api/v1/admin/reports/:targetType/:targetId`
+
+Zincir: `adminLimiter → requireAdminAuth → validate(params) → controller`. Gövde yok.
+
+İçeriğin **tüm bildirimlerini** siler; **içerik yerinde kalır** (yönetici "sorun yok" dedi). Liste bir sonraki `GET`'te o içeriği göstermez.
+
+```http
+DELETE /api/v1/admin/reports/NEED/aksam-servisi
+X-Admin-Key: <yönetici anahtarı>
+```
+
+```http
+204 No Content
+```
+
+- `:targetType` = `NEED`, `CLUB` veya `EVENT` (büyük harf). Başka değer → `400 VALIDATION_ERROR`.
+- O içeriğe ait hiç bildirim yoksa da `204` döner (idempotent).
+- **İçeriği kaldırmak** için mevcut `DELETE /api/v1/admin/needs/:id`, `/admin/clubs/:id`, `/admin/events/:id` kullanılır; bunlar bildirimleri de temizler.
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 ADMIN_AUTH_REQUIRED`, `429 RATE_LIMITED`, `500`.
 
 ---
 
@@ -578,13 +741,13 @@ Biçimsiz `:id` → `400 VALIDATION_ERROR`.
 
 | HTTP | `code` | Ne zaman | Örnek `message` |
 | :-: | :--- | :--- | :--- |
-| 400 | `VALIDATION_ERROR` | Zod / link / tarih doğrulaması başarısız; bozuk JSON gövdesi | `Gönderilen bilgiler geçersiz.` (+ `details`) |
+| 400 | `VALIDATION_ERROR` | Zod / link / tarih doğrulaması başarısız (geçersiz `reason` veya admin `:targetType` dahil); bozuk JSON gövdesi | `Gönderilen bilgiler geçersiz.` (+ `details`) |
 | 401 | `CLIENT_TOKEN_REQUIRED` | Yazma isteğinde `X-Client-Token` yok / geçersiz | `İşlem için geçerli bir X-Client-Token başlığı gereklidir.` |
 | 401 | `ADMIN_AUTH_REQUIRED` | Admin isteğinde (`/admin/session` dahil) `X-Admin-Key` yok / hatalı | `Yönetici işlemi için geçerli bir X-Admin-Key başlığı gereklidir.` |
 | 403 | `FORBIDDEN_NOT_OWNER` | Sahip olmayan istemci: ihtiyaç durumu güncelleme; kulüp düzenleme/silme; etkinlik ekleme/düzenleme/silme (sahipsiz seed kulüpleri dahil) | `Yalnızca ihtiyacın sahibi durumunu değiştirebilir.` (bağlama göre değişebilir; Android `code`'a bakmalı) |
-| 404 | `NEED_NOT_FOUND` | `:id` ile ihtiyaç yok (admin silme dahil) | `Bu ihtiyaç bulunamadı. Kaldırılmış olabilir.` |
-| 404 | `CLUB_NOT_FOUND` | `:id` / `clubId` ile kulüp yok | `Bu kulüp bulunamadı. Kaldırılmış olabilir.` |
-| 404 | `EVENT_NOT_FOUND` | `:id` ile etkinlik yok | `Bu etkinlik bulunamadı. Kaldırılmış olabilir.` |
+| 404 | `NEED_NOT_FOUND` | `:id` ile ihtiyaç yok (admin silme ve bildir dahil) | `Bu ihtiyaç bulunamadı. Kaldırılmış olabilir.` |
+| 404 | `CLUB_NOT_FOUND` | `:id` / `clubId` ile kulüp yok (bildir dahil) | `Bu kulüp bulunamadı. Kaldırılmış olabilir.` |
+| 404 | `EVENT_NOT_FOUND` | `:id` ile etkinlik yok (bildir dahil) | `Bu etkinlik bulunamadı. Kaldırılmış olabilir.` |
 | 404 | `ROUTE_NOT_FOUND` | Tanımsız yol | `İstenen uç nokta bulunamadı.` |
 | 422 | `PII_DETECTED` | Metin alanlarında kişisel veri | (bkz. 3.3) |
 | 429 | `RATE_LIMITED` | Hız sınırı aşıldı (admin: çok fazla başarısız anahtar denemesi) | `Çok fazla istek gönderdin. Lütfen biraz bekleyip tekrar dene.` |
@@ -666,3 +829,75 @@ Biçimsiz `:id` → `400 VALIDATION_ERROR`.
 - Seed kulüplerinin açıklaması 500 karakteri aşabilir. Bir seed kulübü zaten düzenlenemez (sahibi yok → `403`), bu yüzden 500 sınırı Android'in düzenleme formunu etkilemez.
 - `memberCount` `ClubDraft`'ta yoktur; Android bu alanı göndermezse backend `null` kaydeder. Düzenleme (`PATCH`) sırasında da gönderilmezse `null` olur.
 - `EventDto.isMine` Android `ClubEvent`'te yoktur; düzenle/sil yetkisi Android'de `Club.isMine` üzerinden hesaplanabilir — ikisi de aynı kurala (kulüp sahibi) dayanır.
+
+### 5.4. Bildir — Kotlin önerisi
+
+Android'de henüz model yok; önerilen karşılıklar (kotlinx.serialization):
+
+```kotlin
+@Serializable
+enum class ReportReason { SPAM, OFFENSIVE, PERSONAL_INFO, MISLEADING, OTHER }
+
+@Serializable
+enum class ReportTargetType { NEED, CLUB, EVENT }
+
+@Serializable
+data class ReportRequest(val reason: ReportReason)
+
+@Serializable
+data class ReportSummaryDto(
+    val targetType: ReportTargetType,
+    val targetId: String,
+    val title: String,
+    val reportCount: Int,
+    val reasons: Map<String, Int>,   // anahtarlar ReportReason.name; ileride yeni sebep eklenirse bozulmaz
+    val lastReportedAtMillis: Long,
+)
+
+@Serializable
+data class AdminReportListResponse(val items: List<ReportSummaryDto>)
+```
+
+Retrofit imzaları (`X-Client-Token`'ı interceptor ekler; admin uçlarında `X-Admin-Key` mevcut admin akışındaki gibi eklenir):
+
+```kotlin
+interface ReportApi {
+    @POST("api/v1/needs/{id}/report")
+    suspend fun reportNeed(@Path("id") id: String, @Body body: ReportRequest): Response<Unit>
+
+    @POST("api/v1/clubs/{id}/report")
+    suspend fun reportClub(@Path("id") id: String, @Body body: ReportRequest): Response<Unit>
+
+    @POST("api/v1/events/{id}/report")
+    suspend fun reportEvent(@Path("id") id: String, @Body body: ReportRequest): Response<Unit>
+
+    @GET("api/v1/admin/reports")
+    suspend fun listReports(@Header("X-Admin-Key") adminKey: String): AdminReportListResponse
+
+    @DELETE("api/v1/admin/reports/{targetType}/{targetId}")
+    suspend fun dismissReports(
+        @Header("X-Admin-Key") adminKey: String,
+        @Path("targetType") targetType: ReportTargetType,  // enum name: NEED | CLUB | EVENT
+        @Path("targetId") targetId: String,
+    ): Response<Unit>
+}
+```
+
+Repository önerisi: `NeedRepository.reportNeed(id: String, reason: ReportReason)`, `ClubRepository.reportClub(id, reason)` / `reportEvent(id, reason)`, `AdminRepository.listReports(): List<ReportSummaryDto>` / `dismissReports(type, id)`. İçeriği kaldırmak için mevcut `removeNeed` / `removeClub` / `removeEvent` kullanılır.
+
+| Kotlin (Android) | Backend Zod / TS | Uç / JSON |
+| :--- | :--- | :--- |
+| `enum class ReportReason` (5) | `ReportReasonSchema` / `REPORT_REASONS` (`src/schemas/report.schema.ts`) | enum string |
+| `enum class ReportTargetType` (3) | `REPORT_TARGET_TYPES` | enum string |
+| `ReportRequest(reason)` | `reportBody` | `{reason}` |
+| `ReportSummaryDto` | `ReportSummaryDto` (`src/types/report.dto.ts`) | bkz. 2.7 |
+| `AdminReportListResponse` | `AdminReportListResponse` | `{items}` |
+| `reportNeed` / `reportClub` / `reportEvent` | `POST /api/v1/needs/:id/report`, `/clubs/:id/report`, `/events/:id/report` → `204` | |
+| `AdminRepository.listReports()` | `GET /api/v1/admin/reports` → `200` | |
+| `AdminRepository.dismissReports(type, id)` | `DELETE /api/v1/admin/reports/:targetType/:targetId` (`adminReportTargetParams`) → `204` | |
+
+Notlar:
+
+- `Response<Unit>`: `204` gövdesizdir; `response.isSuccessful` yeterlidir. `404` gelirse "Bu içerik kaldırılmış olabilir" gösterilip liste yenilenebilir.
+- Bildir butonuna tekrar basılması zararsızdır (idempotent). Sunucu "zaten bildirdin" bilgisini öğrenci uçlarında döndürmez; Android isterse bunu yerelde tutar.
+- Retrofit `@Path` ile enum'u `name` (`NEED`) olarak yazar; `toString()` override edilmemelidir.

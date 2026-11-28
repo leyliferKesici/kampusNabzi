@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type Club, type ClubLink } from "@prisma/client";
 import { prisma } from "../db/prisma";
+import { deleteForTarget, deleteForTargets } from "./report.repository";
 import {
   CLUB_CATEGORIES,
   CLUB_LINK_TYPES,
@@ -186,10 +187,18 @@ export async function update(
   }
 }
 
-/** Kulübü siler (linkler ve etkinlikler onDelete: Cascade ile gider). Yoksa `false`. */
+/**
+ * Kulübü siler (linkler ve etkinlikler onDelete: Cascade ile gider). Kulübün ve etkinliklerinin
+ * polimorfik `Report` kayıtları aynı transaction'da temizlenir. Yoksa `false`.
+ */
 export async function remove(id: string): Promise<boolean> {
-  const result = await prisma.club.deleteMany({ where: { id } });
-  return result.count > 0;
+  return prisma.$transaction(async (tx) => {
+    const events = await tx.event.findMany({ where: { clubId: id }, select: { id: true } });
+    const result = await tx.club.deleteMany({ where: { id } });
+    await deleteForTarget("CLUB", id, tx);
+    await deleteForTargets("EVENT", events.map((e) => e.id), tx);
+    return result.count > 0;
+  });
 }
 
 export const clubRepository = {

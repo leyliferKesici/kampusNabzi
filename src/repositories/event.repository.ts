@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type Event } from "@prisma/client";
 import { prisma } from "../db/prisma";
+import { deleteForTarget } from "./report.repository";
 
 export interface EventEntity {
   id: string;
@@ -239,10 +240,13 @@ export async function update(
   }
 }
 
-/** Etkinliği siler (katılımlar Cascade ile gider). Yoksa `false`. */
+/** Etkinliği siler (katılımlar Cascade ile gider; `Report` kayıtları aynı transaction'da temizlenir). Yoksa `false`. */
 export async function remove(id: string): Promise<boolean> {
-  const result = await prisma.event.deleteMany({ where: { id } });
-  return result.count > 0;
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.event.deleteMany({ where: { id } });
+    await deleteForTarget("EVENT", id, tx);
+    return result.count > 0;
+  });
 }
 
 async function toggleAttendanceTx(
