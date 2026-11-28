@@ -223,7 +223,7 @@ Endpoint ve JSON biçimlerinin asıl kaynağı `backend` dalındaki **`docs/api-
 | ✅ Bağlı | Kulüpler: listeleme, detay, ekleme, düzenleme, silme (`RemoteClubRepository`) |
 | ✅ Bağlı | Etkinlikler: listeleme, ekleme, düzenleme, silme, katılım aç / kapa |
 | ✅ Bağlı | Yönetici: anahtar doğrulama, kulüp / etkinlik onayı, kulüp / etkinlik / ihtiyaç kaldırma (`RemoteAdminRepository`, `X-Admin-Key`) |
-| ⏳ Backend bekleniyor | Bildirimler: `POST /api/v1/reports`, `GET /api/v1/admin/reports`, `PATCH /api/v1/admin/reports/:id/resolve`. Android tarafı (`RemoteReportRepository`, `ReportDtos.kt`) önerilen sözleşmeye göre hazır; backend eklenene kadar bildirimler yalnızca örnek verilerle çalışır |
+| ✅ Bağlı | Bildirimler: `POST /api/v1/reports`, `GET /api/v1/admin/reports`, `PATCH /api/v1/admin/reports/:id/resolve` (`RemoteReportRepository`, `ReportDtos.kt`). Sözleşmeyle birebir aynı; gerçek sunucuyla 32/32 kontrol geçti |
 
 - Başkasının kulübünü düzenleme gibi yetkisiz işlemlerde sunucunun `403` yanıtı, repository arayüzünün beklediği hataya çevrilir (sözleşme §5.3).
 - Yönetici girişinde yanlış anahtar "Anahtar geçersiz", çok fazla deneme (`429`) ise sunucunun mesajıyla gösterilir.
@@ -292,6 +292,50 @@ Kampüs yer listesi (`data/campus/CampusPlaces.kt`) sık değişmediği için uy
 
 Toplam 75 test.
 
+### Backend testleri (179 test)
+
+Backend'in kendi testleri `backend` dalında; `npm test` ile çalışır, hepsi geçiyor. Projede toplam 254 otomatik test var.
+
+| Test dosyası | Test | Neyi kontrol eder? |
+|---|:-:|---|
+| `needs.integration.test.ts` | 46 | İhtiyaç uç noktaları: listeleme, filtreleme, sıralama, oluşturma, destek, durum, sahiplik, istek sınırı |
+| `reports.integration.test.ts` | 37 | Bildir: hedef türleri, neden ile tür uyumu, kişisel bilgi, kendi içeriği, tekrar bildirme, yönetici listesi ve çözme |
+| `v2.clubs.events.admin.integration.test.ts` | 26 | 106 resmi kulüp, kulüp ve etkinlikte sahiplik, katılım, yönetici girişi ve silme, gizli özetlerin dönmemesi |
+| `piiGuard.test.ts` | 22 | Telefon numarası, e-posta ve kimlik / öğrenci numarası tespiti |
+| `linkValidator.test.ts` | 13 | Instagram ve WhatsApp link kuralları, `wa.me` reddi |
+| `pseudonym.test.ts` | 11 | Takma kodun biçimi, her seferinde aynı olması, geri çevrilememesi |
+| `clubs.events.admin.integration.test.ts` | 10 | Kulüp, etkinlik ve yönetici uç noktalarının temel akışları |
+| `rateLimitKeys.test.ts` | 6 | İstek sınırının IP ve anonim anahtarla birlikte tutulması |
+| `crypto.test.ts` | 4 | Anonim anahtarın tek yönlü özeti (HMAC-SHA256) |
+| `env.test.ts` | 4 | Ortam değişkenleri ve gizli değerlerin sızmaması |
+
+### Uçtan uca testler (gerçek backend ile)
+
+Otomatik testler sahte bir sunucuyla çalışır. Bunlara ek olarak `backend` dalındaki sunucu bilgisayarda geçici bir veritabanıyla çalıştırıldı ve uygulamanın gönderdiği isteklerin **aynısı** (aynı yol, `X-Client-Token` / `X-Admin-Key` başlıkları ve JSON gövdeleri) birden çok anonim kullanıcı taklit edilerek gönderildi.
+
+**1. Çok kullanıcılı test: 35/35 kontrol geçti.** Üç anonim öğrenci (A, B, C) ve bir yönetici:
+- Açılışta herkes aynı listeyi görüyor (106 kulüp, ihtiyaçlar ve özet sayılar); JSON'da Android'in beklediği bütün alanlar var.
+- A'nın eklediği kulübü B ve C görüyor ama düzenleyemiyor veya silemiyor (`403`); resmi kulüpleri kimse değiştiremiyor; token olmadan yazma yapılamıyor (`401`).
+- Telefon numaralı açıklama (`422`) ve `wa.me` linki (`400`) reddediliyor.
+- B, A'nın kulübüne etkinlik ekleyemiyor; geçmiş tarih reddediliyor. B ve C katılınca sayı herkeste 2, B vazgeçince 1; düzenlemede katılım korunuyor.
+- Farklı öğrencilerin destekleri doğru sayılıyor; "destek verdim" bilgisi kişiye özel.
+- Yönetici: yanlış anahtar `401`, doğru anahtar giriş; onaylanan kulüp herkeste onaylı; sahibi düzenleyince onay sıfırlanıyor; kaldırılan ihtiyaç ve etkinlik herkesten gidiyor; kulüp silinince etkinlikleri de gidiyor.
+- Art arda yanlış yönetici anahtarı denemeleri `429` ile engelleniyor.
+
+**2. Bildir testi: 32/32 kontrol geçti.**
+- İhtiyaç, kulüp, etkinlik ve uygulama hatası bildirimi `201` dönüyor; yanıt Android'in `CreateReportResponse` alanlarıyla aynı.
+- Aynı içeriği tekrar bildirmek `409 ALREADY_REPORTED` ("Bu içeriği zaten bildirdin…"), kendi içeriğini bildirmek `403 CANNOT_REPORT_OWN` dönüyor; bu Türkçe mesajlar uygulamada aynen gösteriliyor.
+- Uygulama hatası Android'in gönderdiği gibi `targetId: null` ile kabul ediliyor; uyumsuz neden (uygulama + spam) `400`, telefon numaralı açıklama `422`, olmayan içerik `404`, token'sız istek `401`.
+- Yönetici listesindeki her bildirim Android'in `ReportDto` alanlarına sahip ve en yeni önce sıralı. Takma kodlar `#` + 6 karakter; etkinliğin paylaşanı kulüp sahibiyle aynı kodu taşıyor; resmi kulüpte paylaşan yok; bildirim sayıları doğru.
+- Yanıtlarda ham kimlik özeti yok; öğrencilerin gördüğü yanıtlarda bildirim bilgisi yok.
+- Yok say / Çözüldü `204` (tekrar basınca da `204`); içerik kaldırılınca bildirimi listeden düşüyor; sahibi kulübü silince bildirim açık kalıyor ve başlık boş geliyor (uygulama bu durumda yalnızca "Yok say" gösteriyor); olmayan bildirim `404`, yanlış anahtar `401`.
+
+**3. Sunucuya ulaşılamayınca.** Emülatörde sunucu kapatıldı: uygulama çökmeden İhtiyaçlar ve Kulüpler sekmelerinde "Bir şeyler ters gitti" ekranı ve **Tekrar dene** butonu gösterdi; sunucu açılıp butona basılınca veriler yüklendi.
+
+**4. Emülatörde elle deneme.** İhtiyaç, kulüp, etkinlik, takvim, yönetici paneli ve Bildir akışları denendi.
+
+> Test sırasında öğrenilen: Android 17, uygulamaların yerel ağ adreslerine (`10.0.2.2`) izinsiz bağlanmasını engelliyor. Yerel testte `adb reverse` ile `localhost` kullanılmalı (bkz. [Backend'e bağlanma](#backende-bağlanma)).
+
 ## Gizlilik ilkeleri
 
 Uygulama **mümkün olan en az kişisel veriyle** çalışacak şekilde tasarlanmıştır:
@@ -343,7 +387,7 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Yönetici işlemlerinin backend'e bağlanması
 - [ ] Kampüs yerlerini gerçek bilgilerle doğrulamak
 - [x] "Bildir" butonu ve yöneticide bildirimler (Android tarafı)
-- [ ] Bildirimlerin backend'e bağlanması
+- [x] Bildirimlerin backend'e bağlanması
 - [ ] Kampüs haritası ve kampüs içi yol tarifi
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu)
 
@@ -352,6 +396,5 @@ Depoda `main` dışında iki çalışma dalı vardır:
 | Madde | Neden | Ne gerekiyor |
 |---|---|---|
 | **Kampüs yerlerini doğrulamak** | Harita yer listesi tahminidir; yanlış bilgi öğrencileri yanlış yere götürebilir. | Bina adları ve konumları (kampüsü bilen birinden). |
-| **Bildirimlerin backend'e bağlanması** | Bildir özelliği Android'de hazır ama backend'de bildirim uç noktaları henüz yok; backend'e bağlıyken bildirim gönderilemez. | Backend'de `Report` modeli, anonim takma kod ve `POST /api/v1/reports`, `GET /api/v1/admin/reports`, `PATCH /api/v1/admin/reports/:id/resolve` uç noktaları. |
 | **Kampüs haritası ve yol tarifi** | Ekip kararıyla ertelendi. Ayrıca OpenStreetMap'te kampüs içi yaya yolu verisi çok eksik (yalnızca ~0,5 km kayıtlı) ve binaların çoğunun adı yok. | Harita teknolojisi seçimi (Google Maps için API anahtarı ve faturalandırma hesabı), bina adları ve eksik yürüyüş yollarının OpenStreetMap'e eklenmesi. |
 | **Pomodoro ve birlikte çalışan öğrenci sayısı** | Ekip kararıyla şimdilik yapılmadı. "Seninle X kişi çalışıyor" sayacı için ayrıca backend'de gerçek zamanlı bir altyapı gerekiyor. | Pomodoro için yerleşim kararı; canlı sayaç için backend desteği. |
