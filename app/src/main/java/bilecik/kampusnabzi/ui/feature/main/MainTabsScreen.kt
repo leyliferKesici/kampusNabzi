@@ -1,6 +1,7 @@
 package bilecik.kampusnabzi.ui.feature.main
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -16,9 +17,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bilecik.kampusnabzi.R
@@ -34,9 +38,11 @@ enum class MainTab(@StringRes val labelRes: Int, val emoji: String) {
 /**
  * Uygulamanın ana ekranı: üstte bordo şerit ve sekmeler, altta kaydırılabilir sayfalar.
  * Sekme içerikleri dışarıdan verilir; bu ekran yalnızca yerleşimden sorumludur.
+ * Uygulama adına uzun basmak [onTitleLongPress]'i çağırır (gizli yönetici girişi).
  */
 @Composable
 fun MainTabsScreen(
+    onTitleLongPress: () -> Unit = {},
     tabContent: @Composable (tab: MainTab, modifier: Modifier) -> Unit,
 ) {
     val tabs = MainTab.entries
@@ -44,6 +50,7 @@ fun MainTabsScreen(
     val scope = rememberCoroutineScope()
     val barColor = KampusTheme.topBarColors.container
     val onBarColor = KampusTheme.topBarColors.content
+    val currentOnTitleLongPress by rememberUpdatedState(onTitleLongPress)
 
     Column(modifier = Modifier.fillMaxSize()) {
         Surface(color = barColor, contentColor = onBarColor) {
@@ -51,7 +58,9 @@ fun MainTabsScreen(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
+                    modifier = Modifier
+                        .padding(start = 20.dp, top = 12.dp, end = 20.dp)
+                        .pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnTitleLongPress() }) },
                 )
                 // Sekme çizgisi temanın ana rengini kullanır; bordo zeminde görünsün diye beyaz yapılır.
                 MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = onBarColor)) {

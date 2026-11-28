@@ -190,4 +190,26 @@
     <!-- Kulüp link türleri -->
     <string name="club_link_type_instagram">Instagram</string>
     <string name="club_link_type_whatsapp">WhatsApp</string>
+
+    <!-- Yönetici paneli -->
+    <string name="admin_title">Yönetici paneli</string>
+    <string name="admin_sign_in_title">Yönetici girişi</string>
+    <string name="admin_sign_in_message">Bu bölüm yalnızca kampüs yöneticileri içindir. Devam etmek için yönetici anahtarını gir.</string>
+    <string name="admin_key_label">Yönetici anahtarı</string>
+    <string name="admin_key_note">Anahtar cihaza kaydedilmez; uygulama kapanınca oturum kapanır.</string>
+    <string name="admin_wrong_key">Anahtar geçersiz.</string>
+    <string name="admin_sign_in">Giriş yap</string>
+    <string name="admin_sign_out">Çıkış</string>
+    <string name="admin_pending_clubs">Onay bekleyen kulüpler</string>
+    <string name="admin_pending_events">Onay bekleyen etkinlikler</string>
+    <string name="admin_needs">İhtiyaç paylaşımları</string>
+    <string name="admin_no_pending_clubs">Onay bekleyen kulüp yok.</string>
+    <string name="admin_no_pending_events">Onay bekleyen etkinlik yok.</string>
+    <string name="admin_no_needs">Paylaşılan ihtiyaç yok.</string>
+    <string name="admin_approve">Onayla</string>
+    <string name="admin_remove">Kaldır</string>
+    <string name="admin_remove_confirm_title">Kaldırılsın mı?</string>
+    <string name="admin_remove_confirm_message">\"%1$s\" kaldırılacak. Bu işlem geri alınamaz.</string>
+    <string name="admin_remove_club_confirm_message">\"%1$s\" ve tüm etkinlikleri kaldırılacak. Bu işlem geri alınamaz.</string>
+    <string name="admin_error">İşlem tamamlanamadı. Tekrar dene.</string>
 </resources>

@@ -24,3 +24,7 @@ data class ClubFormRoute(val clubId: String? = null)
  */
 @Serializable
 data class EventFormRoute(val clubId: String? = null, val eventId: String? = null)
+
+/** Yönetici paneli; ana ekrandaki uygulama adına uzun basınca açılır. */
+@Serializable
+data object AdminRoute

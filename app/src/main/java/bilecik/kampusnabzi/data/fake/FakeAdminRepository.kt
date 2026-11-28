@@ -1,0 +1,59 @@
+package bilecik.kampusnabzi.data.fake
+
+import bilecik.kampusnabzi.data.repository.AdminRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Backend hazır olana kadar bellekte çalışan yönetici repository'si. Anahtar olarak
+ * [DEMO_KEY] kabul edilir; gerçek anahtar backend'de durur, uygulamaya yazılmaz.
+ *
+ * İhtiyaçlar backend'den geliyorsa ([needs] `null`) ihtiyaç kaldırma, backend'e yönetici
+ * endpoint'i eklenene kadar çalışmaz.
+ */
+class FakeAdminRepository(
+    private val clubs: FakeClubRepository,
+    private val needs: FakeNeedRepository?,
+    private val latencyMillis: Long = 400,
+) : AdminRepository {
+
+    private val signedIn = MutableStateFlow(false)
+    override val isSignedIn: StateFlow<Boolean> = signedIn.asStateFlow()
+
+    override suspend fun signIn(key: String): Boolean {
+        delay(latencyMillis)
+        val valid = key.trim() == DEMO_KEY
+        signedIn.value = valid
+        return valid
+    }
+
+    override fun signOut() {
+        signedIn.value = false
+    }
+
+    override suspend fun verifyClub(id: String) = asAdmin { clubs.markClubVerified(id) }
+
+    override suspend fun removeClub(id: String) = asAdmin { clubs.removeClubByAdmin(id) }
+
+    override suspend fun verifyEvent(id: String) = asAdmin { clubs.markEventVerified(id) }
+
+    override suspend fun removeEvent(id: String) = asAdmin { clubs.removeEventByAdmin(id) }
+
+    override suspend fun removeNeed(id: String) = asAdmin {
+        checkNotNull(needs) { "İhtiyaç kaldırma için backend'de yönetici endpoint'i gerekiyor." }
+            .removeNeedByAdmin(id)
+    }
+
+    private suspend fun asAdmin(action: () -> Unit) {
+        check(signedIn.value) { "Bu işlem için yönetici girişi gerekli." }
+        delay(latencyMillis)
+        action()
+    }
+
+    companion object {
+        /** Yalnızca örnek veriyle çalışırken geçerli deneme anahtarı. */
+        const val DEMO_KEY = "demo-admin"
+    }
+}

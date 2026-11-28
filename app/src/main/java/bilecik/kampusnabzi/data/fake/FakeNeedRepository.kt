@@ -66,6 +66,12 @@ class FakeNeedRepository(
         }
     }
 
+    /** Yönetici işlemi: yalnızca FakeAdminRepository çağırır. */
+    fun removeNeedByAdmin(id: String) {
+        check(needs.value.any { it.id == id }) { "İhtiyaç bulunamadı." }
+        needs.update { list -> list.filterNot { it.id == id } }
+    }
+
     private fun updateNeed(id: String, transform: (Need) -> Need) {
         needs.update { list -> list.map { if (it.id == id) transform(it) else it } }
     }

@@ -15,7 +15,7 @@ import java.util.UUID
 /** Backend hazır olana kadar bellekte çalışan kulüp repository'si. */
 class FakeClubRepository(
     initialClubs: List<Club> = SampleClubs.clubs,
-    initialEvents: List<ClubEvent> = SampleClubs.createEvents(),
+    initialEvents: List<ClubEvent> = SampleEvents.create(),
     private val latencyMillis: Long = 600,
 ) : ClubRepository {
 
@@ -122,6 +122,35 @@ class FakeClubRepository(
         requireOwnClub(event.clubId)
         events.update { list -> list.filterNot { it.id == id } }
     }
+
+    // Yönetici işlemleri: yalnızca FakeAdminRepository çağırır, sahiplik kontrolü yapılmaz.
+
+    fun markClubVerified(id: String) {
+        requireClub(id)
+        clubs.update { list -> list.map { if (it.id == id) it.copy(isVerified = true) else it } }
+    }
+
+    fun removeClubByAdmin(id: String) {
+        requireClub(id)
+        clubs.update { list -> list.filterNot { it.id == id } }
+        events.update { list -> list.filterNot { it.clubId == id } }
+    }
+
+    fun markEventVerified(id: String) {
+        requireEvent(id)
+        events.update { list -> list.map { if (it.id == id) it.copy(isVerified = true) else it } }
+    }
+
+    fun removeEventByAdmin(id: String) {
+        requireEvent(id)
+        events.update { list -> list.filterNot { it.id == id } }
+    }
+
+    private fun requireClub(id: String) =
+        check(clubs.value.any { it.id == id }) { "Kulüp bulunamadı." }
+
+    private fun requireEvent(id: String) =
+        check(events.value.any { it.id == id }) { "Etkinlik bulunamadı." }
 
     private fun requireOwnClub(clubId: String): Club {
         val club = clubs.value.firstOrNull { it.id == clubId }

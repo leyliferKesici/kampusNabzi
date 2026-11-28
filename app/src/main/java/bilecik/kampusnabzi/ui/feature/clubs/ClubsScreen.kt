@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.data.fake.SampleClubs
+import bilecik.kampusnabzi.data.fake.SampleEvents
 import bilecik.kampusnabzi.ui.components.ClubCard
 import bilecik.kampusnabzi.ui.components.ErrorState
 import bilecik.kampusnabzi.ui.components.EventCard
@@ -283,7 +284,7 @@ private fun SectionTitle(
 @Composable
 private fun ClubsContentPreview() {
     val clubs = SampleClubs.clubs
-    val events = SampleClubs.createEvents().map { event ->
+    val events = SampleEvents.create().map { event ->
         ClubEventItem(event, clubs.first { it.id == event.clubId })
     }
     KampusNabziTheme {

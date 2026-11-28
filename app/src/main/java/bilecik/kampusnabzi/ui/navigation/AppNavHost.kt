@@ -7,6 +7,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import bilecik.kampusnabzi.di.AppContainer
+import bilecik.kampusnabzi.ui.feature.admin.AdminScreen
+import bilecik.kampusnabzi.ui.feature.admin.AdminViewModel
 import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailScreen
 import bilecik.kampusnabzi.ui.feature.clubs.ClubDetailViewModel
 import bilecik.kampusnabzi.ui.feature.clubs.ClubsScreen
@@ -34,7 +36,7 @@ fun AppNavHost(container: AppContainer) {
             // ViewModel'ler sekme sayfalarının dışında oluşturulur ki sekme değişince sıfırlanmasın.
             val homeViewModel = viewModel { HomeViewModel(container.needRepository) }
             val clubsViewModel = viewModel { ClubsViewModel(container.clubRepository) }
-            MainTabsScreen { tab, modifier ->
+            MainTabsScreen(onTitleLongPress = { navController.navigate(AdminRoute) }) { tab, modifier ->
                 when (tab) {
                     MainTab.NEEDS -> HomeScreen(
                         viewModel = homeViewModel,
@@ -52,6 +54,14 @@ fun AppNavHost(container: AppContainer) {
                     MainTab.MAP -> CampusMapScreen(modifier = modifier)
                 }
             }
+        }
+        composable<AdminRoute> {
+            AdminScreen(
+                viewModel = viewModel {
+                    AdminViewModel(container.adminRepository, container.clubRepository, container.needRepository)
+                },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable<CreateNeedRoute> {
             CreateNeedScreen(

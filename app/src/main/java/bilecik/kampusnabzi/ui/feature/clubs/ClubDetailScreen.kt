@@ -47,6 +47,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bilecik.kampusnabzi.R
 import bilecik.kampusnabzi.data.fake.SampleClubs
+import bilecik.kampusnabzi.data.fake.SampleEvents
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubLink
 import bilecik.kampusnabzi.ui.components.ClubAvatar
@@ -331,7 +332,7 @@ private fun ClubDetailContentPreview() {
             state = ClubDetailUiState(
                 isLoading = false,
                 club = club,
-                events = SampleClubs.createEvents().filter { it.clubId == club.id },
+                events = SampleEvents.create().filter { it.clubId == club.id },
             ),
             onBack = {},
             onToggleAttendance = {},

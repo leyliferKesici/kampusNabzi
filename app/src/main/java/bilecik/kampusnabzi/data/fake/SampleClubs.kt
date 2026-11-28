@@ -2,7 +2,6 @@ package bilecik.kampusnabzi.data.fake
 
 import bilecik.kampusnabzi.data.model.Club
 import bilecik.kampusnabzi.data.model.ClubCategory
-import bilecik.kampusnabzi.data.model.ClubEvent
 
 /**
  * Bilecik Şeyh Edebali Üniversitesi'nin aktif öğrenci kulüpleri (üniversitenin kulüp listesinden).
@@ -863,7 +862,4 @@ object SampleClubs {
             foundedTerm = "2025-2026 Güz",
         ),
     )
-
-    /** Gerçek etkinlik bilgisi olmadığı için örnek etkinlik yok; etkinlikleri kulüp sahipleri ekler. */
-    fun createEvents(): List<ClubEvent> = emptyList()
 }
