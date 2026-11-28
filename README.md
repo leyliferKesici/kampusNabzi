@@ -296,7 +296,7 @@ adb reverse tcp:3000 tcp:3000
 
 ## Testler
 
-Projede toplam **200 otomatik test** var: Android'de 75, backend'de 125. Hepsi geçiyor.
+Projede toplam **254 otomatik test** var: Android'de 75, backend'de 179. Hepsi geçiyor. Bunlara ek olarak Android ve backend birlikte, gerçek sunucuyla **uçtan uca** test edildi.
 
 ### Android (75 test)
 
@@ -319,29 +319,56 @@ Projede toplam **200 otomatik test** var: Android'de 75, backend'de 125. Hepsi g
 | `RemoteClubRepositoryTest` | 8 | Backend kulüp ve etkinlik yanıtları, başkasının kulübünde `403`'ün doğru hataya çevrilmesi, silinen kulübün etkinliklerinin de gitmesi, katılım, sözleşmedeki örnek JSON'lar |
 | `RemoteAdminRepositoryTest` | 7 | Backend yönetici girişi (yanlış anahtar `401`, çok fazla deneme `429`), onay ve kaldırmadan sonra listelerin güncellenmesi, bildirimlerin yüklenmesi ve kapatılması |
 
-### Backend (125 test)
+### Backend (179 test)
 
 Çalıştırma: `npm test` (Vitest). Testler geçici bir test veritabanı üzerinde çalışır.
 
-| Test dosyası | Neyi kontrol eder? |
-|---|---|
-| `needs.integration.test.ts` | İhtiyaç uç noktaları: listeleme, filtreleme, sıralama, oluşturma, destek aç / kapa, durum güncelleme, sahiplik, hata biçimi, istek sınırı |
-| `clubs.events.admin.integration.test.ts` | Kulüp, etkinlik ve yönetici uç noktalarının temel akışları |
-| `v2.clubs.events.admin.integration.test.ts` | 106 resmi kulübün yüklenmesi, kulüp ve etkinlikte sahiplik, katılım aç / kapa, yönetici girişi ve silme, yanıtlarda hiçbir zaman gizli özet (`ownerHash` / `clientHash`) dönmemesi |
-| `piiGuard.test.ts` | Metinlerde telefon numarası, e-posta ve kimlik / öğrenci numarası tespiti |
-| `linkValidator.test.ts` | Instagram ve WhatsApp link kuralları, `wa.me` reddi, Android ile aynı örnekler |
-| `crypto.test.ts` | Anonim anahtarın tek yönlü özeti (HMAC-SHA256), ham anahtarın hiçbir yerde görünmemesi |
-| `env.test.ts` | Ortam değişkenleri: yönetici anahtarının en az 32 karakter olması, hata mesajlarında gizli değer sızmaması |
+| Test dosyası | Test | Neyi kontrol eder? |
+|---|:-:|---|
+| `needs.integration.test.ts` | 46 | İhtiyaç uç noktaları: listeleme, filtreleme, sıralama, oluşturma, destek aç / kapa, durum güncelleme, sahiplik, hata biçimi, istek sınırı |
+| `reports.integration.test.ts` | 37 | Bildir: dört hedef türü, neden ile tür uyumu, açıklama uzunluğu, kişisel bilgi (`422`), olmayan içerik (`404`), kendi içeriği (`403`), tekrar bildirme (`409`), yönetici listesi ve çözme |
+| `v2.clubs.events.admin.integration.test.ts` | 26 | 106 resmi kulübün yüklenmesi, kulüp ve etkinlikte sahiplik, katılım aç / kapa, yönetici girişi ve silme, yanıtlarda gizli kimlik özetlerinin hiç dönmemesi |
+| `piiGuard.test.ts` | 22 | Metinlerde telefon numarası, e-posta ve kimlik / öğrenci numarası tespiti |
+| `linkValidator.test.ts` | 13 | Instagram ve WhatsApp link kuralları, `wa.me` reddi, Android ile aynı örnekler |
+| `pseudonym.test.ts` | 11 | Takma kodun biçimi (`#` + 6 karakter), her seferinde aynı kodun üretilmesi, koddan kimliğe geri dönülememesi |
+| `clubs.events.admin.integration.test.ts` | 10 | Kulüp, etkinlik ve yönetici uç noktalarının temel akışları |
+| `rateLimitKeys.test.ts` | 6 | İstek sınırının IP ve anonim anahtarla birlikte tutulması (kampüste aynı ağı paylaşan öğrenciler birbirini kilitlemez), ham anahtarın sayaçta görünmemesi |
+| `crypto.test.ts` | 4 | Anonim anahtarın tek yönlü özeti (HMAC-SHA256), ham anahtarın hiçbir yerde görünmemesi |
+| `env.test.ts` | 4 | Ortam değişkenleri: yönetici anahtarının en az 32 karakter olması, hata mesajlarında gizli değer sızmaması |
 
-### Uçtan uca testler
+### Uçtan uca testler (Android + gerçek backend)
 
-Android ve backend birlikte, gerçek sunucuyla denendi:
+Otomatik testler sahte bir sunucuyla çalışır. Bunlara ek olarak `backend` dalındaki sunucu bilgisayarda geçici bir veritabanıyla çalıştırıldı ve uygulamanın gönderdiği isteklerin **aynısı** (aynı yol, `X-Client-Token` / `X-Admin-Key` başlıkları ve JSON gövdeleri) birden çok anonim kullanıcı taklit edilerek gönderildi.
 
 | Test | Sonuç |
 |---|---|
-| **Çok kullanıcılı test:** Üç anonim öğrenci ve bir yönetici taklit edildi. Görünürlük, sahiplik engeli, katılım sayılarının tutarlılığı, kişisel veri ve link filtreleri, yönetici onayı ve kaldırma, kaba kuvvet koruması kontrol edildi | ✅ 35/35 kontrol |
-| **Sunucuya ulaşılamayınca:** Uygulama çökmeden "Bir şeyler ters gitti" ekranı ve "Tekrar dene" gösteriyor; sunucu geri gelince veriler yükleniyor | ✅ |
-| **Emülatörde elle deneme:** İhtiyaç, kulüp, etkinlik, yönetici paneli ve Bildir akışları | ✅ |
+| **Çok kullanıcılı test** (üç anonim öğrenci + yönetici) | ✅ 35/35 kontrol |
+| **Bildir testi** | ✅ 32/32 kontrol |
+| **Sunucuya ulaşılamayınca** uygulamanın davranışı | ✅ Çökme yok |
+| **Emülatörde elle deneme** | ✅ |
+
+**1. Çok kullanıcılı test: 35/35.** Üç anonim öğrenci (A, B, C) ve bir yönetici:
+- Açılışta herkes aynı listeyi görüyor (106 kulüp, ihtiyaçlar ve özet sayılar); JSON'da Android'in beklediği bütün alanlar var.
+- A'nın eklediği kulübü B ve C görüyor ama düzenleyemiyor veya silemiyor (`403`); resmi kulüpleri kimse değiştiremiyor; token olmadan yazma yapılamıyor (`401`).
+- Telefon numaralı açıklama (`422`) ve `wa.me` linki (`400`) reddediliyor.
+- B, A'nın kulübüne etkinlik ekleyemiyor; geçmiş tarih reddediliyor. B ve C katılınca sayı herkeste 2, B vazgeçince 1; düzenlemede katılım korunuyor.
+- Farklı öğrencilerin destekleri doğru sayılıyor; "destek verdim" bilgisi kişiye özel.
+- Yönetici: yanlış anahtar `401`, doğru anahtar giriş; onaylanan kulüp herkeste onaylı; sahibi düzenleyince onay sıfırlanıyor; kaldırılan ihtiyaç ve etkinlik herkesten gidiyor; kulüp silinince etkinlikleri de gidiyor.
+- Art arda yanlış yönetici anahtarı denemeleri `429` ile engelleniyor.
+
+**2. Bildir testi: 32/32.**
+- İhtiyaç, kulüp, etkinlik ve uygulama hatası bildirimi `201` dönüyor; yanıt Android'in beklediği alanlarla aynı.
+- Aynı içeriği tekrar bildirmek `409` ("Bu içeriği zaten bildirdin…"), kendi içeriğini bildirmek `403` dönüyor; bu Türkçe mesajlar uygulamada aynen gösteriliyor.
+- Uygulama hatası `targetId: null` ile kabul ediliyor; uyumsuz neden (uygulama + spam) `400`, telefon numaralı açıklama `422`, olmayan içerik `404`, token'sız istek `401`.
+- Yönetici listesindeki her bildirim Android'in beklediği alanlara sahip ve en yeni önce sıralı. Takma kodlar `#` + 6 karakter; etkinliğin paylaşanı kulüp sahibiyle aynı kodu taşıyor; resmi kulüpte paylaşan yok; bildirim sayıları doğru.
+- Yanıtlarda ham kimlik özeti yok; öğrencilerin gördüğü yanıtlarda bildirim bilgisi yok.
+- Yok say / Çözüldü `204` (tekrar basınca da `204`); içerik kaldırılınca bildirimi listeden düşüyor; sahibi kulübü silince bildirim açık kalıyor ve başlık boş geliyor (uygulama bu durumda yalnızca "Yok say" gösteriyor); olmayan bildirim `404`, yanlış anahtar `401`.
+
+**3. Sunucuya ulaşılamayınca.** Emülatörde sunucu kapatıldı: uygulama çökmeden "Bir şeyler ters gitti" ekranı ve **Tekrar dene** butonu gösterdi; sunucu açılıp butona basılınca veriler yüklendi.
+
+**4. Emülatörde elle deneme.** İhtiyaç, kulüp, etkinlik, takvim, yönetici paneli ve Bildir akışları denendi.
+
+> **Test sırasında öğrenilen:** Android 17, uygulamaların izinsiz olarak yerel ağ adreslerine (`10.0.2.2`, `192.168.x.x`) bağlanmasını engelliyor. Bu yüzden yerel testte `adb reverse` ile `localhost` kullanılıyor (bkz. [Kurulum](#kurulum)). İnternetteki HTTPS sunucu bu kuraldan etkilenmez.
 
 ---
 
@@ -365,13 +392,12 @@ Android ve backend birlikte, gerçek sunucuyla denendi:
 - [x] Etkinlik takvimi ve katılım
 - [x] "Ekip arıyorum" için "Katıl" akışı
 - [x] Yönetici paneli: kulüp ve etkinlik onayı, içerik kaldırma
-- [x] "Bildir" butonu ve yöneticide bildirimler (anonim takma kodla)
-- [x] İhtiyaçların, kulüplerin, etkinliklerin ve yönetici işlemlerinin backend'e bağlanması
+- [x] "Bildir" butonu ve yöneticide bildirimler (anonim takma kodla), backend'e bağlı
+- [x] İhtiyaçların, kulüplerin, etkinliklerin, yönetici işlemlerinin ve bildirimlerin backend'e bağlanması
 - [x] Kurumsal bordo tasarım ve uygulama ikonu
-- [x] Android (75) ve backend (125) otomatik testleri, çok kullanıcılı uçtan uca test
+- [x] Android (75) ve backend (179) otomatik testleri, çok kullanıcılı (35/35) ve Bildir (32/32) uçtan uca testleri
 
 **Sırada**
-- [ ] Bildirimlerin backend'e bağlanması. Android tarafı hazır; backend'de bildirim uç noktaları bekleniyor.
 - [ ] Backend'in internette (HTTPS) yayınlanması ve yayın sürümü APK.
 - [ ] Kampüs yer listesinin gerçek bina bilgileriyle doğrulanması.
 - [ ] Kimlik saklamadan, okul e-postasıyla bir kerelik **öğrenci doğrulaması**.
