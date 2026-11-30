@@ -16,7 +16,7 @@ object SampleClubs {
         Club(
             id = "akut",
             name = "AKUT Kulübü",
-            description = "Öğrencilere depremi yangın, sel gibi doğal afetlerde güvenli davranış becerilerini kazandırmak, temel arama ve kurtarma tekniklerini öğretmek.",
+            description = "Öğrencilere deprem, yangın, sel gibi doğal afetlerde güvenli davranış becerilerini kazandırmak, temel arama ve kurtarma tekniklerini öğretmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -32,7 +32,7 @@ object SampleClubs {
         Club(
             id = "arti-sanat",
             name = "Artı Sanat Kulübü",
-            description = "Sanat alanında Teknik geziler, Akademik konferans- Workshop düzenlemek.",
+            description = "Sanat alanında teknik geziler, akademik konferans ve workshop düzenlemek.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -40,7 +40,7 @@ object SampleClubs {
         Club(
             id = "ataturkcu-dusunce-toplulugu",
             name = "Atatürkçü Düşünce Topluluğu Kulübü",
-            description = "Üniversite öğrencilerine milli değer bilinci, örf,adet ve gelenekleri aşılamak ve tarihi yerlere gezilerin düzenlenmesi.",
+            description = "Üniversite öğrencilerine milli değer bilinci, örf, âdet ve gelenekleri aşılamak ve tarihi yerlere gezilerin düzenlenmesi.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -48,7 +48,7 @@ object SampleClubs {
         Club(
             id = "bilecik-tip-ogrencileri-birligi",
             name = "Bilecik Tıp Öğrencileri Birliği Kulübü",
-            description = "Türk Tıp Öğrecileri Birliğine (TÖB),(TURKMSIC) kabul görülmek, TÖB çalışma kolları kapsamında tıbbi etkinlikler düzenlemek ve halkta tıbbi bilinci arttırmak.",
+            description = "Türk Tıp Öğrencileri Birliğine (TÖB, TURKMSIC) kabul edilmek, TÖB çalışma kolları kapsamında tıbbi etkinlikler düzenlemek ve halkta tıbbi bilinci artırmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -56,7 +56,7 @@ object SampleClubs {
         Club(
             id = "bilecik-tip-spor",
             name = "Bilecik Tıp Spor Kulübü",
-            description = "Bilecik Şeyh Edebali Ünivesitesi içerisinde düzenlenen bahar turnuvalarına Tıp Fakültesi adına sporcu yetiştirmek ve Bilecik Şeyh Edebali Üniversitesi Tıp Fakültesi ögrencilerini sportif açıdan teşvik etmek.",
+            description = "Bilecik Şeyh Edebali Üniversitesi içerisinde düzenlenen bahar turnuvalarına Tıp Fakültesi adına sporcu yetiştirmek ve Bilecik Şeyh Edebali Üniversitesi Tıp Fakültesi öğrencilerini sportif açıdan teşvik etmek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -64,7 +64,7 @@ object SampleClubs {
         Club(
             id = "bilgenc",
             name = "Bilgenç Kulübü",
-            description = "Ögrenciler arası sanat, gençlik ve kariyer planlama etkinlikler düzenlemek.",
+            description = "Öğrenciler arası sanat, gençlik ve kariyer planlama etkinlikleri düzenlemek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -80,7 +80,7 @@ object SampleClubs {
         Club(
             id = "bilgisayar-ve-teknoloji",
             name = "Bilgisayar ve Teknoloji Kulübü",
-            description = "Üniversite öğrencilerine yazılım geliştirme fırsatı sunmak ve yazılım becerilerini geliştirmek ve kariyer etkinlikleri düzenlemek, staj ve iş fırsatları hakkında bilgi sağlamak.",
+            description = "Üniversite öğrencilerine yazılım geliştirme fırsatı sunmak, yazılım becerilerini geliştirmek, kariyer etkinlikleri düzenlemek, staj ve iş fırsatları hakkında bilgi sağlamak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -88,7 +88,7 @@ object SampleClubs {
         Club(
             id = "biyosistem-muhendisligi-toplulugu",
             name = "Biyosistem Mühendisliği Topluluğu Kulübü",
-            description = "Biyosistem Mühendisliği öğrencilerinin bölüm hakkında bilgi edinmesini sağlamak, Alanla ilgili Eğitim faaliyetleri, iş birlikleri, tanıtım ve destek grupları oluşturmak.",
+            description = "Biyosistem Mühendisliği öğrencilerinin bölüm hakkında bilgi edinmesini sağlamak, alanla ilgili eğitim faaliyetleri, iş birlikleri, tanıtım ve destek grupları oluşturmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -112,7 +112,7 @@ object SampleClubs {
         Club(
             id = "bseu-anda-arama-kurtarma-ve-ilkyardim",
             name = "BŞEÜ Anda Arama Kurtarma ve İlkyardım Kulübü",
-            description = "Eğitim seminerleri düzenleyerek afet bilincini kazandırmak,tecrübeli kişilerin katılacağı konferans ve paneller düzenlemek.",
+            description = "Eğitim seminerleri düzenleyerek afet bilincini kazandırmak, tecrübeli kişilerin katılacağı konferans ve paneller düzenlemek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -120,7 +120,7 @@ object SampleClubs {
         Club(
             id = "bseu-engelsiz-yasam",
             name = "BŞEÜ Engelsiz Yaşam Kulübü",
-            description = "Özel eğitim kurumlarına ziyaretler gerçekleştirmek, engelli haklarının bilinmesi ve haklara yönelik farkındalığın arttırılmasına yönelik faaliyetler yurutmek.",
+            description = "Özel eğitim kurumlarına ziyaretler gerçekleştirmek, engelli haklarının bilinmesi ve haklara yönelik farkındalığın artırılmasına yönelik faaliyetler yürütmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -136,7 +136,7 @@ object SampleClubs {
         Club(
             id = "cografya",
             name = "Coğrafya Kulübü",
-            description = "Doğa bilimlerde ve sosyal bilimlerde bilim tarihini ilgilendiren temel konular belirleyip ilgili konuyla ilgili uzman düşünür, akademisyen, yazar ve sanatçılarla seminer ve söyleşiler gerçekleştirmek.",
+            description = "Doğa bilimlerinde ve sosyal bilimlerde bilim tarihini ilgilendiren temel konular belirleyip bu konularla ilgili uzman düşünür, akademisyen, yazar ve sanatçılarla seminer ve söyleşiler gerçekleştirmek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -152,7 +152,7 @@ object SampleClubs {
         Club(
             id = "dijital-girisimcilik",
             name = "Dijital Girişimcilik Kulübü",
-            description = "Yeni dijital dünyaya ayak uydurma, inovatif düşünme becerisi arttırma ve bireysel becerileri ön plana çıkartmak için projeler yapmak.",
+            description = "Yeni dijital dünyaya ayak uydurma, inovatif düşünme becerisi artırma ve bireysel becerileri ön plana çıkartmak için projeler yapmak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -160,7 +160,7 @@ object SampleClubs {
         Club(
             id = "dis-hekimligi-ogrencileri",
             name = "Diş Hekimliği Öğrencileri Kulübü",
-            description = "Diş hekimliği öğrencilerinin sosyalleşmesini, kendini geliştirmesini sağlamak, TADS hekimliğini tanıtmak. Ağız ve diş sağlığı hakkında bilinç oluştrumayı amaçlayan faaliyetler düzenlmek. Fakülte tanıtımı yapmak,sosyal medyada etkinlik kazanmak,bilgi yarışması düzenlemek. Dünya Diş Hekimliği haftasında stant açma, etkinlik ve faaliyet düzenlemek. Atölye çalışmaları düzenlemek, mesleğinde öne çıkanları davet etmek.",
+            description = "Diş hekimliği öğrencilerinin sosyalleşmesini, kendini geliştirmesini sağlamak, TADS hekimliğini tanıtmak. Ağız ve diş sağlığı hakkında bilinç oluşturmayı amaçlayan faaliyetler düzenlemek. Fakülte tanıtımı yapmak, sosyal medyada etkinlik kazanmak, bilgi yarışması düzenlemek. Dünya Diş Hekimliği Haftası'nda stant açma, etkinlik ve faaliyet düzenlemek. Atölye çalışmaları düzenlemek, mesleğinde öne çıkanları davet etmek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -168,7 +168,7 @@ object SampleClubs {
         Club(
             id = "dogada-yasam-ve-kampcilik",
             name = "Doğada Yaşam ve Kampçılık Kulübü",
-            description = "Kamp-Doğa yürüyüşü, sokak hayvanları besleme, Çevreyi temiz tutma ile ilgili çalışmalar yapmak.",
+            description = "Kamp, doğa yürüyüşü, sokak hayvanlarını besleme, çevreyi temiz tutma ile ilgili çalışmalar yapmak.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -192,7 +192,7 @@ object SampleClubs {
         Club(
             id = "endustri-4-0-ve-siber-guvenlik",
             name = "Endüstri 4.0 ve Siber Güvenlik Kulübü",
-            description = "Büyük veri, bulut dolaşım sistemleri, artılırılmış sanal gerçeklik, yapay zeka 3D yazıcılar gibi konularda çalışmalar yapmak, bu alanda yaşanan güncel gelişmeleri takip etmek, network etkinliklerini arttırmak.",
+            description = "Büyük veri, bulut bilişim sistemleri, artırılmış ve sanal gerçeklik, yapay zekâ, 3D yazıcılar gibi konularda çalışmalar yapmak, bu alanda yaşanan güncel gelişmeleri takip etmek, network etkinliklerini artırmak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2022-2023 Bahar",
@@ -200,7 +200,7 @@ object SampleClubs {
         Club(
             id = "entelektuel-dusunce",
             name = "Entelektüel Düşünce Kulübü",
-            description = "Seminer, konferans ve panel gibi akademik etkinlikler düzenlemek. Şiir,edebiyatla ve tarihle ilgili kültürel programlar düzenlemek. Türk,kültür gelenek ve değerlerini öğreten faaliyetler düzenlemek. Kitap ve kütüphaneye ilgiyi arttıracak organizasyonlar yapmak. Tarihi ve kültürel mekanları ziyaret programları düzenlemek.",
+            description = "Seminer, konferans ve panel gibi akademik etkinlikler düzenlemek. Şiir, edebiyat ve tarihle ilgili kültürel programlar düzenlemek. Türk kültürü, gelenek ve değerlerini öğreten faaliyetler düzenlemek. Kitap ve kütüphaneye ilgiyi artıracak organizasyonlar yapmak. Tarihi ve kültürel mekânları ziyaret programları düzenlemek.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -208,7 +208,7 @@ object SampleClubs {
         Club(
             id = "erdemli-genclik",
             name = "Erdemli Gençlik Kulübü",
-            description = "Konferanslar düzenlemek. Öğrenciler için sosyal faaliyetler düzenlemek. Öğrencilere maddi ve manevi destek vermek. Öğrenciler arası sosyal etkileri arttırmak.",
+            description = "Konferanslar düzenlemek. Öğrenciler için sosyal faaliyetler düzenlemek. Öğrencilere maddi ve manevi destek vermek. Öğrenciler arası sosyal etkileşimi artırmak.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -216,7 +216,7 @@ object SampleClubs {
         Club(
             id = "etki",
             name = "Etki Kulübü",
-            description = "Tasarım Gezileri, workshoplar, tasarım dergileri, mesleki söyleşiler düzenlemek.",
+            description = "Tasarım gezileri, workshop'lar, tasarım dergileri, mesleki söyleşiler düzenlemek.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -224,7 +224,7 @@ object SampleClubs {
         Club(
             id = "finans",
             name = "Finans Kulübü",
-            description = "Alana ilişkin konferans, panel sunum, sempozyum ve benzeri etkinlikleri düzenlemek finansal konularda araştırma grupları kurmak ve yapılan çalışmaları öğrencilere ulaştırmak sektörde yer alan kurum ve kuruluşları ziyaret etmek ve bilgi paylaşımında bulunmak.",
+            description = "Alana ilişkin konferans, panel, sunum, sempozyum ve benzeri etkinlikleri düzenlemek, finansal konularda araştırma grupları kurmak, yapılan çalışmaları öğrencilere ulaştırmak, sektörde yer alan kurum ve kuruluşları ziyaret etmek ve bilgi paylaşımında bulunmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -232,7 +232,7 @@ object SampleClubs {
         Club(
             id = "finans-teknolojileri",
             name = "Finans Teknolojileri Kulübü",
-            description = "Finans eğitimi düzenlemek. Ekonomik becerileri kazandırmak. Finanssal teknoloji eğitimi düzenlemek. Teorik ve pratik bilgi kazandırmak. Finans alanında sertifika kazandırmak.",
+            description = "Finans eğitimi düzenlemek. Ekonomik becerileri kazandırmak. Finansal teknoloji eğitimi düzenlemek. Teorik ve pratik bilgi kazandırmak. Finans alanında sertifika kazandırmak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -240,7 +240,7 @@ object SampleClubs {
         Club(
             id = "finansal-okuryazarlik-ve-borsa",
             name = "Finansal Okuryazarlık ve Borsa Kulübü",
-            description = "Finansal okuryazarlık kapsamında farkındalık oluşturmak/ seminerler düzenlemek. Yatırım ve tasarruf kültürünü geliştirmek üzerine eğitimler vermek. İktisat alanında kitap incelemeleri yapmak ve yayınlar çıkarmak. Finans sektörünün yetkin isimleri ile eğitim etkinlikleri düzenlemek. Finans sektöründe kullanılan teknik ingilizce eğitimleri vermek.",
+            description = "Finansal okuryazarlık kapsamında farkındalık oluşturmak, seminerler düzenlemek. Yatırım ve tasarruf kültürünü geliştirmek üzerine eğitimler vermek. İktisat alanında kitap incelemeleri yapmak ve yayınlar çıkarmak. Finans sektörünün yetkin isimleri ile eğitim etkinlikleri düzenlemek. Finans sektöründe kullanılan teknik İngilizce eğitimleri vermek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -264,7 +264,7 @@ object SampleClubs {
         Club(
             id = "genc-kizilay-bseu",
             name = "Genç Kızılay BŞEÜ Kulübü",
-            description = "Kızılay işbirliği ile kan bağışı ve gönüllü gençlik faaliyetleri gerçekleştirmek, Kızılay ilkelerinin yaygınlaşmasını sağlamak.",
+            description = "Kızılay iş birliği ile kan bağışı ve gönüllü gençlik faaliyetleri gerçekleştirmek, Kızılay ilkelerinin yaygınlaşmasını sağlamak.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -272,7 +272,7 @@ object SampleClubs {
         Club(
             id = "genc-seyyahlar",
             name = "Genç Seyyahlar Kulübü",
-            description = "Kariyer günleri etkinlikleri ve Özel gün ve haftalar için farkındalık etkinlikleri düzenlemek.",
+            description = "Kariyer günleri etkinlikleri ve özel gün ve haftalar için farkındalık etkinlikleri düzenlemek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -280,7 +280,7 @@ object SampleClubs {
         Club(
             id = "genc-tema-bilecik",
             name = "Genç Tema Bilecik Kulübü",
-            description = "Kampüs içi ağaçlandırma çalışmaları yapmak, Çevre konusunda farkındalık çalışmaları gerçekleştirmek.",
+            description = "Kampüs içi ağaçlandırma çalışmaları yapmak, çevre konusunda farkındalık çalışmaları gerçekleştirmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -288,7 +288,7 @@ object SampleClubs {
         Club(
             id = "genc-yesilay",
             name = "Genç Yeşilay Kulübü",
-            description = "Bağımlılıkla mücadele kapsamında diğer kurum ve kuruluşlar ile işbirliği içinde çalışmalar gerçekleştirmek.",
+            description = "Bağımlılıkla mücadele kapsamında diğer kurum ve kuruluşlar ile iş birliği içinde çalışmalar gerçekleştirmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -296,7 +296,7 @@ object SampleClubs {
         Club(
             id = "genclik-ve-inovasyon",
             name = "Gençlik ve İnovasyon Kulübü",
-            description = "Üyelerin kişisel ve profesyonel gelişimlerini katkı sunmak için fırsatlar yaratmak. Üyelerin kariyer ve kişisel gelişimlerini katkı sağlamak amacıyla etkinlikler düzenlemek. Farklı alanlardaki öğrencilerin ortak projeler geliştirerek yenilikçi çözümler üretmelerini sağlamak. Üyeler arasındaki inovasyon kültürünü yaygınlaştırmak ve yaratıcı düşünceye teşvik etmek. Girişimcilerin,uzmanlar ve yenilikçi fikirleri olan insanlara etkileşime girerek motivasyonu arttırmak ve ilham almak.",
+            description = "Üyelerin kişisel ve profesyonel gelişimlerine katkı sunmak için fırsatlar yaratmak. Üyelerin kariyer ve kişisel gelişimlerine katkı sağlamak amacıyla etkinlikler düzenlemek. Farklı alanlardaki öğrencilerin ortak projeler geliştirerek yenilikçi çözümler üretmelerini sağlamak. Üyeler arasında inovasyon kültürünü yaygınlaştırmak ve yaratıcı düşünceyi teşvik etmek. Girişimciler, uzmanlar ve yenilikçi fikirleri olan insanlarla etkileşime girerek motivasyonu artırmak ve ilham almak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -312,7 +312,7 @@ object SampleClubs {
         Club(
             id = "gonulluluk",
             name = "Gönüllülük Kulübü",
-            description = "İhityaç sahiplerini tespit etmek ve ihtiyaçlarını karşılamaya yönelik etkinlikler yapmak, dernek ve STK ile işbirliği yapmak,gönüllülük kavramını sürdürülebilirlik kavramıyla bütünleştirmek.",
+            description = "İhtiyaç sahiplerini tespit etmek ve ihtiyaçlarını karşılamaya yönelik etkinlikler yapmak, dernek ve STK ile iş birliği yapmak, gönüllülük kavramını sürdürülebilirlik kavramıyla bütünleştirmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -320,7 +320,7 @@ object SampleClubs {
         Club(
             id = "havacilik-ve-doga-sporlari",
             name = "Havacılık ve Doğa Sporları Kulübü",
-            description = "Ögrenciler arasında havacılık ve doğa sporlarına katılım düzeyinin artması, çevre bilincinin aşılanması, hayvan hakları konusunda bilinç düzeyinin yükselmesi amacı ile alanında uzman kişiler ile eğitimler düzenlemek, \" Meryem Dağı \" yamaç paraşütü pistinde etkinlikler düzenlemek.",
+            description = "Öğrenciler arasında havacılık ve doğa sporlarına katılım düzeyinin artması, çevre bilincinin aşılanması, hayvan hakları konusunda bilinç düzeyinin yükselmesi amacı ile alanında uzman kişiler ile eğitimler düzenlemek, \"Meryem Dağı\" yamaç paraşütü pistinde etkinlikler düzenlemek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -344,7 +344,7 @@ object SampleClubs {
         Club(
             id = "hezarfen-havacilik",
             name = "Hezarfen Havacılık Kulübü",
-            description = "Havacılığı öğrencilere tanıtmak ve sevdirmek, Modern uçak yapımı, havacılık günleri, havacılık fuarlarına katılım, hava araçlarının tanıtımını sağlamak.",
+            description = "Havacılığı öğrencilere tanıtmak ve sevdirmek, model uçak yapımı, havacılık günleri, havacılık fuarlarına katılım, hava araçlarının tanıtımını sağlamak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -352,7 +352,7 @@ object SampleClubs {
         Club(
             id = "information-technology",
             name = "Information Technology Kulübü",
-            description = "Öğrencilerin bilgi teknolojilerini özümsemesi, Google, microsoft, ıbm, orocle ve solarwinds teknolojilerinin öğrencilere tanıtılması, öğrencilere temel seviyede bilgi teknolojileri hakkında bilgi paylaşımını sağlamak.",
+            description = "Öğrencilerin bilgi teknolojilerini özümsemesi, Google, Microsoft, IBM, Oracle ve SolarWinds teknolojilerinin öğrencilere tanıtılması, öğrencilere temel seviyede bilgi teknolojileri hakkında bilgi paylaşımını sağlamak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -360,7 +360,7 @@ object SampleClubs {
         Club(
             id = "ilim-ve-kultur",
             name = "İlim ve Kültür Kulübü",
-            description = "Sosyal aktiviteler, kültürel etkinlikler, kişisel gelişim faaliyetleri sportif faaliyetler düzenlemek.",
+            description = "Sosyal aktiviteler, kültürel etkinlikler, kişisel gelişim faaliyetleri, sportif faaliyetler düzenlemek.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -368,7 +368,7 @@ object SampleClubs {
         Club(
             id = "inovasyon-ve-tasarim",
             name = "İnovasyon ve Tasarım Kulübü",
-            description = "Tasarım, İnavasyon, Katma değer yaratma, Girişimcilik faaliyetleri düzenlemek.",
+            description = "Tasarım, inovasyon, katma değer yaratma ve girişimcilik faaliyetleri düzenlemek.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -376,7 +376,7 @@ object SampleClubs {
         Club(
             id = "irfan-medeniyeti",
             name = "İrfan Medeniyeti Kulübü",
-            description = "Medeniyet bilincini kazandırmak. İrfan ve hikmeti yaygınlaştırmak. Ahlaki ve manevi değerleri güçlendirmek. Eğitim ve akademik gelişimi desteklemek. Toplumsal dayanışma ve sorumluluk bilincini arttırmak.",
+            description = "Medeniyet bilincini kazandırmak. İrfan ve hikmeti yaygınlaştırmak. Ahlaki ve manevi değerleri güçlendirmek. Eğitim ve akademik gelişimi desteklemek. Toplumsal dayanışma ve sorumluluk bilincini artırmak.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -384,7 +384,7 @@ object SampleClubs {
         Club(
             id = "is-dunyasi",
             name = "İş Dünyası Kulübü",
-            description = "Öğrencileri iş hayatına hazırlamak, Teknoloji ve biliim temalı etkinlikler düzenlemek, İş firmaları gezileri yapmak.",
+            description = "Öğrencileri iş hayatına hazırlamak, teknoloji ve bilişim temalı etkinlikler düzenlemek, firma gezileri yapmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -392,7 +392,7 @@ object SampleClubs {
         Club(
             id = "isletme",
             name = "İşletme Kulübü",
-            description = "İşletme sahipleri ve yöneticilerle toplantılar düzenleyip pazarlama olanaklarından bilgi edinmek ve İl içi ve dışı en yeni teknolojiyi kullanan turizm işletmelerini ziyaret edip bilgi alışverişi yapmak.",
+            description = "İşletme sahipleri ve yöneticilerle toplantılar düzenleyip pazarlama olanaklarından bilgi edinmek ve il içi ve dışı en yeni teknolojiyi kullanan turizm işletmelerini ziyaret edip bilgi alışverişi yapmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2023-2024 Bahar",
@@ -400,7 +400,7 @@ object SampleClubs {
         Club(
             id = "kalite",
             name = "Kalite Kulübü",
-            description = "Sürdürülebilir kalite bilincine sahip bireyler ile toplumsal gelişime katkıda bulunmak, toplam kalite anlayışının üniversitemizde tanıtımı ve içselleştirilmesini sağlamak, Kalite anlayışının güncelliğini takip etmek için faaliyetler oluşturmak ve katılmak.",
+            description = "Sürdürülebilir kalite bilincine sahip bireyler ile toplumsal gelişime katkıda bulunmak, toplam kalite anlayışının üniversitemizde tanıtımı ve içselleştirilmesini sağlamak, kalite anlayışının güncelliğini takip etmek için faaliyetler oluşturmak ve katılmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -416,7 +416,7 @@ object SampleClubs {
         Club(
             id = "kamu-diplomasisi",
             name = "Kamu Diplomasisi Kulübü",
-            description = "Öğrencilere kamu diplomasisi, uluslararası ilişkiler alanıda bilgi sağlamak. Farklı kültürlerden gelen öğrencilere global bakış açısı kazandırmak. Çalıştaylar ve seminerler düzenlemek. Kültürel değişim programları ve diplomatik değerler konusunda etkinlikler düzenleyerek farklı toplumların değerlerini ve bakış açısını daha iyi anlamak. Kamu diplomasisi,dış ilişkiler ve diploması alanlarında uzmanlaşmış kişilerle tanışma ve ağ kurma fırsatını sunmak.",
+            description = "Öğrencilere kamu diplomasisi, uluslararası ilişkiler alanında bilgi sağlamak. Farklı kültürlerden gelen öğrencilere global bakış açısı kazandırmak. Çalıştaylar ve seminerler düzenlemek. Kültürel değişim programları ve diplomatik değerler konusunda etkinlikler düzenleyerek farklı toplumların değerlerini ve bakış açısını daha iyi anlamak. Kamu diplomasisi, dış ilişkiler ve diplomasi alanlarında uzmanlaşmış kişilerle tanışma ve ağ kurma fırsatını sunmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -424,7 +424,7 @@ object SampleClubs {
         Club(
             id = "konusma",
             name = "Konuşma Kulübü",
-            description = "Yabancı uyruklu öğrencilerle iletişimi arttırmak, yabancı dil öğrenme çalışmaları gerçekleştirmek.",
+            description = "Yabancı uyruklu öğrencilerle iletişimi artırmak, yabancı dil öğrenme çalışmaları gerçekleştirmek.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -448,7 +448,7 @@ object SampleClubs {
         Club(
             id = "kulturler-arasi-etkilesim",
             name = "Kültürler Arası Etkileşim Kulübü",
-            description = "TÖMER'e yeni başlayan öğrencilere ve bölümlere yeni başlayan öğrencilere destek olmak, İkamet-denklik kayıt işlemleri için öğrencilere destek olmak.",
+            description = "TÖMER'e yeni başlayan öğrencilere ve bölümlere yeni başlayan öğrencilere destek olmak, ikamet ve denklik kayıt işlemleri için öğrencilere destek olmak.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2022-2023 Bahar",
@@ -456,7 +456,7 @@ object SampleClubs {
         Club(
             id = "kuresel-siyaset",
             name = "Küresel Siyaset Kulübü",
-            description = "Siyasal teori, siyaset felsefesi, siyasal düşünce konularını ele alarak öğrencilerin hür iradeleriyle ve özgürce fikirlerini söylmelerini saglamak.",
+            description = "Siyasal teori, siyaset felsefesi, siyasal düşünce konularını ele alarak öğrencilerin hür iradeleriyle ve özgürce fikirlerini söylemelerini sağlamak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -472,7 +472,7 @@ object SampleClubs {
         Club(
             id = "makine-muhendisligi-ogrencileri",
             name = "Makine Mühendisliği Öğrencileri Kulübü",
-            description = "Öğrencilerin mesleki, teknik,akademik,sosyal ve kültürel gelişimlerine katkıda bulunmak. Kulübümüz akademik faaliyetler yürüterek mesleki gelişime destek sağlamak. Mühendislik alanında uzmanlar,akademisyenler ve öğrenciler arasında bilgi alışverişini teşvik etmek. Makine mühendisliğne dair bilgi ve belge paylaşımına öncülük etmek ve kaynak oluşturmak. Öğrenciler arasında dayanışmayı arttırarak ekip ruhunu geliştirmek.",
+            description = "Öğrencilerin mesleki, teknik, akademik, sosyal ve kültürel gelişimlerine katkıda bulunmak. Akademik faaliyetler yürüterek mesleki gelişime destek sağlamak. Mühendislik alanında uzmanlar, akademisyenler ve öğrenciler arasında bilgi alışverişini teşvik etmek. Makine mühendisliğine dair bilgi ve belge paylaşımına öncülük etmek ve kaynak oluşturmak. Öğrenciler arasında dayanışmayı artırarak ekip ruhunu geliştirmek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -480,7 +480,7 @@ object SampleClubs {
         Club(
             id = "makine-ve-inovasyon",
             name = "Makine ve İnovasyon Kulübü",
-            description = "İşyeri fabrika gezileri. Yetkili kişilerden seminerler. Kariyer sunumları ve bilgilendirmeler. Proje yapımları için örgütlenme. Ortak kişsel gelişm kursları.",
+            description = "İş yeri ve fabrika gezileri. Yetkili kişilerden seminerler. Kariyer sunumları ve bilgilendirmeler. Proje yapımları için örgütlenme. Ortak kişisel gelişim kursları.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -488,7 +488,7 @@ object SampleClubs {
         Club(
             id = "mali-arastirmalar",
             name = "Mali Araştırmalar Kulübü",
-            description = "Ögrencilerin mali konularda bilgi ve birikimlerini arttırmak, mali konularda ilgili öğrencilerin sosyalleşebileceği bir platform sunmak.",
+            description = "Öğrencilerin mali konularda bilgi ve birikimlerini artırmak, mali konulara ilgi duyan öğrencilerin sosyalleşebileceği bir platform sunmak.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -504,7 +504,7 @@ object SampleClubs {
         Club(
             id = "medeniyetler-ve-degerler",
             name = "Medeniyetler ve Değerler Kulübü",
-            description = "Bilecik'in tarihi değerlerini araştırıp rapor hazırlamak. Medeniyetimizi inşaa eden değerleri ve şahsiyetleri tanıma, dayanışma ve kültürü arrtırmak. Sivil toplum bilincini geliştirmek. Eğitim,kültür,sanat,dayanışma,fikir ve düşünce insan yetiştirme, sosyal yapıyı güçlendirme gibi birçok projenin hayata geçirilmesi. Gençlerimizin kişisel,ahlaki ve sanatsal gelişimlerine destek olmak.",
+            description = "Bilecik'in tarihi değerlerini araştırıp rapor hazırlamak. Medeniyetimizi inşa eden değerleri ve şahsiyetleri tanıma, dayanışma ve kültürü artırmak. Sivil toplum bilincini geliştirmek. Eğitim, kültür, sanat, dayanışma, fikir ve düşünce insanı yetiştirme, sosyal yapıyı güçlendirme gibi birçok projenin hayata geçirilmesi. Gençlerimizin kişisel, ahlaki ve sanatsal gelişimlerine destek olmak.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -512,7 +512,7 @@ object SampleClubs {
         Club(
             id = "metak-genclik",
             name = "Metak Gençlik Kulübü",
-            description = "Doğa, çevre, ilk yardım afetlere hazırlık, arama-kurtarma, insani yardım konularında eğitimler, etkinlikler ve doğa sporları faaliyetleri gerçekleştirmek.",
+            description = "Doğa, çevre, ilk yardım, afetlere hazırlık, arama-kurtarma, insani yardım konularında eğitimler, etkinlikler ve doğa sporları faaliyetleri gerçekleştirmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -528,7 +528,7 @@ object SampleClubs {
         Club(
             id = "muhasebe-ve-denetim",
             name = "Muhasebe ve Denetim Kulübü",
-            description = "Muhasebe ve denetim alanında öğrencilere mesleki denetim kazandırmak, Muhasebe ve denetim faaliyet gösteren işletmelere, kamu kurumlarına teknik geziler düzenlemek, Muhasebe ve denetim alanında meydana gelen değişimleri takip etmek.",
+            description = "Muhasebe ve denetim alanında öğrencilere mesleki denetim kazandırmak, muhasebe ve denetim alanında faaliyet gösteren işletmelere, kamu kurumlarına teknik geziler düzenlemek, muhasebe ve denetim alanında meydana gelen değişimleri takip etmek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -544,7 +544,7 @@ object SampleClubs {
         Club(
             id = "muhasebe-denetim-ve-finans",
             name = "Muhasebe, Denetim ve Finans Kulübü",
-            description = "Finansal sektör ve öğrenci buluşması çerçevesinde kariyer günü organize etmek. Denetim hizmeti /eğiğtim veren firmalar ile işbirliği yaparak sürdürülebilirlik raporları denetimi eğitimi almak. Merkez bankası,SPK, BBDK gibi düzenleyici kurumlarla koordinasyon kurup iş/kariyer gezileri düzenlemek. Muhasebe,finans ve denetim dersleri,ni yürüten öğretim elemanları ile koordinasyon kurup teorik -pratik bilgiye erişmek. Sosyal aktiviteler düzenlemek.",
+            description = "Finansal sektör ve öğrenci buluşması çerçevesinde kariyer günü organize etmek. Denetim hizmeti / eğitim veren firmalar ile iş birliği yaparak sürdürülebilirlik raporları denetimi eğitimi almak. Merkez Bankası, SPK, BDDK gibi düzenleyici kurumlarla koordinasyon kurup iş/kariyer gezileri düzenlemek. Muhasebe, finans ve denetim derslerini yürüten öğretim elemanları ile koordinasyon kurup teorik ve pratik bilgiye erişmek. Sosyal aktiviteler düzenlemek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -552,7 +552,7 @@ object SampleClubs {
         Club(
             id = "muzik",
             name = "Müzik Kulübü",
-            description = "Müziğin gelişmesine katkıda bulunmak, Müzik üzerine olan projelere teşvik, öğrencileri ilgi ve yeteneklerine göre müziği sevdirmek, konser ve koro çalışmaları düzenlemek.",
+            description = "Müziğin gelişmesine katkıda bulunmak, müzik üzerine projeleri teşvik etmek, öğrencilere ilgi ve yeteneklerine göre müziği sevdirmek, konser ve koro çalışmaları düzenlemek.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -560,7 +560,7 @@ object SampleClubs {
         Club(
             id = "nova-tech-arge",
             name = "Nova Tech-Arge Kulübü",
-            description = "Üniversite içerisinde proje yapabilme potansiyeline sahip öğrencileri bir araya getirmek ve sektör alanında uzman kişiler ile bilgilenme semınerleri düzenlemek.",
+            description = "Üniversite içerisinde proje yapabilme potansiyeline sahip öğrencileri bir araya getirmek ve sektör alanında uzman kişiler ile bilgilenme seminerleri düzenlemek.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -584,7 +584,7 @@ object SampleClubs {
         Club(
             id = "saglikli-yasam-ve-mental-bakim",
             name = "Sağlıklı Yaşam ve Mental Bakım Kulübü",
-            description = "Üyelerin fiziksel ve ruhsal sağlığını iyileştirmek için düzenli egzersiz, gezi ve zihinsel farkındalık etkinliği yapmak. Stresten uzaklaşma ve rahatlama yöntemlerini öğretmek. Üyelerin mental sağlıklarını güçlendirmek ve kendilerini daha iyi tanımak için atölyeler ve seminerler düzenlemek. Üyelerin birbirlerine destek olabileceklerini, birlikte büyüyerek pozitif bir ortamda motivasyon sağlamak. Üyelerin zihinsel farkındalıklarını arttırmak için kamp etkinlikleri ve geziler düzenlemek.",
+            description = "Üyelerin fiziksel ve ruhsal sağlığını iyileştirmek için düzenli egzersiz, gezi ve zihinsel farkındalık etkinlikleri yapmak. Stresten uzaklaşma ve rahatlama yöntemlerini öğretmek. Üyelerin mental sağlıklarını güçlendirmek ve kendilerini daha iyi tanımak için atölyeler ve seminerler düzenlemek. Üyelerin birbirine destek olabileceği pozitif bir ortamda birlikte büyüyerek motivasyon sağlamak. Üyelerin zihinsel farkındalıklarını artırmak için kamp etkinlikleri ve geziler düzenlemek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -592,7 +592,7 @@ object SampleClubs {
         Club(
             id = "satranc",
             name = "Satranç Kulübü",
-            description = "Satranç turnuvaları düzenlemek, satranç sporunun üniversite öğrencileri arasında yaygnlaşmasını sağlamak, satranç eğitimleri düzenlemek.",
+            description = "Satranç turnuvaları düzenlemek, satranç sporunun üniversite öğrencileri arasında yaygınlaşmasını sağlamak, satranç eğitimleri düzenlemek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -608,7 +608,7 @@ object SampleClubs {
         Club(
             id = "sosyal-etkinlik-ve-organizasyon",
             name = "Sosyal Etkinlik ve Organizasyon Kulübü",
-            description = "Öğrencilerin sosyal iletişim kurma becerilerini geliştirmek ve yabancı uyruklu öğrenciler ile sosyal etkileşimi arttırmak.",
+            description = "Öğrencilerin sosyal iletişim kurma becerilerini geliştirmek ve yabancı uyruklu öğrenciler ile sosyal etkileşimi artırmak.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -632,7 +632,7 @@ object SampleClubs {
         Club(
             id = "sosyal-ve-yerel-projeler",
             name = "Sosyal ve Yerel Projeler Kulübü",
-            description = "Yerel yönetimler ile işbiriği yapmak,toplumsal katkı sağlamak. Sosyal yardım süreçlerine dahil olmak. Sivil toplum kuruluşları işe işbirliği gerçekleştirmek. Sürdürülebilirlik faaliyetlerine katkı sağlamak. Sıfır atık ve benzeri süreçleri desteklemek.",
+            description = "Yerel yönetimler ile iş birliği yapmak, toplumsal katkı sağlamak. Sosyal yardım süreçlerine dahil olmak. Sivil toplum kuruluşları ile iş birliği gerçekleştirmek. Sürdürülebilirlik faaliyetlerine katkı sağlamak. Sıfır atık ve benzeri süreçleri desteklemek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2024-2025 Bahar",
@@ -640,7 +640,7 @@ object SampleClubs {
         Club(
             id = "tarihi-arastirmalar",
             name = "Tarihi Araştırmalar Kulübü",
-            description = "Bölgesel ve ulusal Türk Tarihine katkı sağlayacak araştırmalar yapmak.",
+            description = "Bölgesel ve ulusal Türk tarihine katkı sağlayacak araştırmalar yapmak.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -688,7 +688,7 @@ object SampleClubs {
         Club(
             id = "turk-dunyasi-kultur-ve-siyasi-toplulugu",
             name = "Türk Dünyası Kültür ve Siyasi Topluluğu Kulübü",
-            description = "Türk kimliğini anlatmak, sempozyumlar düzenlemek ve üniversitemizdeki öğrencileri diğer Türk dünyasından gelen öğrencilerle tanışmak.",
+            description = "Türk kimliğini anlatmak, sempozyumlar düzenlemek ve üniversitemizdeki öğrencileri Türk dünyasından gelen diğer öğrencilerle tanıştırmak.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2024-2025 Güz",
@@ -704,7 +704,7 @@ object SampleClubs {
         Club(
             id = "uni-bjk",
             name = "Uni BJK Kulübü",
-            description = "Takım maçlarına katılmak, Üyeler arası sosyalleşmek.",
+            description = "Takım maçlarına katılmak, üyeler arası sosyalleşmek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2021-2022 Güz",
@@ -728,7 +728,7 @@ object SampleClubs {
         Club(
             id = "uygulamali-bilisim",
             name = "Uygulamalı Bilişim Kulübü",
-            description = "Bilişim teknolojileri alanında ilgili kişileri biraraya getirmek, bilişim alanında yapılacak çalışmalarla Üniversitemizi temsil etmek ve öğrenciler arasında bilgi alış verişi sağlayarak tecrübe kazanımı sağlamak.",
+            description = "Bilişim teknolojileri alanında ilgili kişileri bir araya getirmek, bilişim alanında yapılacak çalışmalarla üniversitemizi temsil etmek ve öğrenciler arasında bilgi alışverişi sağlayarak tecrübe kazanımı sağlamak.",
             category = ClubCategory.TECHNOLOGY,
             memberCount = null,
             foundedTerm = "2023-2024 Güz",
@@ -744,7 +744,7 @@ object SampleClubs {
         Club(
             id = "yamac-parasutu",
             name = "Yamaç Paraşütü Kulübü",
-            description = "Model uçak eğitimi( sertifikalı yurtdışı geçerli), Havacılık turnuvaları, Uçak simülasyon eğitimi, Hava gösterimi eğitimi düzenlemek.",
+            description = "Model uçak eğitimi (sertifikalı, yurt dışında geçerli), havacılık turnuvaları, uçak simülasyonu eğitimi ve hava gösterisi eğitimi düzenlemek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2022-2023 Güz",
@@ -768,7 +768,7 @@ object SampleClubs {
         Club(
             id = "cam-atolyesi-kolektifi",
             name = "Cam Atölyesi Kolektifi Kulübü",
-            description = "Cam alanında düzenlenen etkinliklere katılmak. Cam konusunda çalıştay - etkinlik düzenlemek. Cam sanat ve tasarımı konusunda uzmanlarla buluşmak. Seminer ve sergi etkinliklerine katılmak.",
+            description = "Cam alanında düzenlenen etkinliklere katılmak. Cam konusunda çalıştay ve etkinlik düzenlemek. Cam sanat ve tasarımı konusunda uzmanlarla buluşmak. Seminer ve sergi etkinliklerine katılmak.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -776,7 +776,7 @@ object SampleClubs {
         Club(
             id = "dezenformasyonla-mucadele",
             name = "Dezenformasyonla Mücadele Kulübü",
-            description = "Doğru bilgi kültürünü yaygınlaştırmak. Dezenformasyon zararlarını anlatmak. Medya okuryazarlığını artırmak. Eğitim ve faliyetler düzenlemek. Resmi kurum ve medya kuruluşları ile işbirliği yapmak.",
+            description = "Doğru bilgi kültürünü yaygınlaştırmak. Dezenformasyon zararlarını anlatmak. Medya okuryazarlığını artırmak. Eğitim ve faaliyetler düzenlemek. Resmi kurum ve medya kuruluşları ile iş birliği yapmak.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -784,7 +784,7 @@ object SampleClubs {
         Club(
             id = "fotografcilik-ve-gezi",
             name = "Fotoğrafçılık ve Gezi Kulübü",
-            description = "Fotoğrafçılığa ilgi duyan üniversite öğrecileri ile ortak faliyet yapmak. Düzenlenen seminer ve koferanslarla öğrencileri bilgilendirmek. Organize edilen fotoğrafçılık gezileriyle üyelere fotoğrafçılığı öğretmek. Üniversiteli öğrecilere dijital ve analog fotoğrafçılık konusunda bilgilendirme. Fotoğrafçılık yapmak isteyen öğrecilere amatör veya profesyonel bilgilendirme.",
+            description = "Fotoğrafçılığa ilgi duyan üniversite öğrencileri ile ortak faaliyet yapmak. Düzenlenen seminer ve konferanslarla öğrencileri bilgilendirmek. Organize edilen fotoğrafçılık gezileriyle üyelere fotoğrafçılığı öğretmek. Üniversiteli öğrencilere dijital ve analog fotoğrafçılık konusunda bilgilendirme. Fotoğrafçılık yapmak isteyen öğrencilere amatör veya profesyonel bilgilendirme.",
             category = ClubCategory.ARTS,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -800,7 +800,7 @@ object SampleClubs {
         Club(
             id = "sosyal-guvenlik-ve-farkindalik",
             name = "Sosyal Güvenlik ve Farkındalık Kulübü",
-            description = "Sosyal güvenlik bilincini artırmak (Öğrenciler ve toplum arasında sosyal güvenligin önemi hakkında farkındalık). Akademik sosyal işbirliklerini kurmak (Sgk Ünüversite Sivil toplum kuruluşları ve kamu kurumları ile ortak proje). Kariyer ve mesleki gelişimlerini desteklemek( Sgk'da çalışan uzmanlarla öğrecıleri buluşturmak). Bilgilendirme eğitim faliyetlerini yürütmek(Seminer düzenlemek). Sosyal güncel politika konularını takip etmek (Ülkemizde ve dünyada sosyal güvenlik uygulamalarını inceleyip tartışma ortamı oluştumak).",
+            description = "Sosyal güvenlik bilincini artırmak (öğrenciler ve toplum arasında sosyal güvenliğin önemi hakkında farkındalık). Akademik sosyal iş birliklerini kurmak (SGK, üniversite, sivil toplum kuruluşları ve kamu kurumları ile ortak proje). Kariyer ve mesleki gelişimlerini desteklemek (SGK'da çalışan uzmanlarla öğrencileri buluşturmak). Bilgilendirme eğitim faaliyetlerini yürütmek (seminer düzenlemek). Sosyal güncel politika konularını takip etmek (ülkemizde ve dünyada sosyal güvenlik uygulamalarını inceleyip tartışma ortamı oluşturmak).",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -808,7 +808,7 @@ object SampleClubs {
         Club(
             id = "tarim-toplulugu",
             name = "Tarım Topluluğu Kulübü",
-            description = "Alanında uzman akademisyen sektör temsilcileri ve doğa gönüllüleri ile bir araya gelmek. Tarım işletmeleri, araştıma enstitülerinin yanı sıra Şehir içine Şehir dışına geziler düzenlemek. Hasat şenlikleri, belgesel gececeleri, Piknikler, mezun buluşmaları gibi sosyal etkinlikler planlamak. Web seminerleri, online kurslar gibi çevrim içi eğitimler düzenlemek. Ağaç dikme kampanyaları, doğa temizlik kampanyaları gibi çevre yararına etkinlikler düzenlemek.",
+            description = "Alanında uzman akademisyenler, sektör temsilcileri ve doğa gönüllüleri ile bir araya gelmek. Tarım işletmeleri, araştırma enstitülerinin yanı sıra şehir içi ve şehir dışı geziler düzenlemek. Hasat şenlikleri, belgesel geceleri, piknikler, mezun buluşmaları gibi sosyal etkinlikler planlamak. Web seminerleri, online kurslar gibi çevrim içi eğitimler düzenlemek. Ağaç dikme kampanyaları, doğa temizlik kampanyaları gibi çevre yararına etkinlikler düzenlemek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -816,7 +816,7 @@ object SampleClubs {
         Club(
             id = "uni-eses-bilecik",
             name = "Üni ESES Bilecik Kulübü",
-            description = "Taraftalık bilinci; saygı. Sportmelik ve centilmenlik çerçevesinde yapmak. Sporu birleştirici bir unsur olarak kullanarak sosyal bağları güçlendirmek. Üniversiteden fafklı bölümlerden öğrecileri dostluk ortamında bir araya getirmek. Takım maçlarını izlemek ve bu süreçte üniversite öğrencilerini biraraya getirmek. Takımı desteklemek için pankart, afiş tasarımı gibi yaratıcı çalışmalar yürütmek.",
+            description = "Taraftarlık bilincini saygı, sportmenlik ve centilmenlik çerçevesinde geliştirmek. Sporu birleştirici bir unsur olarak kullanarak sosyal bağları güçlendirmek. Üniversiteden farklı bölümlerden öğrencileri dostluk ortamında bir araya getirmek. Takım maçlarını izlemek ve bu süreçte üniversite öğrencilerini bir araya getirmek. Takımı desteklemek için pankart, afiş tasarımı gibi yaratıcı çalışmalar yürütmek.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -824,7 +824,7 @@ object SampleClubs {
         Club(
             id = "rahle",
             name = "Rahle Kulübü",
-            description = "Kur'anı Kerim'i Tecvidli okuma ve ezberleme konusunda öğrecilere destek olmak. Hafızlık yapmak muafaza etmek amacıyla faliyetler düzenlemek. Kur'anı Kerim vedin hizmetleri konusunda Bilecik müftülüğüyle ortak çalımalar yapmak. Öğrencilerin manevi kariyer gelişimlerine destek olmak. Sohbet,söyleşi, seminer ve yarışmalar düzenlemek.",
+            description = "Kur'an-ı Kerim'i tecvitli okuma ve ezberleme konusunda öğrencilere destek olmak. Hafızlık yapmak ve muhafaza etmek amacıyla faaliyetler düzenlemek. Kur'an-ı Kerim ve din hizmetleri konusunda Bilecik müftülüğüyle ortak çalışmalar yapmak. Öğrencilerin manevi kariyer gelişimlerine destek olmak. Sohbet, söyleşi, seminer ve yarışmalar düzenlemek.",
             category = ClubCategory.CULTURE,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -832,7 +832,7 @@ object SampleClubs {
         Club(
             id = "ogrenci-dayanisma-toplulugu",
             name = "Öğrenci Dayanışma Topluluğu Kulübü",
-            description = "Öğrenciler arasında yardımlaşma, dayanışma ve paylaşma kültürünü güçlendirmek. Akademik ve sosyal gelişimine katkı sağlayacak etkinlikler düzenlemek. Üniversiteye yeni başlayan öğrencilere reberllik atamak, bilgilendirme faaliyetleri yürütmek. Sosyal sorumluluk ve gönüllülük odaklı etkinlikler gerçekleştirmek. Üniversiteye katkı sağlayacak, sosyal, kültürel ve akademik çalışmalar yürütmek.",
+            description = "Öğrenciler arasında yardımlaşma, dayanışma ve paylaşma kültürünü güçlendirmek. Akademik ve sosyal gelişimine katkı sağlayacak etkinlikler düzenlemek. Üniversiteye yeni başlayan öğrencilere rehber atamak, bilgilendirme faaliyetleri yürütmek. Sosyal sorumluluk ve gönüllülük odaklı etkinlikler gerçekleştirmek. Üniversiteye katkı sağlayacak, sosyal, kültürel ve akademik çalışmalar yürütmek.",
             category = ClubCategory.SOCIAL,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -840,7 +840,7 @@ object SampleClubs {
         Club(
             id = "kimya-muhendisligi-arastirma-ve-teknoloji",
             name = "Kimya Mühendisliği Araştırma ve Teknoloji Kulübü (KİMATEK)",
-            description = "Sektör temsilcileriyle söyleşiler ve kariyer günleri düzenlemek. Laboratuvar gezileri ve endüstri tesislerine teknik ziyaretler gerçekleştirmek. Kimya mühendisliği ile ilgili proje yarışmaları, atölyeler ve eğitimler organize etmek. Öğrencilerin teknik becerilerini geliştirmek için yazılım, simülasyon ve laboratuvar uygulamaları üzerine eğitimler düzenlenmek. Sosyal etkinlikler, kampüs içi tanıtım günleri ve gönüllülük projeleriyle bölüm içi dayanışmayı güçlendirmek.",
+            description = "Sektör temsilcileriyle söyleşiler ve kariyer günleri düzenlemek. Laboratuvar gezileri ve endüstri tesislerine teknik ziyaretler gerçekleştirmek. Kimya mühendisliği ile ilgili proje yarışmaları, atölyeler ve eğitimler organize etmek. Öğrencilerin teknik becerilerini geliştirmek için yazılım, simülasyon ve laboratuvar uygulamaları üzerine eğitimler düzenlemek. Sosyal etkinlikler, kampüs içi tanıtım günleri ve gönüllülük projeleriyle bölüm içi dayanışmayı güçlendirmek.",
             category = ClubCategory.SCIENCE,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
@@ -848,7 +848,7 @@ object SampleClubs {
         Club(
             id = "spor-ve-yasam",
             name = "Spor ve Yaşam Kulübü",
-            description = "Bireysel veya toplu olarak boş zaman faliyetleri gerekleştimek. Gençliğin spor bilimlerine ilgisini artırmak. Gençliğin fiziksel ve sosyal gelişimini sağlamak.",
+            description = "Bireysel veya toplu olarak boş zaman faaliyetleri gerçekleştirmek. Gençliğin spor bilimlerine ilgisini artırmak. Gençliğin fiziksel ve sosyal gelişimini sağlamak.",
             category = ClubCategory.SPORTS,
             memberCount = null,
             foundedTerm = "2025-2026 Güz",
