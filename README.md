@@ -413,7 +413,7 @@ Her maddenin nedeni ve gerektirdikleri [Android README'nin yol haritası](https:
 | Alan | Kişi | Sorumluluk |
 |---|---|---|
 | **Android (frontend)** | Leylifer Kesici | Arayüz, mimari, backend bağlantısı, Android testleri |
-| **Backend** | Mustafa | REST API, veritabanı, güvenlik, backend testleri |
+| **Backend** | Mustafa Güngör | REST API, veritabanı, güvenlik, backend testleri |
 
 **Kurallar**
 - `main` dalına doğrudan kod eklenmez. Kod `frontend` ve `backend` dallarında kalır.
