@@ -390,6 +390,7 @@ Depoda `main` dışında iki çalışma dalı vardır:
 - [x] Bildirimlerin backend'e bağlanması
 - [ ] Kampüs haritası ve kampüs içi yol tarifi
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu)
+- [ ] Kontenjanlı etkinlikler için anonim bilet kodu
 
 ### İşaretlenmeyenler neden yapılmadı?
 
@@ -398,3 +399,4 @@ Depoda `main` dışında iki çalışma dalı vardır:
 | **Kampüs yerlerini doğrulamak** | Harita yer listesi tahminidir; yanlış bilgi öğrencileri yanlış yere götürebilir. | Bina adları ve konumları (kampüsü bilen birinden). |
 | **Kampüs haritası ve yol tarifi** | Ekip kararıyla ertelendi. Ayrıca OpenStreetMap'te kampüs içi yaya yolu verisi çok eksik (yalnızca ~0,5 km kayıtlı) ve binaların çoğunun adı yok. | Harita teknolojisi seçimi (Google Maps için API anahtarı ve faturalandırma hesabı), bina adları ve eksik yürüyüş yollarının OpenStreetMap'e eklenmesi. |
 | **Pomodoro ve birlikte çalışan öğrenci sayısı** | Ekip kararıyla şimdilik yapılmadı. "Seninle X kişi çalışıyor" sayacı için ayrıca backend'de gerçek zamanlı bir altyapı gerekiyor. | Pomodoro için yerleşim kararı; canlı sayaç için backend desteği. |
+| **Anonim bilet kodu** | "Katılacağım" butonu bir kayıt değil, ilgi göstergesidir: kulüp kaç kişinin geleceğini bilir ama kimin geleceğini bilmez, çünkü kişisel veri tutulmaz. Kontenjanlı atölye, sertifikalı eğitim veya gezi gibi isim listesi gereken etkinliklerde öğrenci şimdilik kulübün kendi Instagram / WhatsApp kanalından kayıt olur. | Katılan öğrenciye `#K4PQ2M` gibi anonim bir bilet kodu gösterilmesi; kulüp sahibinin kod listesini görüp kapıda kontrol etmesi (isim gerekmez). Bildir'deki takma kod altyapısı kullanılabilir. Backend'de etkinlik kontenjanı ve bilet kodu uç noktaları gerekir. |
