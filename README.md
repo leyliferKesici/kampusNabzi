@@ -26,8 +26,7 @@
 
 ## Tanıtım videosu
 
-<!-- Video bağlantısını aşağıdaki VIDEO_BAGLANTISI yazan yere yapıştır (ör. https://youtu.be/...). -->
-**▶ [Tanıtım videosunu izle](VIDEO_BAGLANTISI)**
+**▶ [Tanıtım videosunu izle](https://drive.google.com/file/d/1F5KbXOAKLTpYMUBqr_VT7Wd1CW6e9RfB/view?usp=sharing)**
 
 **Videoda neler var?**
 
