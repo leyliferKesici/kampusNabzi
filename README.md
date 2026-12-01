@@ -403,6 +403,7 @@ Otomatik testler sahte bir sunucuyla çalışır. Bunlara ek olarak `backend` da
 - [ ] Kimlik saklamadan, okul e-postasıyla bir kerelik **öğrenci doğrulaması**.
 - [ ] Kampüs haritası ve kampüs içi yol tarifi.
 - [ ] Pomodoro ve birlikte çalışan öğrenci sayısı (anonim, toplu).
+- [ ] Kontenjanlı etkinlikler için **anonim bilet kodu**. "Katılacağım" butonu bugün bir kayıt değil, ilgi göstergesi: kulüp kaç kişinin geleceğini bilir, kimin geleceğini bilmez. İsim listesi gereken etkinliklerde öğrenci şimdilik kulübün kendi kanalından kayıt oluyor. Planımız, katılan öğrenciye `#K4PQ2M` gibi bir kod gösterip kapıda bu kodu kontrol etmek: kontenjan ve yoklama yapılabilir, isim gerekmez.
 
 Her maddenin nedeni ve gerektirdikleri [Android README'nin yol haritası](https://github.com/leyliferKesici/kampusNabzi/blob/frontend/README.md#yol-haritası) bölümünde yazılıdır.
 
